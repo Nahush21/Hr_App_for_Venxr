@@ -13,17 +13,27 @@ Venxr runs HR on spreadsheets, WhatsApp messages and memory. Attendance isn't re
 
 **Goal for Friday:** one installed app that every employee opens daily to check in, and that replaces WhatsApp for leave and WFH. We are building a small app that works, not a large app that half-works.
 
-## 2. What we heard (interviews)
-> _Fill in from the interview notes: who (role, team) and their top quotes/pains._
+## 2. What we heard (stakeholder interview, Thu 10 Dec, 12:10–13:00)
 
-| # | Person (role) | Biggest pain today | What would make them use it daily |
+| # | Topic | What they said | What we do with it |
 |---|---|---|---|
-| 1 | | | |
-| 2 | | | |
-| 3 | | | |
-| 4 | HR | | |
+| 1 | Attendance | Punch in / punch out from the office; remote check-in; super-admin can add new GPS coordinates; **"simple UI and user friendly"** | P0 (M1). Several offices are supported. Home's main button is check-in |
+| 2 | Regularisation | **"Regularising is essential"**: if check-in is missed or done late, the manager can correct it | **Moved from out of scope to P0** (decision-log #7) |
+| 3 | Leave | Leave types with limited days, half day, day split (first/second half) | P0 (M2) as planned |
+| 4 | WFH | WFH also has **limited days** | **WFH monthly limit moved from out of scope to P0** (decision-log #8) |
+| 5 | New joiners | If someone joins after the 15th of a month, they get half the leave for that month compared with joining on the 1st | **Proration rule added to P0** (decision-log #9) |
+| 6 | Roles | Super-admin can edit everything | Super-admin already has every admin right plus company setup. No matrix change |
+| 7 | Org hierarchy | Basic: one-to-one, one-to-many, many-to-one reporting; chart with names and description | P1 (M7) as a tree showing name + designation |
+| 8 | Badges | Badge with a description, linked to roles/performance; rewards maybe | P2, designed but not built (decision-log #10) |
+| 9 | Performance | Manager and employee agree KPIs, rate them on a scale, add a comment | P2, designed but not built (decision-log #10) |
 
-**Themes:** _e.g. "I don't know my leave balance", "approvals get buried in WhatsApp", "HR chases attendance at month end"._
+**Themes**
+1. **Attendance has to be trustworthy and fixable.** GPS check-in alone isn't enough; people forget, so correcting a missed punch is part of the core.
+2. **Leave and WFH follow company policy.** Limited days, half days and new-joiner proration need to be built in, so HR stops doing the maths by hand.
+3. **Simple beats feature-rich.** "Simple UI and user friendly" was said directly, which supports a small P0.
+4. **There is interest in recognition and performance**, but nobody needs it on day one. It's the next phase after attendance and leave work.
+
+**Inputs HR/mentor promised** (tracked in the [launch plan](launch-plan.md#1-inputs-we-need-from-hr--mentor)): office coordinates and radius, employee CSV, leave types and quotas, logo files, Supabase + Vercel account, confirmation that OTP emails reach `@venxr` inboxes.
 
 ## 3. Users
 | Persona | Role in app | Daily job in the app |
@@ -41,21 +51,21 @@ The access matrix follows brief §3, with the changes in §6.
 | Pri | Module | Ships Friday? | Why |
 |---|---|---|---|
 | P0 | M0 Login, roles, profiles | ✅ (built) | Everything depends on knowing who the user is and who they report to |
-| P0 | M1 GPS attendance | ✅ must-haves | The daily habit and part of the definition of done |
-| P0 | M2 Leave + approval + in-app notifications | ✅ must-haves | Part of the definition of done; replaces WhatsApp |
-| P0 | M3 WFH | ✅ must-haves | Part of the definition of done; unlocks remote check-in; reuses M2's request engine |
+| P0 | M1 GPS attendance **+ regularisation** | ✅ must-haves | The daily habit and part of the definition of done. HR called regularisation "essential", and it reuses the request/approval engine |
+| P0 | M2 Leave + approval + in-app notifications **+ new-joiner proration** | ✅ must-haves | Part of the definition of done; replaces WhatsApp. Proration is HR policy |
+| P0 | M3 WFH **+ monthly limit** | ✅ must-haves | Part of the definition of done; unlocks remote check-in; reuses M2's request engine. The limit is HR policy |
 | P1 | M7 Org hierarchy | ✅ as a simple reporting tree | The data already exists, so it's cheap, and it makes the approval routing visible |
 | P1 | M6 Policy centre | Only if P0 is green by Fri 10:00 | Low risk; gives the leave/WFH policy a home |
-| P2 | M4 Badges, M5 Expenses, M8 Appraisal, M9 Goals | ❌ design only | Not daily or not needed Friday. Expenses add receipts, a finance step and a paid workflow, which is too much to test well |
+| P2 | M4 Badges, M5 Expenses, M8 Appraisal, M9 Goals | ❌ design only | Not daily or not needed Friday. Expenses add receipts, a finance step and a paid workflow, which is too much to test well. HR is interested in badges and KPI ratings, so they're the first phase after go-live |
 
 ### Explicitly out (with reason)
 | Item | Why it's out |
 |---|---|
 | Auto check-out, mock-GPS detection | Needs background location, which isn't reliable in a PWA |
-| Regularisation of missed punches | Missed punches are flagged instead; fix in v2 |
 | Multi-level approval for long leaves | One approver keeps the flow simple; skip-level covers absence |
 | Holiday calendar, carry-forward, encashment | Year 1 has no carry-forward to compute; holidays are handled by policy |
-| WFH monthly limit, recurring WFH | Policy hasn't been confirmed by HR |
+| Recurring WFH (e.g. every Friday) | The monthly limit covers the policy; recurring is a convenience for v2 |
+| Late-arrival flags and monthly summary | Regularisation covers late check-ins; reports are v2 |
 | Push notifications | In-app list + badge count is enough for v1; push on iOS PWA is fragile |
 | Cancelling an approved request | Needs balance reversal plus manager notification; v2 |
 | Shifts that cross midnight | Venxr works day shifts (assumption, HR to confirm) |
@@ -74,10 +84,12 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 - As an employee with approved WFH today, I check in from anywhere.
 - As a manager, I see my team's attendance for any date and export it to CSV.
 - As an employee, I'm asked for location consent once, and location is read only when I tap.
-- As a super-admin, I set the office location and radius.
+- As a super-admin, I set the office location and radius, and can add more offices.
+- As an employee who forgot to check in or out, or checked in late, I ask my manager to correct that day (regularisation).
+- As a manager, I approve or reject a regularisation, and the day's minutes update.
 
 **M2 Leave**
-- As HR, I set leave types and yearly balances.
+- As HR, I set leave types and yearly balances. New joiners automatically get a prorated balance.
 - As an employee, I apply for a full or half day with a reason and see my balance before I submit.
 - As a manager, I approve or reject with a comment.
 - As an employee, I see the status and history of my requests and get notified when the status changes.
@@ -86,6 +98,7 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 **M3 WFH**
 - As an employee, I request WFH for one or more dates with a reason.
 - As a manager, I approve or reject it.
+- As HR, I set how many WFH days a month each employee gets.
 - As a manager, I see who is in the office, WFH or on leave today.
 
 **M7 Org (P1)**
@@ -112,7 +125,20 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 **Attendance**
 - Check-in is allowed only if distance to the office is ≤ radius **and** GPS accuracy is ≤ 100 m, or if there's approved WFH for today. The server checks this too, not only the phone.
 - Check-out works from anywhere. You can have several sessions a day; the day's total is the sum of them.
-- A session still open at 23:59 is closed as a **missed punch** worth 0 minutes and flagged for the manager.
+- A session still open at 23:59 is closed as a **missed punch** worth 0 minutes and flagged for the manager. The employee fixes it with a regularisation.
+
+**Regularisation**
+- The employee picks a past date (up to 7 days back), enters the actual check-in and check-out times and a reason, and submits it. It follows the same approval routing as leave.
+- It covers a missed check-in, a missed check-out (missed punch), and checking in late because they forgot to tap on arrival.
+- On approval, that day's sessions are replaced by one session with the given times, tagged **Regularised** (visible to the manager and HR). Rejection leaves the day unchanged.
+- One pending regularisation per date. Today and future dates aren't allowed. A date with approved full-day leave isn't allowed.
+
+**Leave proration for new joiners** (HR rule, interview #5)
+- Yearly balance ÷ 12 = monthly accrual. In the joining year, the joining month counts as a **full month if the joining date is on or before the 15th**, and **half a month if after the 15th**. Every later month in the year counts as full. Result rounded down to the nearest 0.5 day.
+- Example (Casual 12/yr): joins 10 Jul → 6 months → **6 days**. Joins 20 Jul → 0.5 + 5 → **5.5 days**.
+
+**WFH limit**
+- HR sets the number of WFH days per employee per calendar month (one company-wide number). Pending and approved days count toward it. A request that goes over is blocked: "You have 1 WFH day left in December". A half day counts as 0.5.
 - If location permission is denied, the app shows how to turn it on, and check-in stays disabled.
 - Location (lat, long, accuracy) is stored only at check-in and check-out. Consent is recorded in `employees.location_consent_at`.
 
@@ -130,8 +156,11 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 ## 8. Assumptions and open questions
 | # | Question | Owner | Answer |
 |---|---|---|---|
-| 1 | Leave types and yearly balances (Casual / Sick / Earned?) | HR | |
-| 2 | Office coordinates and a sensible radius (default 150 m) | Super-admin | |
+| 1 | Leave types and yearly quotas (Casual / Sick / Earned?) | HR | Promised in interview; awaiting the numbers |
+| 2 | Office coordinates and radius | HR / super-admin | Promised in interview; awaiting |
 | 3 | Are there shifts or night work? | HR | Assumed none |
-| 4 | Does WFH have a monthly limit? | HR | Out of scope for v1 |
+| 4 | Does WFH have a monthly limit? | HR | **Yes**, limited days. Awaiting the number |
 | 5 | Which two teams onboard first on Friday? | Mentor | |
+| 6 | Does proration apply to every leave type or only some (e.g. not Sick)? | HR | Assumed all types |
+| 7 | How far back can someone regularise? | HR | Assumed 7 days |
+| 8 | Do OTP emails reach `@venxr` inboxes (not spam)? | HR / IT | To confirm with a test send |
