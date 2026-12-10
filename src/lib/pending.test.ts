@@ -26,10 +26,11 @@ describe("pending banner", () => {
       ["Expense claims", 1],
     ]);
     expect(manager.mine).toEqual([]);
-    const hr = bannerItems({ ...zero, regularisation: 4 }, 2, null);
+    const hr = bannerItems({ ...zero, regularisation: 4 }, 2, null, 3);
     expect(hr.waiting.map((i) => [i.label, i.count, i.href])).toEqual([
       ["Attendance fixes", 4, "/approvals"],
       ["Claims to pay", 2, "/expenses/all?status=approved"],
+      ["Waiting on managers", 3, "/approvals?scope=all"],
     ]);
   });
 });

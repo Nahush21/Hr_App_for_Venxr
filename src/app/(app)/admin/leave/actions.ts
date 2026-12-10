@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { istYear, parseQuota, parseRegularisationLimit, parseWfhLimit } from "@/lib/leave";
+import { describeAccrual, istYear, parseAccrual, parseQuota, parseRegularisationLimit, parseWfhLimit } from "@/lib/leave";
 import { can } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
@@ -43,11 +43,24 @@ export async function addLeaveType(formData: FormData) {
   if (name.length < 1 || name.length > 40) finish("error", "Give the leave type a name of up to 40 characters.");
   const quota = parseQuota(String(formData.get("quota") ?? ""));
   if (!quota.ok) finish("error", quota.error);
+  const earned = formData.get("kind") === "earned";
+  const accrual = earned ? parseAccrual(String(formData.get("earn") ?? ""), String(formData.get("per") ?? "")) : null;
+  if (accrual && !accrual.ok) finish("error", accrual.error);
 
-  const { error } = await supabase.from("leave_types").insert({ name, yearly_quota: quota.value });
+  const { error } = await supabase.from("leave_types").insert({
+    name,
+    yearly_quota: quota.value,
+    accrual_days: accrual?.ok ? accrual.earn : null,
+    accrual_worked_days: accrual?.ok ? accrual.per : null,
+  });
   if (error) finish("error", dbMessage(error));
   await supabase.rpc("seed_balances", { p_year: istYear() });
-  finish("ok", `Added ${name}. Everyone now has it in their ${istYear()} balance.`);
+  finish(
+    "ok",
+    accrual?.ok
+      ? `Added ${name}: ${describeAccrual(accrual.earn, accrual.per)}, up to ${quota.value} a year. Balances grow as people work.`
+      : `Added ${name}. Everyone now has it in their ${istYear()} balance.`,
+  );
 }
 
 export async function updateLeaveType(formData: FormData) {
@@ -56,16 +69,34 @@ export async function updateLeaveType(formData: FormData) {
   const quota = parseQuota(String(formData.get("quota") ?? ""));
   if (!quota.ok) finish("error", quota.error);
   const active = formData.get("active") === "on";
+  // Earned types send their rule too; fixed types don't, and keep none.
+  const earned = formData.has("earn");
+  const accrual = earned ? parseAccrual(String(formData.get("earn") ?? ""), String(formData.get("per") ?? "")) : null;
+  if (accrual && !accrual.ok) finish("error", accrual.error);
 
   const { data, error } = await supabase
     .from("leave_types")
-    .update({ yearly_quota: quota.value, active })
+    .update({ yearly_quota: quota.value, active, ...(accrual?.ok ? { accrual_days: accrual.earn, accrual_worked_days: accrual.per } : {}) })
     .eq("id", id)
     .select("name");
   if (error) finish("error", dbMessage(error));
   if (!data?.length) finish("error", "That leave type no longer exists.");
   await supabase.rpc("seed_balances", { p_year: istYear() });
   finish("ok", `Saved ${data[0].name}. Everyone's ${istYear()} balance is updated; days already used stay as they are.`);
+}
+
+export async function removeLeaveType(formData: FormData) {
+  const supabase = await hrClient();
+  const id = String(formData.get("id") ?? "");
+  const name = String(formData.get("name") ?? "That leave type");
+  const { data, error } = await supabase.rpc("remove_leave_type", { p_id: id });
+  if (error) finish("error", error.code === "P0001" ? `${name}: ${error.message}.` : dbMessage(error));
+  finish(
+    "ok",
+    data === "deleted"
+      ? `Removed ${name}.`
+      : `Removed ${name}. Past requests still show it; unused balances are gone and nobody can apply for it.`,
+  );
 }
 
 export async function saveWfhLimit(formData: FormData) {

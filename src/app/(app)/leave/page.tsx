@@ -6,10 +6,10 @@ import { SectionHero } from "@/components/section-hero";
 import { Card, EmptyState } from "@/components/ui";
 import { isVisible } from "@/lib/features";
 import { requireFeature } from "@/lib/guards";
-import { formatDays, istYear } from "@/lib/leave";
+import { describeAccrual, formatDays, istYear } from "@/lib/leave";
 import { unreadCount } from "@/lib/notifications-server";
 import { getMyRequests } from "@/lib/requests-server";
-import { can } from "@/lib/roles";
+import { badgeAction, can } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { ApplyLeaveForm, type LeaveOption } from "./apply-leave-form";
 
@@ -18,8 +18,9 @@ type BalanceRow = {
   entitled: number;
   used: number;
   remaining: number;
-  leave_types: { name: string; active: boolean } | { name: string; active: boolean }[] | null;
+  leave_types: LeaveTypeInfo | LeaveTypeInfo[] | null;
 };
+type LeaveTypeInfo = { name: string; active: boolean; yearly_quota: number; accrual_days: number | null; accrual_worked_days: number | null };
 
 const BARS = ["bg-sky", "bg-emerald", "bg-lilac", "bg-amber"];
 
@@ -30,23 +31,25 @@ export default async function LeavePage() {
   const supabase = await createClient();
   // Creates this year's balance on first visit (new joiner, new year) before reading it.
   await supabase.rpc("ensure_my_balances");
-  const [{ data, error }, requests, unread] = await Promise.all([
+  const [{ data, error }, requests, unread, { data: workedData }] = await Promise.all([
     supabase
       .from("leave_balances")
-      .select("leave_type_id,entitled,used,remaining,leave_types(name,active)")
+      .select("leave_type_id,entitled,used,remaining,leave_types(name,active,yearly_quota,accrual_days,accrual_worked_days)")
       .eq("employee_id", me.id)
       .eq("year", year)
       .returns<BalanceRow[]>(),
     getMyRequests(me.id, "leave"),
     unreadCount(),
+    supabase.rpc("my_worked_days", { p_year: year }),
   ]);
+  const worked = typeof workedData === "number" ? workedData : 0;
 
   const requestsOn = isVisible(flags, "leave", me.role) || isVisible(flags, "wfh", me.role);
   const extras = {
     team: can(me.role, "viewTeam"),
     approvals: requestsOn && can(me.role, "approveRequests"),
     admin: can(me.role, "manageEmployees"),
-    badges: isVisible(flags, "badges", me.role),
+    badges: isVisible(flags, "badges", me.role) && badgeAction(me.role),
   };
 
   const balances = (data ?? [])
@@ -113,6 +116,15 @@ export default async function LeavePage() {
                         <div className={`h-full rounded-full ${BARS[i % BARS.length]}`} style={{ width: `${pct}%` }} />
                       </div>
                       <p className="mt-1.5 text-[11px] text-graphite/55">{Number(b.used)} used this year</p>
+                      {b.type!.accrual_worked_days !== null && b.type!.accrual_days !== null && (
+                        <p className="mt-1 text-[11px] text-graphite/65">
+                          Earned: {describeAccrual(Number(b.type!.accrual_days), b.type!.accrual_worked_days)}, up to {Number(b.type!.yearly_quota)} a
+                          year. You&apos;ve worked {worked} {worked === 1 ? "day" : "days"} this year
+                          {entitled < Number(b.type!.yearly_quota)
+                            ? `; ${b.type!.accrual_worked_days - (worked % b.type!.accrual_worked_days)} more to earn the next.`
+                            : "."}
+                        </p>
+                      )}
                     </li>
                   );
                 })}

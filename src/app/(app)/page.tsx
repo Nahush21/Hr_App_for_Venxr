@@ -16,7 +16,7 @@ import { bannerItems, type BannerAudience } from "@/lib/pending";
 import { presenceSummary } from "@/lib/presence";
 import { getPresence, getPresencePeople } from "@/lib/presence-server";
 import { getMyRequests } from "@/lib/requests-server";
-import { can } from "@/lib/roles";
+import { badgeAction, can } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
 
 export default async function HomePage() {
@@ -70,7 +70,7 @@ export default async function HomePage() {
       pending: r.status === "pending",
     }));
 
-  const banner = bannerItems(pending.waiting, pending.toPay, pending.mine);
+  const banner = bannerItems(pending.waiting, pending.toPay, pending.mine, pending.withOthers);
 
   return (
     <div className="flex flex-col gap-4 lg:gap-6 animate-fade-up">
@@ -84,7 +84,7 @@ export default async function HomePage() {
           team: can(me.role, "viewTeam"),
           approvals: (requestsOn && can(me.role, "approveRequests")) || me.is_founder,
           admin: can(me.role, "manageEmployees"),
-          badges: isVisible(flags, "badges", me.role),
+          badges: isVisible(flags, "badges", me.role) && badgeAction(me.role),
         }}
       />
 
@@ -98,7 +98,7 @@ export default async function HomePage() {
 
           <PendingBanner
             audience={audience}
-            waiting={pending.waiting || pending.toPay ? banner.waiting : null}
+            waiting={pending.waiting || pending.toPay || pending.withOthers ? banner.waiting : null}
             mine={pending.mine ? banner.mine : null}
           />
 

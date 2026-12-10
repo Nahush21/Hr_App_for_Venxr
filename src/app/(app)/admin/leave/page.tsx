@@ -2,16 +2,17 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ChevronLeft, RefreshCw } from "lucide-react";
 import { Button, Card, Chip, PageHeader } from "@/components/ui";
-import { formatDays, istYear, MAX_QUOTA } from "@/lib/leave";
+import { describeAccrual, formatDays, istYear } from "@/lib/leave";
 import { can } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { addLeaveType, recalculateBalances, saveRegularisationLimit, saveWfhLimit, updateLeaveType } from "./actions";
+import { addLeaveType, recalculateBalances, removeLeaveType, saveRegularisationLimit, saveWfhLimit, updateLeaveType } from "./actions";
+import { AddLeaveTypeForm, RemoveLeaveTypeButton } from "./leave-type-forms";
 
 const INPUT =
   "h-11 rounded-2xl border border-periwinkle/80 bg-arctic/70 px-3.5 text-sm text-graphite outline-none transition-all focus:border-navy focus:bg-white focus:ring-4 focus:ring-lavender/70";
 
-type LeaveType = { id: string; name: string; yearly_quota: number; active: boolean };
+type LeaveType = { id: string; name: string; yearly_quota: number; active: boolean; accrual_days: number | null; accrual_worked_days: number | null };
 
 export default async function LeaveSetupPage({ searchParams }: { searchParams: Promise<{ ok?: string; error?: string }> }) {
   const me = await requireEmployee();
@@ -21,7 +22,12 @@ export default async function LeaveSetupPage({ searchParams }: { searchParams: P
   const supabase = await createClient();
   const year = istYear();
   const [types, settings, balances] = await Promise.all([
-    supabase.from("leave_types").select("id,name,yearly_quota,active").order("name").returns<LeaveType[]>(),
+    supabase
+      .from("leave_types")
+      .select("id,name,yearly_quota,active,accrual_days,accrual_worked_days")
+      .is("archived_at", null)
+      .order("name")
+      .returns<LeaveType[]>(),
     supabase
       .from("company_settings")
       .select("wfh_days_per_month,regularisations_per_month")
@@ -74,7 +80,8 @@ export default async function LeaveSetupPage({ searchParams }: { searchParams: P
         <Card className="lg:col-span-7">
           <h2 className="text-base font-bold">Leave types</h2>
           <p className="mt-1 text-xs leading-relaxed text-graphite/65">
-            Yearly days per employee. New joiners automatically receive a prorated share based on joining date.
+            Fixed types give everyone the same days a year (new joiners get a prorated share). Earned types grow with days worked, up to a yearly
+            maximum. Removing a type stops new requests; past requests keep their history.
           </p>
 
           {leaveTypes.length === 0 ? (
@@ -82,21 +89,48 @@ export default async function LeaveSetupPage({ searchParams }: { searchParams: P
           ) : (
             <ul className="mt-3 divide-y divide-lavender/75">
               {leaveTypes.map((t) => (
-                <li key={t.id} className="py-3">
-                  <form action={updateLeaveType} className="flex flex-wrap items-center gap-3">
+                <li key={t.id} className="flex items-start gap-2 py-3">
+                  <form action={updateLeaveType} className="flex flex-1 flex-wrap items-center gap-3">
                     <input type="hidden" name="id" value={t.id} />
                     <span className="min-w-24 flex-1 text-sm font-semibold text-navy">
                       {t.name} {!t.active && <Chip tone="warning">Off</Chip>}
+                      {t.accrual_worked_days !== null && t.accrual_days !== null && (
+                        <span className="block text-[11px] font-medium text-graphite/60">
+                          Earned · {describeAccrual(Number(t.accrual_days), t.accrual_worked_days)}
+                        </span>
+                      )}
                     </span>
+                    {t.accrual_worked_days !== null && (
+                      <span className="flex items-center gap-1.5 text-xs text-graphite/65">
+                        Earn
+                        <input
+                          name="earn"
+                          inputMode="decimal"
+                          defaultValue={Number(t.accrual_days)}
+                          aria-label={`${t.name} days earned`}
+                          className={`${INPUT} w-14 px-2 text-center`}
+                        />
+                        per
+                        <input
+                          name="per"
+                          inputMode="numeric"
+                          defaultValue={t.accrual_worked_days}
+                          aria-label={`${t.name} days worked per block`}
+                          className={`${INPUT} w-16 px-2 text-center`}
+                        />
+                        worked
+                      </span>
+                    )}
                     <label className="flex items-center gap-1.5 text-xs text-graphite/65">
+                      {t.accrual_worked_days !== null && "max"}
                       <input
                         name="quota"
                         inputMode="decimal"
                         defaultValue={Number(t.yearly_quota)}
-                        aria-label={`${t.name} days per year`}
+                        aria-label={t.accrual_worked_days !== null ? `${t.name} most days per year` : `${t.name} days per year`}
                         className={`${INPUT} w-20 text-center`}
                       />
-                      days
+                      {t.accrual_worked_days !== null ? "/ yr" : "days"}
                     </label>
                     <label className="flex items-center gap-1.5 text-xs font-medium text-graphite/70">
                       <input type="checkbox" name="active" defaultChecked={t.active} className="size-4 accent-navy" />
@@ -106,23 +140,13 @@ export default async function LeaveSetupPage({ searchParams }: { searchParams: P
                       Save
                     </Button>
                   </form>
+                  <RemoveLeaveTypeButton action={removeLeaveType} id={t.id} name={t.name} />
                 </li>
               ))}
             </ul>
           )}
 
-          <form action={addLeaveType} className="mt-4 flex flex-wrap items-end gap-3 border-t border-lavender/80 pt-4">
-            <label className="flex min-w-40 flex-1 flex-col gap-1.5 text-xs font-semibold uppercase tracking-wider text-navy/70">
-              New leave type
-              <input name="name" required maxLength={40} placeholder="e.g. Casual" className={INPUT} />
-            </label>
-            <label className="flex w-28 flex-col gap-1.5 text-xs font-semibold uppercase tracking-wider text-navy/70">
-              Days / yr
-              <input name="quota" required inputMode="decimal" placeholder="12" aria-describedby="quota-hint" className={INPUT} />
-            </label>
-            <Button className="min-h-11">Add</Button>
-            <p id="quota-hint" className="w-full text-[11px] text-graphite/55">Whole or half days, 0–{MAX_QUOTA}.</p>
-          </form>
+          <AddLeaveTypeForm action={addLeaveType} />
         </Card>
 
         <div className="flex flex-col gap-5 lg:col-span-5">

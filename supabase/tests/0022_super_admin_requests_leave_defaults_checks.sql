@@ -56,7 +56,7 @@ do $$
 begin
   perform public.ensure_my_balances();
   if exists (select 1 from public.leave_types t
-              where t.active
+              where t.active and t.accrual_worked_days is null
                 and not exists (select 1 from public.leave_balances b
                                  where b.employee_id = '00000000-0000-0000-0000-0000000022a3' and b.leave_type_id = t.id
                                    and b.year = extract(year from public.ist_today()) and b.entitled = t.yearly_quota)) then

@@ -57,7 +57,7 @@ The brief's matrix (§3) is the starting point. Changes are in **bold**, with th
 |---|---|---|---|---|---|
 | Configure company, office geofences, roles | ✅ | — | — | — | Same. **Several offices allowed** (interview: "add new GPS coords") |
 | Add / edit employees and reporting lines | ✅ | ✅ | — | — | Same. Only a super-admin can grant super-admin (stops HR promoting themselves) |
-| **Set leave types, yearly quotas, WFH days per month, regularisations per month** | ✅ | ✅ | — | — | **New row.** HR owns the leave, WFH and attendance policy (interview) |
+| **Set leave types, yearly quotas, WFH days per month, regularisations per month** | ✅ | ✅ | — | — | **New row.** HR owns the leave, WFH and attendance policy (interview). Includes **earned leave rules and removing a type** (decision-log #25) |
 | Publish policy documents | ✅ | ✅ (and HR exec) | — | — | Same. **M6 is built** (decision-log #19): HR publishes, versions and withdraws PDFs; everyone reads them |
 | Approve leave / WFH of direct and indirect reports | ✅ | ✅ **all requests, as fallback** | ✅ | — | **The direct manager decides first. Higher managers see the request when the direct manager is on leave that day. HR can act on any request. Nobody approves their own request. The founder's requests go to HR.** Covers "manager on leave" without multi-level approval |
 | **Approve or correct regularisation** | ✅ everyone except their own | HR exec's, managers' and employees' | — | — | **New row** (decision-log #15, #16). By the person's role: HR's → **founder** or super-admin; HR exec's → HR or super-admin; managers' and employees' → HR, **HR exec** or super-admin. Managers aren't involved. Nobody does their own. Corrections keep the old sessions in the audit log |
@@ -115,6 +115,8 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 
 **M2 Leave**
 - As HR, I set leave types and yearly balances. New joiners automatically get a prorated balance.
+- As HR, I remove a leave type nobody should use any more; past requests keep their history (decision-log #25).
+- As HR, I set up **earned leave**: X days per N days worked, up to M a year (default 1 per 30, max 12). As an employee, my earned balance grows as I work and the Leave screen shows how close I am to the next day (decision-log #25).
 - As an employee, I apply for a full or half day with a reason and see my balance before I submit.
 - As a manager, I approve or reject with a comment.
 - As an employee, I see the status and history of my requests and get notified when the status changes.
@@ -130,7 +132,7 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 
 **M4 Badges (built after go-live)**
 - As HR, I create badges in Admin → **Create Badges**.
-- As a manager or HR, I give a badge with a citation; it shows on the person's profile and in the company-wide feed.
+- As a manager or HR, I give a badge with a citation from **Award badges**; as an employee I suggest one from **Nominate for badge** (decision-log #26); it shows on the person's profile and in the company-wide feed.
 - As anyone, my badges for the review year appear in Appraisal as evidence; managers see their team's, HR everyone's (decision-log #22).
 
 **M7 Org (P1)**
@@ -175,6 +177,14 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 **Leave balances** (decision-log #17)
 - Every active employee except the super-admin account gets a balance for each active leave type automatically: **Casual 12** and **Sick 10** a year by default. HR changes the numbers (or adds types) in Leave & WFH setup, and balances update at once; days already used never change.
 - Balances are created when HR adds, edits, imports or reactivates someone, and when anyone opens Leave (covers new joiners and the new year).
+
+**Earned leave** (decision-log #25)
+- An earned leave type has a rule: **X days per N days worked**, capped at the type's yearly maximum. Default: **Earned, 1 day per 30 days worked, up to 12 a year**. Not prorated; it starts at 0 each year.
+- A worked day is a date with a completed or corrected (regularised) session with minutes. Leave days, missed punches and 0-minute sessions don't count.
+- The balance updates automatically after every check-out and regularisation, and whenever balances are recalculated.
+
+**Removing a leave type** (decision-log #25)
+- Refused while any request of that type is pending. With no request history the type is deleted; otherwise it's archived: hidden from forms and balances, past requests keep the name, unused balances are removed, and the name can be reused.
 
 **Leave proration for new joiners** (HR rule, interview #5)
 - Yearly balance ÷ 12 = monthly accrual. In the joining year, the joining month counts as a **full month if the joining date is on or before the 15th**, and **half a month if after the 15th**. Every later month in the year counts as full. Result rounded down to the nearest 0.5 day.

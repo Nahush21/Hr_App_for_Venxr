@@ -7,7 +7,7 @@ import { SetupNotice } from "@/components/setup-notice";
 import { DesktopRail, Sidebar } from "@/components/sidebar";
 import { TopBarActions } from "@/components/top-bar-actions";
 import { getFeatureFlags, isVisible } from "@/lib/features";
-import { can } from "@/lib/roles";
+import { badgeAction, can } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
 import { unreadCount } from "@/lib/notifications-server";
 import { isSupabaseConfigured } from "@/lib/supabase/env";
@@ -29,7 +29,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     team: can(me.role, "viewTeam"),
     approvals: (requestsOn && can(me.role, "approveRequests")) || me.is_founder,
     admin: can(me.role, "manageEmployees"),
-    badges: isVisible(flags, "badges", me.role),
+    badges: isVisible(flags, "badges", me.role) && badgeAction(me.role),
   };
 
   return (

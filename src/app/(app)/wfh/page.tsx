@@ -10,7 +10,7 @@ import { formatDays } from "@/lib/leave";
 import { unreadCount } from "@/lib/notifications-server";
 import { monthName } from "@/lib/requests";
 import { getMyRequests } from "@/lib/requests-server";
-import { can } from "@/lib/roles";
+import { badgeAction, can } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { RequestWfhForm } from "./request-wfh-form";
 
@@ -26,7 +26,7 @@ export default async function WfhPage() {
     team: can(me.role, "viewTeam"),
     approvals: requestsOn && can(me.role, "approveRequests"),
     admin: can(me.role, "manageEmployees"),
-    badges: isVisible(flags, "badges", me.role),
+    badges: isVisible(flags, "badges", me.role) && badgeAction(me.role),
   };
 
   return (

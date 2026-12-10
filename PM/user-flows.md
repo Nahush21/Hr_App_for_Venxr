@@ -54,10 +54,10 @@ flowchart TD
 | S-42 | Profile: today's status, badges (all), direct reports with dots | all | ✅ built | M0-04, M3-08, M4-03 |
 | S-44 | Company today: everyone / my team by status today, with dots and legend | all | ✅ built | M3-08, M3-09 |
 | S-43 | Appraisal: badge evidence for the review year (me; my team / everyone) | all | ✅ built (cycles are P2) | M4-04 |
-| S-50 | Me: my profile, sign out | all | ✅ built | M0-04 |
-| S-60 | Admin home: headcounts, offices | HR, super-admin | ✅ built (read-only) | — |
+| S-50 | Me: my profile, sign out; HR/super-admin get one link to the Admin console | all | ✅ built | M0-04, M0-06 |
+| S-60 | Admin console: headcounts, roles, offices, employees, salaries, leave setup, policies, Create Badges, feature flags | HR, super-admin | ✅ built | M0-06 |
 | S-61 | Offices: list + geofence editor (several offices) | super-admin | new | M1-13, M1-18 |
-| S-62 | Leave & WFH policy: leave types, yearly quotas, WFH days per month | HR | new | M2-01, M2-14, M3-07 |
+| S-62 | Leave & WFH setup: fixed and earned leave types, remove a type, WFH and regularisation limits | HR | ✅ built | M2-01, M2-14, M2-20, M2-21, M3-07 |
 | S-63 | Employees: edit manager / role / deactivate | HR | new (CSV import works now) | M0-05, M7-04 |
 | S-64 | Documents: policy list, search, category filter, reader with previous versions; publish / new version / withdraw by HR | all; publish by HR, HR exec, super-admin | ✅ built | M6-01 – M6-05 |
 
@@ -188,9 +188,11 @@ v1: HR updates the sheet → PE/HR runs `npm run import:employees -- file.csv --
 - People who joined before this year get the full quota.
 - People who joined this year get a **prorated** balance: the joining month counts as full if they joined on or before the 15th, half if after (AC-M2-14). The screen shows an example so HR can check it: "Joined 20 Jul → Casual 5.5 of 12".
 - Changing a number later applies to everyone. Per-person overrides are out of scope for v1.
+- **Earned leave:** **Add** → *Earned by days worked* → name, earn X days per N days worked, max per year → **Add**. Balances start at 0 and grow after each check-out (AC-M2-21). Employees see their progress on Leave (AC-M2-22).
+- **Remove:** the bin icon on a type → confirm. Refused while requests of that type are pending; otherwise past requests keep the name and nobody can apply for it again (AC-M2-20).
 
 ### F-H3 Fallback approvals
-HR's **Approvals** list (S-31) has a filter *Mine / All*. *All* shows every pending request in the company, with how long it has waited. HR acts when a manager is unavailable. Same S-32 rules; HR can't approve their own request.
+The Home banner shows HR how many requests are **waiting on managers**; tapping it opens HR's **Approvals** list (S-31) on *All*. The list has a filter *Mine / All*. *All* shows every pending request in the company, with how long it has waited. HR acts when a manager is unavailable. Same S-32 rules; HR can't approve their own request.
 
 ### F-H4 Company attendance export
 Same as F-M3, but the list covers everyone and has a department filter. Used for month-end payroll.
@@ -205,7 +207,7 @@ Same as F-M3, but the list covers everyone and has a department filter. Used for
 **Documents (S-64)** → **Publish policy** → title + category + summary + effective date + PDF → appears for everyone. On a policy's page, **Upload a new version** makes the new file current, and the old one moves to *Previous versions*. **Withdraw policy** hides it from employees and keeps its history.
 
 ### F-H7 Badges and appraisal evidence (decision-log #22)
-**Admin → Create Badges** → name, icon, what it's for. Managers and HR give badges from **Badges**; each award shows on the person's profile and in the company feed. **Appraisal (S-43)** shows badges for the review year as evidence: mine, my team's (managers) or everyone's (HR).
+**Admin → Create Badges** → name, icon, what it's for. Managers and HR give badges from **Award badges**; employees suggest one from **Nominate for badge**; each award shows on the person's profile and in the company feed. **Appraisal (S-43)** shows badges for the review year as evidence: mine, my team's (managers) or everyone's (HR).
 
 ---
 

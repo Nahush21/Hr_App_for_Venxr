@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Award, CalendarCog, ChevronRight, MapPin, Users } from "lucide-react";
+import { Award, CalendarCog, ChevronRight, FileText, MapPin, Users, Wallet, type LucideIcon } from "lucide-react";
 import { Card, Chip, Field, PageHeader } from "@/components/ui";
 import { FEATURE_DEFAULTS, getFeatureFlags, type Feature } from "@/lib/features";
 import { can, ROLE_LABEL, type Role } from "@/lib/roles";
@@ -131,11 +131,16 @@ export default async function AdminPage() {
               </span>
               <span className="flex-1">
                 <span className="block font-heading text-sm font-bold text-navy">Manage employees</span>
-                <span className="block text-xs text-graphite/65">Add people, change managers, upload the HR sheet</span>
+                <span className="block text-xs text-graphite/65">Add people, change managers and roles, upload the HR sheet</span>
               </span>
               <ChevronRight className="size-4 text-navy/45 transition-transform group-hover:translate-x-0.5 group-hover:text-navy" strokeWidth={2} />
             </Card>
           </Link>
+
+          <AdminLink href="/people" icon={Wallet} title="Salaries and payslips" text="Open anyone's profile to set pay or add a payslip" />
+          {can(me.role, "publishPolicies") && (
+            <AdminLink href="/documents" icon={FileText} title="Policies" text="Publish, version or withdraw company policies" />
+          )}
         </div>
 
         <div className="flex flex-col gap-5 lg:col-span-6">
@@ -167,5 +172,22 @@ export default async function AdminPage() {
         </div>
       </div>
     </div>
+  );
+}
+
+function AdminLink({ href, icon: Icon, title, text }: { href: string; icon: LucideIcon; title: string; text: string }) {
+  return (
+    <Link href={href} className="group block">
+      <Card interactive className="flex items-center gap-3.5">
+        <span className="flex size-11 items-center justify-center rounded-2xl bg-lavender/80 text-navy">
+          <Icon className="size-5" strokeWidth={2} />
+        </span>
+        <span className="flex-1">
+          <span className="block font-heading text-sm font-bold text-navy">{title}</span>
+          <span className="block text-xs text-graphite/65">{text}</span>
+        </span>
+        <ChevronRight className="size-4 text-navy/45 transition-transform group-hover:translate-x-0.5 group-hover:text-navy" strokeWidth={2} />
+      </Card>
+    </Link>
   );
 }

@@ -62,3 +62,26 @@ export function formatDays(n: number): string {
   const text = Number.isInteger(n) ? String(n) : n.toFixed(1);
   return `${text} ${n === 1 ? "day" : "days"}`;
 }
+
+/** Earned leave (mirrors public.earned_quota): `earn` days per `per` days worked, never above the yearly cap. */
+export function earnedDays(worked: number, per: number, earn: number, cap: number): number {
+  return Math.min(cap, Math.floor(worked / per) * earn);
+}
+
+/** Parses an earned-leave rule: days earned (whole or half, up to 10) per days worked (1–365). */
+export function parseAccrual(earnRaw: string, perRaw: string): { ok: true; earn: number; per: number } | { ok: false; error: string } {
+  const earn = earnRaw.trim();
+  const per = perRaw.trim();
+  if (!/^\d+(\.\d+)?$/.test(earn) || Number(earn) <= 0 || Number(earn) > 10 || Number(earn) * 2 !== Math.floor(Number(earn) * 2)) {
+    return { ok: false, error: "Days earned must be a whole or half day between 0.5 and 10." };
+  }
+  if (!/^\d+$/.test(per) || Number(per) < 1 || Number(per) > 365) {
+    return { ok: false, error: "Days worked must be a whole number between 1 and 365." };
+  }
+  return { ok: true, earn: Number(earn), per: Number(per) };
+}
+
+/** "1 day per 30 days worked". */
+export function describeAccrual(earn: number, per: number): string {
+  return `${formatDays(earn)} per ${per} ${per === 1 ? "day" : "days"} worked`;
+}

@@ -55,3 +55,10 @@ export function canRegulariseFor(actor: Regulariser, target: Pick<Regulariser, "
 export function regularisesOthers(actor: Pick<Regulariser, "role" | "is_founder">): boolean {
   return actor.role === "admin" || actor.role === "hr_exec" || actor.role === "super_admin" || Boolean(actor.is_founder);
 }
+
+/** What the Badges menu does for this role: HR and managers award, everyone else nominates. */
+export function badgeAction(role: Role): "award" | "nominate" {
+  return can(role, "awardBadges") ? "award" : "nominate";
+}
+
+export const BADGE_MENU_LABEL = { award: "Award badges", nominate: "Nominate for badge" } as const;

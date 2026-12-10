@@ -13,6 +13,7 @@ export function bannerItems(
   waiting: PendingCounts | null,
   toPay: number,
   mine: (PendingCounts & { awaitingPayment: number }) | null,
+  withOthers = 0,
 ): { waiting: BannerItem[]; mine: BannerItem[] } {
   const w: BannerItem[] = [];
   if (waiting) {
@@ -21,6 +22,8 @@ export function bannerItems(
     if (waiting.expenses) w.push({ label: "Expense claims", count: waiting.expenses, href: "/approvals" });
   }
   if (toPay) w.push({ label: "Claims to pay", count: toPay, href: "/expenses/all?status=approved" });
+  // HR: requests still with a manager, which HR can decide as the fallback (Approvals → All).
+  if (withOthers) w.push({ label: "Waiting on managers", count: withOthers, href: "/approvals?scope=all" });
 
   const m: BannerItem[] = [];
   if (mine) {

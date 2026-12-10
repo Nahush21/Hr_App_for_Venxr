@@ -11,6 +11,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M0-03 | employee | Given I'm an employee, when I open `/admin` directly, then I'm sent back to Home, and Attendance shows no Team section. Writing to `employees` is refused by the server | sql, phone |
 | AC-M0-04 | any | When I open a profile, then I see name, photo (or initials), designation, department, manager, joining date | phone |
 | AC-M0-05 | admin | Given a CSV with a duplicate email, unknown manager or reporting loop, when I import it, then the whole file is refused with the row number | unit |
+| AC-M0-06 | admin | HR and super-admin tools live in the **Admin console** (employees and roles, salaries and payslips, leave setup, policies, Create Badges, offices, feature flags). My profile shows only a link to it. There's no "download today's attendance CSV" shortcut (per-date export stays in Team attendance) and no separate "All pending approvals" link (the Home banner and Approvals cover it) | phone |
 
 ## M1 GPS attendance
 | ID | Role | Given / When / Then | Test |
@@ -64,7 +65,10 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M2-15 | super_admin | Given I'm signed in as the super-admin account, then Requests isn't in my menu, the leave, WFH and expense pages send me to Approvals (or all claims), and the server refuses any leave, WFH, regularisation or expense from me. I can still approve or reject any of them | sql, phone |
 | AC-M2-16 | employee | Given HR's leave types (default Casual 12, Sick 10), when I open Leave, then I already have this year's balance for each type (prorated if I joined this year), without HR doing anything | sql, phone |
 | AC-M2-17 | admin | When I add or change a leave type, or add, edit, import or reactivate an employee, then everyone's balance (except the super-admin's) updates at once; days used don't change | sql, phone |
-| AC-M2-18 | any | When I open Home, then a pending banner for my role shows: **employee** – my pending leave, WFH, attendance fixes and expense claims (and claims awaiting payment); **manager** – also leave & WFH and expense claims waiting for my decision; **HR / HR exec** – also attendance fixes waiting for HR and approved claims to pay; **super-admin** – only what's waiting. Each line opens the right page; with nothing pending it says so | unit, phone |
+| AC-M2-18 | any | When I open Home, then a pending banner for my role shows: **employee** – my pending leave, WFH, attendance fixes and expense claims (and claims awaiting payment); **manager** – also leave & WFH and expense claims waiting for my decision; **HR / HR exec** – also attendance fixes waiting for HR, approved claims to pay, and requests still **waiting on managers** (opens Approvals → All); **super-admin** – only what's waiting. Each line opens the right page; with nothing pending it says so | unit, phone |
+| AC-M2-20 | admin | When I tap **Remove** on a leave type and confirm, then nobody can apply for it and it leaves everyone's balance. A type with past requests is kept for history (archived, name free to reuse); one with no requests is deleted. While requests of that type are pending, removal is refused with how many | sql, phone |
+| AC-M2-21 | admin | When I add an **earned** leave type with "X days per N days worked, up to M a year" (default Earned: 1 per 30, max 12), then each person's balance is floor(days worked ÷ N) × X, capped at M, and updates automatically after each check-out or regularisation. A worked day is one with a completed or corrected check-in with minutes; leave and missed punches don't count. I can change X, N and M later | unit, sql, phone |
+| AC-M2-22 | employee | On Leave, an earned type shows the rule, the days I've worked this year and how many more I need for the next day | phone |
 | AC-M2-19 | any | When I tap a date on the Home calendar, then the day panel scrolls into view and takes focus, and shows that day's status, sessions and hours, leave/WFH, attendance fix (Pending / Regularised / Rejected, or Corrected by HR), expenses and birthdays | unit, phone |
 
 ## M3 WFH
@@ -83,7 +87,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 ## M4 Badges (built after go-live, decision-log #22)
 | ID | Role | Given / When / Then | Test |
 |---|---|---|---|
-| AC-M4-01 | admin | In Admin, the **Create Badges** tab is where I create, edit and switch off badges (name, icon, what it's for). The menu item that gives badges stays "Badges" | phone |
+| AC-M4-01 | admin | In Admin, the **Create Badges** tab is where I create, edit and switch off badges (name, icon, what it's for). The menu item where badges are given is **Award badges** for HR, HR exec, super-admin and managers, and **Nominate for badge** for employees; the page title matches | phone |
 | AC-M4-02 | manager | When I give a badge with a citation, then it appears in the company-wide feed on Badges and on the person's profile | sql, phone |
 | AC-M4-03 | any | My profile lists every badge I've received, however old (not only the latest 100 in the feed) | sql, phone |
 | AC-M4-04 | any | When I open Appraisal, then my badges for the review year (this year or last) show as evidence: count, per-badge totals and each citation. A manager can open the same for everyone below them, and HR for everyone, from a list ranked by badges that year | unit, sql, phone |
@@ -122,7 +126,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | HR follow-up: HR-only approval, monthly cap, HR correction | M1-19, M1-20, M1-21, M1-22, M1-23 |
 | HR follow-up: HR exec role, founder, who regularises whom | M1-24, M1-25, M1-26, M1-27, M1-28 |
 | Interview: several offices | M1-18 |
-| M2 Leave types with yearly balances (+ proration from interview) | M2-01, M2-02, M2-14, M2-16, M2-17 |
+| M2 Leave types with yearly balances (+ proration from interview) | M2-01, M2-02, M2-14, M2-16, M2-17, M2-20, M2-21, M2-22 |
 | Super-admin is an account: approves, never requests | M2-15 |
 | M2 Full/half day with reason; balance on approval | M2-03, M2-06 |
 | M2 Approval to direct manager; approve/reject with comment | M2-06, M2-08 |

@@ -8,7 +8,7 @@ import { getMyExpenses } from "@/lib/expenses-server";
 import { formatInr } from "@/lib/expenses";
 import { getFeatureFlags, isVisible } from "@/lib/features";
 import { unreadCount } from "@/lib/notifications-server";
-import { can } from "@/lib/roles";
+import { badgeAction, can } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
 import { redirect } from "next/navigation";
 import { ExpenseForm } from "./expense-form";
@@ -23,7 +23,7 @@ export default async function ExpensesPage() {
     team: can(me.role, "viewTeam"),
     approvals: requestsOn && can(me.role, "approveRequests"),
     admin: can(me.role, "manageEmployees"),
-    badges: isVisible(flags, "badges", me.role),
+    badges: isVisible(flags, "badges", me.role) && badgeAction(me.role),
   };
 
   const claims = await getMyExpenses(me.id);

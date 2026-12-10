@@ -23,9 +23,10 @@ import {
   type LucideIcon,
 } from "lucide-react";
 import { Logo } from "./logo";
+import { BADGE_MENU_LABEL } from "@/lib/roles";
 import { Avatar } from "./ui";
 
-export type SidebarExtras = { team: boolean; approvals: boolean; admin: boolean; badges: boolean };
+export type SidebarExtras = { team: boolean; approvals: boolean; admin: boolean; badges: false | "award" | "nominate" };
 
 type NavItem = { href: string; label: string; icon: LucideIcon; match?: (p: string) => boolean };
 
@@ -53,7 +54,7 @@ function isActivePath(pathname: string, item: NavItem) {
 }
 
 function getWorkspaceItems(extras: SidebarExtras): NavItem[] {
-  return [extras.badges && { href: "/badges", label: "Badges", icon: Award }, ...WORKSPACE_BASE].filter(Boolean) as NavItem[];
+  return [extras.badges && { href: "/badges", label: BADGE_MENU_LABEL[extras.badges], icon: Award }, ...WORKSPACE_BASE].filter(Boolean) as NavItem[];
 }
 
 function getMoreItems(extras: SidebarExtras): NavItem[] {

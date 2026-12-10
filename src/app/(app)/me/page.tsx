@@ -1,16 +1,15 @@
 import Link from "next/link";
-import { Award, CalendarCog, ChevronRight, ClipboardCheck, Download, KeyRound, LogOut, MapPin, Settings, ShieldCheck, Users, Wallet } from "lucide-react";
+import { Award, ChevronRight, ClipboardCheck, KeyRound, LogOut, Settings, Users } from "lucide-react";
 import { LocationConsentCard } from "@/components/location-consent";
 import { ProfileView } from "@/components/profile/profile-view";
 import { SalaryCard } from "@/components/profile/salary-card";
-import { Button, Card, Chip, PageHeader } from "@/components/ui";
+import { Button, Card, PageHeader } from "@/components/ui";
 import { istDate } from "@/lib/format";
 import { getProfile } from "@/lib/people";
 import { can } from "@/lib/roles";
 import { canViewSalaryAndPayslips, isPayslipWindowOpen, istDayOfMonth } from "@/lib/salary";
 import { getEmployeeCompensation } from "@/lib/salary-server";
 import { requireEmployee } from "@/lib/session";
-import { createClient } from "@/lib/supabase/server";
 
 export default async function MePage() {
   const me = await requireEmployee();
@@ -21,22 +20,10 @@ export default async function MePage() {
   const windowOpen = isPayslipWindowOpen(today);
   const canReadComp = canViewSalaryAndPayslips(me.role, me.id, me.id, today);
 
-  const supabase = await createClient();
-  const [profile, compensation, counts] = await Promise.all([
+  const [profile, compensation] = await Promise.all([
     getProfile(me.id),
     canReadComp ? getEmployeeCompensation(me.id) : Promise.resolve({ salary: null, payslips: [] }),
-    isHr
-      ? Promise.all([
-          supabase.from("employees").select("id", { count: "exact", head: true }).eq("active", true),
-          supabase.from("offices").select("id", { count: "exact", head: true }),
-          supabase.from("requests").select("id", { count: "exact", head: true }).eq("status", "pending"),
-        ])
-      : Promise.resolve(null),
   ]);
-
-  const activeStaff = counts?.[0]?.count ?? 0;
-  const officeCount = counts?.[1]?.count ?? 0;
-  const pendingCount = counts?.[2]?.count ?? 0;
 
   return (
     <div className="flex flex-col gap-5 animate-fade-up">
@@ -69,112 +56,13 @@ export default async function MePage() {
         </div>
 
         <div className="flex flex-col gap-4 lg:col-span-5">
-          {isSuperAdmin && (
-            <Card className="border-0 bg-gradient-to-br from-navy via-[#121f6e] to-[#2347b8] text-white shadow-venxr-lg">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex size-9 items-center justify-center rounded-xl bg-white/15 text-sky">
-                    <ShieldCheck className="size-5" />
-                  </span>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-sky">Super Admin Authority</p>
-                    <h2 className="text-base font-bold text-white">Company &amp; security controls</h2>
-                  </div>
-                </div>
-                <Chip tone="badge">{activeStaff} staff</Chip>
-              </div>
-              <p className="mt-2 text-xs leading-relaxed text-white/80">
-                Full control over office geofence maps, HR-admin role assignment, feature rollouts, employee salaries, and all company policies.
-              </p>
-              <div className="mt-3.5 flex flex-col gap-2">
-                <ProfileActionLink
-                  dark
-                  href="/attendance#office-locations"
-                  icon={MapPin}
-                  label="Location-based attendance & offices"
-                  meta={`${officeCount} ${officeCount === 1 ? "office" : "offices"} on map`}
-                />
-                <ProfileActionLink
-                  dark
-                  href="/admin"
-                  icon={Settings}
-                  label="Admin console & feature flags"
-                  meta="Rollouts & company overview"
-                />
-                <ProfileActionLink
-                  dark
-                  href="/admin/employees"
-                  icon={Users}
-                  label="Assign roles, staff & reporting tree"
-                  meta="Grant HR-admin & edit staff"
-                />
-                <ProfileActionLink
-                  dark
-                  href="/admin/leave"
-                  icon={CalendarCog}
-                  label="Leave quotas & WFH policy"
-                  meta={`${pendingCount} pending approvals`}
-                />
-                <ProfileActionLink
-                  dark
-                  href="/people"
-                  icon={Wallet}
-                  label="Employee payroll & salaries"
-                  meta="View & manage under any profile"
-                />
-              </div>
-            </Card>
-          )}
-
-          {!isSuperAdmin && isHr && (
+          {isHr && (
             <Card className="border border-periwinkle bg-white">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-center gap-2.5">
-                  <span className="flex size-9 items-center justify-center rounded-xl bg-navy text-white">
-                    <Users className="size-4.5" />
-                  </span>
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-navy/55">HR Admin Workspace</p>
-                    <h2 className="text-base font-bold text-navy">People, policies &amp; payroll</h2>
-                  </div>
-                </div>
-                <Chip tone="success">{activeStaff} staff</Chip>
-              </div>
-              <p className="mt-2 text-xs leading-relaxed text-graphite/65">
-                Onboard employees, configure leave quotas &amp; WFH limits, manage salaries &amp; payslips anytime, and act as fallback approver.
-              </p>
-              <div className="mt-3.5 flex flex-col gap-2">
-                <ProfileActionLink
-                  href="/admin/employees"
-                  icon={Users}
-                  label="Manage employees & CSV import"
-                  meta="Reporting lines & onboarding"
-                />
-                <ProfileActionLink
-                  href="/people"
-                  icon={Wallet}
-                  label="Manage employee salaries & payslips"
-                  meta="Open any profile to set pay"
-                />
-                <ProfileActionLink
-                  href="/admin/leave"
-                  icon={CalendarCog}
-                  label="Leave types, quotas & WFH limits"
-                  meta="Proration & company settings"
-                />
-                <ProfileActionLink
-                  href="/approvals"
-                  icon={ClipboardCheck}
-                  label="All pending approvals"
-                  meta={`${pendingCount} awaiting action`}
-                />
-                <ProfileActionLink
-                  href="/attendance/team.csv"
-                  icon={Download}
-                  label="Download today's attendance CSV"
-                  meta="Monthly payroll export"
-                  nativeLink
-                />
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-navy/55">{isSuperAdmin ? "Super-admin" : "HR admin"}</p>
+              <h2 className="mt-0.5 text-base font-bold text-navy">Admin tools</h2>
+              <p className="mt-1 text-xs text-graphite/65">Employees, salaries, leave setup, policies, badges and offices are all in the Admin console.</p>
+              <div className="mt-3 flex flex-col gap-2">
+                <ProfileActionLink href="/admin" icon={Settings} label="Open Admin console" meta="Everything HR manages, in one place" />
               </div>
             </Card>
           )}
@@ -185,7 +73,7 @@ export default async function MePage() {
               <h2 className="mt-0.5 text-base font-bold text-navy">Your team controls</h2>
               <div className="mt-3 flex flex-col gap-2">
                 <ProfileActionLink href="/approvals" icon={ClipboardCheck} label="Leave, WFH & fix approvals" meta="Review direct-report requests" />
-                <ProfileActionLink href="/badges" icon={Award} label="Award team badges" meta="Recognise teammates" />
+                <ProfileActionLink href="/badges" icon={Award} label="Award badges" meta="Recognise teammates" />
               </div>
             </Card>
           )}

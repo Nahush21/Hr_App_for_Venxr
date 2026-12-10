@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDays, istYear, parseQuota, parseRegularisationLimit, parseWfhLimit, prorate } from "./leave";
+import { describeAccrual, earnedDays, formatDays, istYear, parseAccrual, parseQuota, parseRegularisationLimit, parseWfhLimit, prorate } from "./leave";
 
 describe("prorate", () => {
   // The implementation map's examples: quota 12, year 2026.
@@ -92,5 +92,24 @@ describe("istYear", () => {
   it("switches year at midnight IST, not UTC", () => {
     expect(istYear(new Date("2026-12-31T18:00:00Z"))).toBe(2026); // 23:30 IST
     expect(istYear(new Date("2026-12-31T18:31:00Z"))).toBe(2027); // 00:01 IST
+  });
+});
+
+describe("earned leave", () => {
+  it("earns per block of days worked, up to the yearly cap (AC-M2-21)", () => {
+    expect(earnedDays(29, 30, 1, 12)).toBe(0);
+    expect(earnedDays(30, 30, 1, 12)).toBe(1);
+    expect(earnedDays(95, 30, 1, 12)).toBe(3);
+    expect(earnedDays(60, 20, 1.5, 12)).toBe(4.5);
+    expect(earnedDays(400, 30, 1, 12)).toBe(12);
+  });
+  it("parses and describes the rule", () => {
+    expect(parseAccrual("1", "30")).toEqual({ ok: true, earn: 1, per: 30 });
+    expect(parseAccrual("0.5", "15")).toEqual({ ok: true, earn: 0.5, per: 15 });
+    expect(parseAccrual("0", "30").ok).toBe(false);
+    expect(parseAccrual("1.3", "30").ok).toBe(false);
+    expect(parseAccrual("1", "0").ok).toBe(false);
+    expect(parseAccrual("1", "2.5").ok).toBe(false);
+    expect(describeAccrual(1, 30)).toBe("1 day per 30 days worked");
   });
 });

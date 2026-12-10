@@ -256,6 +256,8 @@ export type PendingSummary = {
   waiting: PendingCounts | null;
   /** HR only: approved claims waiting to be paid. */
   toPay: number;
+  /** HR only: leave, WFH and fix requests still with someone else (a manager), which HR can step in on. */
+  withOthers: number;
   /** This person's own requests and claims still waiting (null for the super-admin account). */
   mine: (PendingCounts & { awaitingPayment: number }) | null;
 };
@@ -269,7 +271,7 @@ export async function getPendingSummary(
 ): Promise<PendingSummary> {
   const supabase = await createClient();
   const none = Promise.resolve({ data: null as unknown[] | null, count: 0 as number | null });
-  const [inbox, claimInbox, toPay, myReqs, myClaims] = await Promise.all([
+  const [inbox, claimInbox, toPay, myReqs, myClaims, allInbox] = await Promise.all([
     opts.approves && opts.requests ? supabase.rpc("approval_inbox", { p_scope: "mine" }) : none,
     opts.approves && opts.expenses ? supabase.rpc("expense_inbox") : none,
     opts.paysClaims && opts.expenses
@@ -281,6 +283,7 @@ export async function getPendingSummary(
     opts.makesRequests && opts.expenses
       ? supabase.from("expense_claims").select("status").eq("employee_id", employeeId).in("status", ["submitted", "approved"])
       : none,
+    opts.paysClaims && opts.requests ? supabase.rpc("approval_inbox", { p_scope: "all" }) : none,
   ]);
 
   let waiting: PendingCounts | null = null;
@@ -300,5 +303,6 @@ export async function getPendingSummary(
     }
   }
 
-  return { waiting, toPay: toPay.count ?? 0, mine };
+  const withOthers = Math.max(0, (allInbox.data ?? []).length - (inbox.data ?? []).length);
+  return { waiting, toPay: toPay.count ?? 0, withOthers, mine };
 }

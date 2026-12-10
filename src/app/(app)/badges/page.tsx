@@ -6,7 +6,7 @@ import { PresenceDot, PresenceLegend } from "@/components/presence";
 import { Avatar, Button, Card, Chip, PageHeader } from "@/components/ui";
 import { awardLine, timeAgo, type BadgeIcon, type FeedAward } from "@/lib/badges";
 import { getFeatureFlags, isVisible } from "@/lib/features";
-import { can } from "@/lib/roles";
+import { BADGE_MENU_LABEL, badgeAction, can } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
 import { getPresence } from "@/lib/presence-server";
 import { createClient } from "@/lib/supabase/server";
@@ -48,7 +48,10 @@ export default async function BadgesPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Badges" subtitle={canAward ? "Recognise someone who did something well" : "Nominate a colleague who did something well"} />
+      <PageHeader
+        title={BADGE_MENU_LABEL[badgeAction(me.role)]}
+        subtitle={canAward ? "Recognise someone who did something well" : "Nominate a colleague who did something well"}
+      />
       {given && <p className="rounded-2xl bg-emerald/15 px-4 py-3 text-sm text-[#02664b]">Badge given. Everyone can see it in the feed.</p>}
 
       {month.length > 0 && (
