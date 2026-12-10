@@ -61,6 +61,9 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M2-12 | employee | Given a pending request, when I **Cancel** it, then status = Cancelled. Approved requests can't be cancelled | sql, phone |
 | AC-M2-13 | manager | When I open the team leave calendar, then I see who among my reports is on approved leave on each day of the month | phone |
 | AC-M2-14 | system | Given yearly quota Q and an employee joining this year on date D, then their balance = Q/12 × (months from D's month to December), where D's month counts as 1 if D ≤ 15th and 0.5 if after, rounded down to 0.5. E.g. Q=12: 10 Jul → 6, 20 Jul → 5.5. Employees who joined in an earlier year get the full Q | unit |
+| AC-M2-15 | super_admin | Given I'm signed in as the super-admin account, then Requests isn't in my menu, the leave, WFH and expense pages send me to Approvals (or all claims), and the server refuses any leave, WFH, regularisation or expense from me. I can still approve or reject any of them | sql, phone |
+| AC-M2-16 | employee | Given HR's leave types (default Casual 12, Sick 10), when I open Leave, then I already have this year's balance for each type (prorated if I joined this year), without HR doing anything | sql, phone |
+| AC-M2-17 | admin | When I add or change a leave type, or add, edit, import or reactivate an employee, then everyone's balance (except the super-admin's) updates at once; days used don't change | sql, phone |
 
 ## M3 WFH
 | ID | Role | Given / When / Then | Test |
@@ -105,7 +108,8 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | HR follow-up: HR-only approval, monthly cap, HR correction | M1-19, M1-20, M1-21, M1-22, M1-23 |
 | HR follow-up: HR exec role, founder, who regularises whom | M1-24, M1-25, M1-26, M1-27, M1-28 |
 | Interview: several offices | M1-18 |
-| M2 Leave types with yearly balances (+ proration from interview) | M2-01, M2-02, M2-14 |
+| M2 Leave types with yearly balances (+ proration from interview) | M2-01, M2-02, M2-14, M2-16, M2-17 |
+| Super-admin is an account: approves, never requests | M2-15 |
 | M2 Full/half day with reason; balance on approval | M2-03, M2-06 |
 | M2 Approval to direct manager; approve/reject with comment | M2-06, M2-08 |
 | M2 Status + history; team leave calendar | M2-11, M2-13 |

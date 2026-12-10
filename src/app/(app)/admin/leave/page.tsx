@@ -129,7 +129,8 @@ export default async function LeaveSetupPage({ searchParams }: { searchParams: P
           <Card>
             <h2 className="text-base font-bold">Balances for {year}</h2>
             <p className="mt-1.5 text-xs leading-relaxed text-graphite/65">
-              {balances.count ?? 0} balances exist. Recalculate after adding a type, changing quotas, or importing new employees. Days already used are never altered.
+              {balances.count ?? 0} balances exist. Everyone except the super-admin account gets them automatically, and they update when you add or change a
+              leave type or an employee. Use this only if something looks out of date. Days already used are never altered.
             </p>
             <form action={recalculateBalances} className="mt-4">
               <input type="hidden" name="year" value={year} />

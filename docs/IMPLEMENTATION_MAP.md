@@ -243,6 +243,11 @@ S4 builds the **shared request engine** (one `requests` table + `request_days` +
 - **Tests:** `roles.test.ts` (`canRegulariseFor`, HR exec = HR), `0021_hr_exec_founder_checks.sql`.
 - **AC:** M1-24…28.
 
+### S6d: super-admin makes no requests; automatic leave balances (decision-log #17)
+- **DB `0022_super_admin_requests_leave_defaults.sql`:** `refuse_super_admin_request()` triggers on `requests` and `expense_claims`; `_seed_balances(year, employee)` skips the super-admin and backs `seed_balances()` and the new `ensure_my_balances()`; Casual 12 / Sick 10 set (matched by name) and this year seeded.
+- **Screens:** Requests hidden for the super-admin; `/requests`, `/leave`, `/wfh` → `/approvals`, `/expenses` → `/expenses/all`. Leave page calls `ensure_my_balances`; Admin leave and employee actions call `seed_balances` after each change.
+- **Tests:** `0022_super_admin_requests_leave_defaults_checks.sql`. **AC:** M2-15…17.
+
 ## S7: Team views, CSV export, leave calendar
 - **DB `0009_team_views.sql`:** RPC `team_day(date)` returns the direct and indirect reports (or everyone for admins) with first in, last out, minutes and status (In office / WFH / On leave / Not checked in / Missed punch).
 - **Screens:**

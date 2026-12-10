@@ -21,7 +21,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   if (!isSupabaseConfigured) return <SetupNotice />;
   const [me, flags, unread] = await Promise.all([requireEmployee(), getFeatureFlags(), unreadCount()]);
   const requestsOn = isVisible(flags, "leave", me.role) || isVisible(flags, "wfh", me.role);
-  const hidden = [!isVisible(flags, "attendance", me.role) && "/attendance"].filter((h): h is string => Boolean(h));
+  // The super-admin account approves requests but never makes them (decision-log #17).
+  const hidden = [!isVisible(flags, "attendance", me.role) && "/attendance", me.role === "super_admin" && "/requests"].filter(
+    (h): h is string => Boolean(h),
+  );
   const watch = isVisible(flags, "attendance", me.role) ? await openOfficeSession(me.id) : null;
   const extras = {
     team: can(me.role, "viewTeam"),

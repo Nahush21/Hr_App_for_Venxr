@@ -182,7 +182,7 @@ v1: HR updates the sheet → PE/HR runs `npm run import:employees -- file.csv --
 **S-63** (in-app edit) covers one-off changes: change manager, change role (not super-admin), deactivate someone who has left. A reporting loop is refused (AC-M7-04).
 
 ### F-H2 Set leave & WFH policy (one time, before go-live)
-**S-62** → add type (*Casual*, *Sick*, *Earned*, with names and quotas from HR, PRD open question #1) → yearly days → **WFH days per month** → **Save**.
+**S-62** starts with **Casual 12** and **Sick 10** a year (decision-log #17) → change a number or add a type → **Save** → everyone's balance updates at once → **WFH days per month** → **Save**.
 - People who joined before this year get the full quota.
 - People who joined this year get a **prorated** balance: the joining month counts as full if they joined on or before the 15th, half if after (AC-M2-14). The screen shows an example so HR can check it: "Joined 20 Jul → Casual 5.5 of 12".
 - Changing a number later applies to everyone. Per-person overrides are out of scope for v1.
@@ -212,7 +212,7 @@ Check: walk to the edge of the building and try check-in on two phones. Make the
 
 ### F-S2 Assign roles and edit anything
 **S-63** → person → role. Only a super-admin can grant super-admin, HR admin or **HR exec** (enforced by the `guard_employee_write` trigger). On the same screen, **Mark as founder** sets the one founder (decision-log #16).
-A super-admin has every HR right as well (interview: "super admin can edit everything"), so all F-H flows work for them too.
+A super-admin has every HR right as well (interview: "super admin can edit everything"), so all F-H flows work for them too. It's an account, not a person: no Requests tab, no leave balance, and it can't apply for leave, WFH, regularisation or expenses; it approves or rejects them (decision-log #17).
 
 ---
 

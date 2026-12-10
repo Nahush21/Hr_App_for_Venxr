@@ -46,7 +46,8 @@ export async function addLeaveType(formData: FormData) {
 
   const { error } = await supabase.from("leave_types").insert({ name, yearly_quota: quota.value });
   if (error) finish("error", dbMessage(error));
-  finish("ok", `Added ${name}. Recalculate balances to give it to everyone.`);
+  await supabase.rpc("seed_balances", { p_year: istYear() });
+  finish("ok", `Added ${name}. Everyone now has it in their ${istYear()} balance.`);
 }
 
 export async function updateLeaveType(formData: FormData) {
@@ -63,7 +64,8 @@ export async function updateLeaveType(formData: FormData) {
     .select("name");
   if (error) finish("error", dbMessage(error));
   if (!data?.length) finish("error", "That leave type no longer exists.");
-  finish("ok", `Saved ${data[0].name}. Recalculate balances to apply the new quota.`);
+  await supabase.rpc("seed_balances", { p_year: istYear() });
+  finish("ok", `Saved ${data[0].name}. Everyone's ${istYear()} balance is updated; days already used stay as they are.`);
 }
 
 export async function saveWfhLimit(formData: FormData) {

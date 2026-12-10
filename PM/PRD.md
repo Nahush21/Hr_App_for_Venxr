@@ -47,7 +47,7 @@ Venxr runs HR on spreadsheets, WhatsApp messages and memory. Attendance isn't re
 | Manager (Team Lead → Dept Head → Business Head) | `manager` | Approve requests of direct and indirect reports, see who's in today, export attendance |
 | HR | `admin` | Load employees and reporting lines, set leave balances, fallback approver, company-wide view |
 | HR exec | `hr_exec` | Same rights as HR (decision-log #16); their regularisations go to HR |
-| Super-admin (IT) | `super_admin` | Set office geofence, assign roles |
+| Super-admin (IT) | `super_admin` | An account, not a person: sets office geofences and roles, approves or rejects any request, but makes none and has no leave balance (decision-log #17) |
 | Founder | any role + **Founder** mark | Decides and corrects HR's regularisations (decision-log #16) |
 
 ### Access matrix (final)
@@ -63,7 +63,7 @@ The brief's matrix (§3) is the starting point. Changes are in **bold**, with th
 | **Approve or correct regularisation** | ✅ everyone except their own | HR exec's, managers' and employees' | — | — | **New row** (decision-log #15, #16). By the person's role: HR's → **founder** or super-admin; HR exec's → HR or super-admin; managers' and employees' → HR, **HR exec** or super-admin. Managers aren't involved. Nobody does their own. Corrections keep the old sessions in the audit log |
 | **Give HR exec rights, mark the founder** | ✅ | — | — | — | **New row** (decision-log #16). Same rule as HR admin rights |
 | View team attendance and reports | ✅ | ✅ | Own team (direct + indirect) | **Own only** | Employees see their own history so they can spot missed punches |
-| Mark attendance, apply leave / WFH, **regularise own day** | ✅ | ✅ | ✅ | ✅ | **Regularisation added** (HR: "essential") |
+| Mark attendance, apply leave / WFH, **regularise own day**, claim expenses | **—** | ✅ | ✅ | ✅ | **Regularisation added** (HR: "essential"). **The super-admin account makes no requests** (decision-log #17); it only approves |
 | Award badges · Run appraisal cycle · Rate reports · Claim expenses · Self-review | as brief | as brief | as brief | as brief | Not in Friday's build (P2). The matrix applies when built |
 
 
@@ -162,6 +162,10 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 - **Monthly cap:** HR sets how many regularisations one person can ask for per month (default 3; blank = no limit). Pending and approved requests count, by the month of the day being fixed. Over the cap: "You've used all 3 regularisations for December. Ask HR if this day still needs fixing."
 - **HR correction:** from Team → Attendance (a past date in the last 14 days) whoever may decide for that person (rule above) taps **Correct** on them, enters the times and a reason, and saves. The day is replaced the same way, the employee is notified, and the correction shows in their history as *By HR*. It doesn't count toward the employee's cap. A pending request for that day is closed. HR can't correct their own day, a day before the person joined, or a full-day leave day. The replaced sessions are kept in the audit log.
 
+**Leave balances** (decision-log #17)
+- Every active employee except the super-admin account gets a balance for each active leave type automatically: **Casual 12** and **Sick 10** a year by default. HR changes the numbers (or adds types) in Leave & WFH setup, and balances update at once; days already used never change.
+- Balances are created when HR adds, edits, imports or reactivates someone, and when anyone opens Leave (covers new joiners and the new year).
+
 **Leave proration for new joiners** (HR rule, interview #5)
 - Yearly balance ÷ 12 = monthly accrual. In the joining year, the joining month counts as a **full month if the joining date is on or before the 15th**, and **half a month if after the 15th**. Every later month in the year counts as full. Result rounded down to the nearest 0.5 day.
 - Example (Casual 12/yr): joins 10 Jul → 6 months → **6 days**. Joins 20 Jul → 0.5 + 5 → **5.5 days**.
@@ -183,7 +187,7 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 ## 8. Assumptions and open questions
 | # | Question | Owner | Answer |
 |---|---|---|---|
-| 1 | Leave types and yearly quotas (Casual / Sick / Earned?) | HR | Promised in interview; awaiting the numbers |
+| 1 | Leave types and yearly quotas (Casual / Sick / Earned?) | HR | **Casual 12, Sick 10** a year; HR can change them (decision-log #17) |
 | 2 | Office coordinates and radius | HR / super-admin | Promised in interview; awaiting |
 | 3 | Are there shifts or night work? | HR | Assumed none |
 | 4 | Does WFH have a monthly limit? | HR | **Yes**, limited days. Awaiting the number |

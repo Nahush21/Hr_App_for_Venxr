@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { Laptop } from "lucide-react";
 import { RequestList } from "@/components/request-list";
 import { RequestsTabs } from "@/components/requests-tabs";
@@ -15,6 +16,7 @@ import { RequestWfhForm } from "./request-wfh-form";
 
 export default async function WfhPage() {
   const { me, flags } = await requireFeature("wfh");
+  if (me.role === "super_admin") redirect("/approvals");
   const [wfh, requests, unread] = await Promise.all([getWfhUsage(me.id), getMyRequests(me.id, "wfh"), unreadCount()]);
   const thisMonth = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit" }).format(new Date());
   const used = wfh.used[thisMonth] ?? 0;

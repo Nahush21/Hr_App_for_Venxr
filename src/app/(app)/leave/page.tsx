@@ -1,3 +1,4 @@
+import { redirect } from "next/navigation";
 import { CalendarDays } from "lucide-react";
 import { RequestList } from "@/components/request-list";
 import { RequestsTabs } from "@/components/requests-tabs";
@@ -24,8 +25,11 @@ const BARS = ["bg-sky", "bg-emerald", "bg-lilac", "bg-amber"];
 
 export default async function LeavePage() {
   const { me, flags } = await requireFeature("leave");
+  if (me.role === "super_admin") redirect("/approvals");
   const year = istYear();
   const supabase = await createClient();
+  // Creates this year's balance on first visit (new joiner, new year) before reading it.
+  await supabase.rpc("ensure_my_balances");
   const [{ data, error }, requests, unread] = await Promise.all([
     supabase
       .from("leave_balances")

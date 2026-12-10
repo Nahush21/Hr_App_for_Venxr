@@ -16,6 +16,7 @@ import { ExpenseForm } from "./expense-form";
 export default async function ExpensesPage() {
   const [me, flags, unread] = await Promise.all([requireEmployee(), getFeatureFlags(), unreadCount()]);
   if (!isVisible(flags, "expenses", me.role)) redirect("/requests");
+  if (me.role === "super_admin") redirect("/expenses/all");
 
   const requestsOn = isVisible(flags, "leave", me.role) || isVisible(flags, "wfh", me.role);
   const extras = {
