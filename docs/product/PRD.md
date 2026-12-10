@@ -2,6 +2,11 @@
 
 | | |
 |---|---|
+| Team name | _to fill_ |
+| Product Manager | Nahush Kale |
+| Product Engineer | _to fill_ |
+| Kick-off | Thu 10 Dec 2026, _time to fill_ |
+| Venxr mentor | _to fill_ |
 | Owner | Nahush (PM) |
 | Status | Draft v1, Thu 10 Dec 2026 |
 | Go-live | Fri 11 Dec 2026, 2:00 PM IST |
@@ -24,8 +29,8 @@ Venxr runs HR on spreadsheets, WhatsApp messages and memory. Attendance isn't re
 | 5 | New joiners | If someone joins after the 15th of a month, they get half the leave for that month compared with joining on the 1st | **Proration rule added to P0** (decision-log #9) |
 | 6 | Roles | Super-admin can edit everything | Super-admin already has every admin right plus company setup. No matrix change |
 | 7 | Org hierarchy | Basic: one-to-one, one-to-many, many-to-one reporting; chart with names and description | P1 (M7) as a tree showing name + designation |
-| 8 | Badges | Badge with a description, linked to roles/performance; rewards maybe | P2, designed but not built (decision-log #10) |
-| 9 | Performance | Manager and employee agree KPIs, rate them on a scale, add a comment | P2, designed but not built (decision-log #10) |
+| 8 | Badges | Badge with a description, linked to roles/performance; rewards maybe | P2, specified in [p2-designs.md](p2-designs.md) but not built (decision-log #10) |
+| 9 | Performance | Manager and employee agree KPIs, rate them on a scale, add a comment | P2, specified in [p2-designs.md](p2-designs.md) but not built (decision-log #10) |
 
 **Themes**
 1. **Attendance has to be trustworthy and fixable.** GPS check-in alone isn't enough; people forget, so correcting a missed punch is part of the core.
@@ -43,7 +48,20 @@ Venxr runs HR on spreadsheets, WhatsApp messages and memory. Attendance isn't re
 | HR | `admin` | Load employees and reporting lines, set leave balances, fallback approver, company-wide view |
 | Founder / IT | `super_admin` | Set office geofence, assign roles |
 
-The access matrix follows brief §3, with the changes in §6.
+### Access matrix (final)
+The brief's matrix (§3) is the starting point. Changes are in **bold**, with the reason for each.
+
+| Capability | Super-admin | Admin (HR) | Manager | Employee | Change and why |
+|---|---|---|---|---|---|
+| Configure company, office geofences, roles | ✅ | — | — | — | Same. **Several offices allowed** (interview: "add new GPS coords") |
+| Add / edit employees and reporting lines | ✅ | ✅ | — | — | Same. Only a super-admin can grant super-admin (stops HR promoting themselves) |
+| **Set leave types, yearly quotas, WFH days per month** | ✅ | ✅ | — | — | **New row.** HR owns the leave and WFH policy (interview) |
+| Publish policy documents | ✅ | ✅ | — | — | Same. M6 ships only if must-haves are done by Fri 10:00 |
+| Approve leave / WFH / **regularisation** of direct and indirect reports | ✅ | ✅ **all requests, as fallback** | ✅ | — | **The direct manager decides first. Higher managers see the request when the direct manager is on leave that day. HR can act on any request. Nobody approves their own request. The founder's requests go to HR.** Covers "manager on leave" without multi-level approval |
+| View team attendance and reports | ✅ | ✅ | Own team (direct + indirect) | **Own only** | Employees see their own history so they can spot missed punches |
+| Mark attendance, apply leave / WFH, **regularise own day** | ✅ | ✅ | ✅ | ✅ | **Regularisation added** (HR: "essential") |
+| Award badges · Run appraisal cycle · Rate reports · Claim expenses · Self-review | as brief | as brief | as brief | as brief | Not in Friday's build (P2). The matrix applies when built |
+
 
 ## 4. Scope
 **Rule:** a feature ships only if it works end to end on a real phone for every role that touches it.
@@ -56,7 +74,7 @@ The access matrix follows brief §3, with the changes in §6.
 | P0 | M3 WFH **+ monthly limit** | ✅ must-haves | Part of the definition of done; unlocks remote check-in; reuses M2's request engine. The limit is HR policy |
 | P1 | M7 Org hierarchy | ✅ as a simple reporting tree | The data already exists, so it's cheap, and it makes the approval routing visible |
 | P1 | M6 Policy centre | Only if P0 is green by Fri 10:00 | Low risk; gives the leave/WFH policy a home |
-| P2 | M4 Badges, M5 Expenses, M8 Appraisal, M9 Goals | ❌ design only | Not daily or not needed Friday. Expenses add receipts, a finance step and a paid workflow, which is too much to test well. HR is interested in badges and KPI ratings, so they're the first phase after go-live |
+| P2 | M4 Badges, M5 Expenses, M8 Appraisal, M9 Goals | ❌ Design only: flows and screens specified in [p2-designs.md](p2-designs.md); Figma hero screens to follow | Not daily or not needed Friday. Expenses add receipts, a finance step and a paid workflow, which is too much to test well. HR is interested in badges and KPI ratings, so they're the first phase after go-live |
 
 ### Explicitly out (with reason)
 | Item | Why it's out |

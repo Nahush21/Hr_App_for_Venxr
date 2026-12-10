@@ -7,6 +7,7 @@
 - **Two phones signed in:** an *employee* account and their *manager* account. A laptop logged in as HR/super-admin for the admin screens.
 - Prepare data beforehand: one pending leave request from the employee, so the approval is ready to show.
 - **Backup:** a 2-minute screen recording of the full flow, in case Wi-Fi or GPS fails. Screenshots of every P0 screen in the Figma file.
+- **Slides:** `docs/product/demo-slides.pptx`, 8 slides in the Venxr theme (problem, scope, scope changes, demo route, launch results, what's next, Q&A). Upload it to the Drive folder; Drive opens it as Google Slides. Fill in the names and the launch numbers on Friday.
 - Adoption numbers (launch plan §6) refreshed and pasted into a slide.
 
 ## Demo script (15 min)
@@ -27,7 +28,7 @@
 **Product (PM answers)**
 | Likely question | Answer |
 |---|---|
-| Why cut badges and performance when HR asked for them? | They're not needed for Friday and aren't daily actions. Attendance, leave and WFH being reliable mattered more. They're designed and first in the next phase (decision-log #10) |
+| Why cut badges and performance when HR asked for them? | They're not needed for Friday and aren't daily actions. Attendance, leave and WFH being reliable mattered more. Their flows and screens are specified in p2-designs.md, and they're first in the next phase (decision-log #10, #13) |
 | Why add regularisation when it was a stretch item? | HR said it's essential, and without it one forgotten check-out makes attendance wrong. It reuses the approval engine, so it cost little (#7) |
 | What happens when a manager is on leave? | Approval goes up the reporting chain, and HR can always act (#3) |
 | What about half days, new joiners and the WFH limit? | Half = 0.5 with first/second half. Joining after the 15th gets half that month. One company-wide WFH limit per month (PRD §6) |
