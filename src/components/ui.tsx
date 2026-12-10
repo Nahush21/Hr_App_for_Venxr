@@ -26,8 +26,18 @@ export function Button({ variant = "primary", className = "", ...props }: Compon
   );
 }
 
+// The defaults step aside when the caller sets its own background, ring or padding: with both
+// `bg-white` and `bg-navy` on one element, Tailwind's CSS order (not the class order) decides,
+// and the navy check-in card rendered white-on-white.
 export function Card({ className = "", children }: { className?: string; children: ReactNode }) {
-  return <section className={`rounded-3xl bg-white p-4 shadow-sm ring-1 ring-lavender ${className}`}>{children}</section>;
+  const has = (prefix: string) => new RegExp(`(^|\\s)${prefix}-`).test(className);
+  const defaults = [
+    !has("bg") && "bg-white",
+    !has("ring") && "ring-1 ring-lavender",
+    !has("p") && !has("px") && "px-4",
+    !has("p") && !has("py") && "py-4",
+  ].filter(Boolean);
+  return <section className={`rounded-3xl shadow-sm ${defaults.join(" ")} ${className}`}>{children}</section>;
 }
 
 const CHIP = {
