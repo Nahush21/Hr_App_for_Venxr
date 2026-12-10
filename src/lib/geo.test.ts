@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { autoCheckoutDue, distanceMetres, formatDistance, geoErrorMessage, outsideAllOffices, parseCoordinatePair, parseOffice } from "./geo";
+import { autoCheckoutDue, distanceMetres, formatDistance, geoErrorMessage, osmEmbedUrl, outsideAllOffices, parseCoordinatePair, parseOffice } from "./geo";
 
 describe("parseOffice", () => {
   const valid = { name: " Pune HQ ", latitude: "18.5204", longitude: "73.8567", radius_m: "150" };
@@ -99,5 +99,14 @@ describe("autoCheckoutDue", () => {
     expect(autoCheckoutDue(t0, t0 + 29 * 60000)).toBe(false);
     expect(autoCheckoutDue(t0, t0 + 30 * 60000)).toBe(true);
     expect(autoCheckoutDue(null, t0 + 90 * 60000)).toBe(false);
+  });
+});
+
+describe("osmEmbedUrl", () => {
+  it("builds an OpenStreetMap embed URL scaled around radius", () => {
+    const url = osmEmbedUrl(18.5204, 73.8567, 150);
+    expect(url).toContain("openstreetmap.org/export/embed.html");
+    expect(url).toContain("marker=18.520400,73.856700");
+    expect(osmEmbedUrl(999, 73.85)).toBeNull();
   });
 });

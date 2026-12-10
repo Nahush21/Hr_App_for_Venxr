@@ -47,7 +47,19 @@ import { Avatar, Card, Chip } from "@/components/ui";
 type Mode = "live" | "sandbox";
 type LayoutMode = "parallel" | "android-grid";
 type SandboxScreen = "dashboard" | "login" | "attendance" | "requests" | "org" | "profile" | "notifications" | "sidebar" | "team";
-type RoleKey = "employee" | "manager" | "admin";
+type RoleKey = "employee" | "manager" | "admin" | "super_admin";
+
+const ROLE_PILLS: { key: RoleKey; label: string }[] = [
+  { key: "employee", label: "Employee" },
+  { key: "manager", label: "Manager" },
+  { key: "admin", label: "HR Admin" },
+  { key: "super_admin", label: "Super Admin" },
+];
+
+const SANDBOX_OFFICES = [
+  { id: "pune", name: "Pune HQ · Baner", lat: 18.559, lng: 73.7868, radius: 150 },
+  { id: "mumbai", name: "Mumbai Studio · BKC", lat: 19.0653, lng: 72.8682, radius: 250 },
+];
 
 const LIVE_ROUTES = [
   { href: "/", label: "Home Dashboard" },
@@ -213,18 +225,18 @@ export function PreviewStudio() {
             )}
 
             {mode === "sandbox" && (
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 <span className="text-[11px] font-bold uppercase tracking-wider text-navy/55">Role:</span>
-                {(["employee", "manager", "admin"] as RoleKey[]).map((rk) => (
+                {ROLE_PILLS.map((rk) => (
                   <button
-                    key={rk}
+                    key={rk.key}
                     type="button"
-                    onClick={() => setRole(rk)}
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold capitalize transition-colors ${
-                      role === rk ? "bg-sky text-navy" : "bg-white text-graphite/70 ring-1 ring-lavender"
+                    onClick={() => setRole(rk.key)}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition-colors ${
+                      role === rk.key ? "bg-sky text-navy" : "bg-white text-graphite/70 ring-1 ring-lavender"
                     }`}
                   >
-                    {rk}
+                    {rk.label}
                   </button>
                 ))}
               </div>
@@ -396,6 +408,8 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
   const [reqTab, setReqTab] = useState<"leave" | "wfh" | "expense">("expense");
   const [selectedDay, setSelectedDay] = useState<string | null>(null);
   const [salaryWindowDemo, setSalaryWindowDemo] = useState<"locked" | "open">("locked");
+  const [officeIdx, setOfficeIdx] = useState(0);
+  const [demoRadius, setDemoRadius] = useState(150);
 
   if (screen === "login") {
     return (
@@ -469,7 +483,8 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
       { label: "People directory", icon: Search },
       role !== "employee" && { label: "My team", icon: Users },
       role !== "employee" && { label: "Approvals", icon: CheckCircle2 },
-      role === "admin" && { label: "Admin", icon: Settings },
+      (role === "admin" || role === "super_admin") && { label: "Admin console", icon: Settings },
+      role === "super_admin" && { label: "Office geofences (Map)", icon: MapPin },
     ].filter(Boolean) as { label: string; icon: typeof Users }[];
 
     return (
@@ -709,6 +724,82 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
                 ))}
               </div>
             </Card>
+
+            {role === "super_admin" && (() => {
+              const off = SANDBOX_OFFICES[officeIdx] ?? SANDBOX_OFFICES[0];
+              const d = 0.004;
+              const mapUrl = `https://www.openstreetmap.org/export/embed.html?bbox=${off.lng - d},${off.lat - d},${off.lng + d},${off.lat + d}&layer=mapnik&marker=${off.lat},${off.lng}`;
+              return (
+                <Card className="flex flex-col gap-3 border border-navy/20 p-4">
+                  <div className="flex items-center justify-between gap-2">
+                    <div>
+                      <p className="text-[10px] font-bold uppercase tracking-wider text-navy/60">Super Admin setup</p>
+                      <p className="text-sm font-bold text-navy">Location-based attendance</p>
+                    </div>
+                    <span className="rounded-full bg-navy px-2.5 py-1 text-[10px] font-bold text-white">+ Add office</span>
+                  </div>
+                  <div className="flex flex-wrap gap-1.5">
+                    {SANDBOX_OFFICES.map((o, idx) => (
+                      <button
+                        key={o.id}
+                        type="button"
+                        onClick={() => {
+                          setOfficeIdx(idx);
+                          setDemoRadius(o.radius);
+                        }}
+                        className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-bold ${
+                          officeIdx === idx ? "bg-navy text-white" : "bg-arctic text-navy ring-1 ring-lavender"
+                        }`}
+                      >
+                        <MapPin className="size-3" />
+                        {o.name} · {officeIdx === idx ? demoRadius : o.radius}m
+                      </button>
+                    ))}
+                  </div>
+                  <div className="relative overflow-hidden rounded-xl border border-periwinkle bg-arctic">
+                    <iframe title="Sandbox office map" src={mapUrl} className="h-36 w-full border-0" />
+                    <span className="pointer-events-none absolute left-2 top-2 rounded-full bg-navy/90 px-2.5 py-0.5 text-[10px] font-semibold text-white">
+                      {off.name} · {demoRadius} m radius
+                    </span>
+                  </div>
+                  <div className="rounded-xl bg-arctic p-2.5 ring-1 ring-lavender">
+                    <div className="flex items-center justify-between text-[11px] font-bold text-navy">
+                      <span>Geofence radius</span>
+                      <span>{demoRadius} m</span>
+                    </div>
+                    <input
+                      type="range"
+                      min={50}
+                      max={500}
+                      step={25}
+                      value={demoRadius}
+                      onChange={(e) => setDemoRadius(Number(e.target.value))}
+                      className="mt-1 w-full accent-navy"
+                    />
+                  </div>
+                </Card>
+              );
+            })()}
+
+            {role === "admin" && (
+              <Card className="flex items-center justify-between gap-2 p-3.5 text-xs">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-navy/60">HR Attendance Controls</p>
+                  <p className="font-bold text-navy">Team attendance &amp; CSV · 2 offices (view-only)</p>
+                </div>
+                <span className="rounded-full bg-lavender px-3 py-1 text-[10px] font-bold text-navy">Export CSV</span>
+              </Card>
+            )}
+
+            {role === "manager" && (
+              <Card className="flex items-center justify-between gap-2 p-3.5 text-xs">
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-navy/60">Manager View</p>
+                  <p className="font-bold text-navy">12 checked in today · 2 fix requests waiting</p>
+                </div>
+                <span className="rounded-full bg-navy px-3 py-1 text-[10px] font-bold text-white">Approvals</span>
+              </Card>
+            )}
           </div>
         </div>
         {viewport === "mobile" && <SandboxBottomNav active="attendance" />}
@@ -816,15 +907,16 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
   }
 
   if (screen === "profile") {
-    const isAdmin = role === "admin";
+    const isSuperAdmin = role === "super_admin";
+    const isHr = role === "admin" || isSuperAdmin;
     const windowOpen = salaryWindowDemo === "open";
-    const canSeeSalary = isAdmin || windowOpen;
+    const canSeeSalary = isHr || windowOpen;
 
     return (
       <div className="flex min-h-full flex-col gap-3 p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h2 className="font-heading text-xl font-bold text-navy">
-            {isAdmin ? "Employee profile (HR / Admin)" : "My profile"}
+            {isSuperAdmin ? "Super Admin Profile" : isHr ? "HR Admin Profile" : role === "manager" ? "Manager Profile" : "My profile"}
           </h2>
           <div className="inline-flex rounded-full bg-lavender/70 p-0.5 text-[10px] font-bold">
             <button
@@ -845,15 +937,56 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
         </div>
 
         <Card className="flex items-center gap-3 p-4">
-          <Avatar name={isAdmin ? "Rohan Sharma" : "Harshal Nimje"} size={44} bg="bg-periwinkle" />
+          <Avatar name={isHr ? "Rohan Sharma" : "Harshal Nimje"} size={44} bg="bg-periwinkle" />
           <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold text-navy">{isAdmin ? "Rohan Sharma" : "Harshal Nimje"}</p>
+            <p className="text-sm font-bold text-navy">{isHr ? "Rohan Sharma" : "Harshal Nimje"}</p>
             <p className="text-xs text-graphite/65">
-              {isAdmin ? "Frontend Engineer · Viewing any employee profile" : "Product Engineer · Engineering"}
+              {isSuperAdmin
+                ? "Viewing any profile · Full company, office & role authority"
+                : isHr
+                  ? "Viewing any profile · HR people, policy & payroll controls"
+                  : role === "manager"
+                    ? "Engineering Lead · Direct-report team & approvals"
+                    : "Product Engineer · Engineering"}
             </p>
           </div>
-          <Chip tone={isAdmin ? "badge" : "neutral"}>{isAdmin ? "HR / Super-admin" : "Self"}</Chip>
+          <Chip tone={isSuperAdmin ? "badge" : isHr ? "success" : role === "manager" ? "warning" : "neutral"}>
+            {isSuperAdmin ? "Super-admin" : isHr ? "Admin (HR)" : role === "manager" ? "Manager" : "Employee"}
+          </Chip>
         </Card>
+
+        {isSuperAdmin && (
+          <Card className="border-0 bg-gradient-to-br from-navy via-[#121f6e] to-[#2347b8] p-3.5 text-white">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-sky">Super Admin Authority</p>
+            <p className="mt-0.5 text-xs font-bold">Offices on map · Role assignment · Feature flags · All HR</p>
+            <div className="mt-2.5 grid grid-cols-2 gap-1.5 text-[10px] font-semibold">
+              <span className="rounded-xl bg-white/12 px-2.5 py-1.5">Office geofences (2)</span>
+              <span className="rounded-xl bg-white/12 px-2.5 py-1.5">Assign HR roles</span>
+              <span className="rounded-xl bg-white/12 px-2.5 py-1.5">Feature rollouts</span>
+              <span className="rounded-xl bg-white/12 px-2.5 py-1.5">Leave &amp; WFH policy</span>
+            </div>
+          </Card>
+        )}
+
+        {!isSuperAdmin && isHr && (
+          <Card className="border border-periwinkle bg-white p-3.5">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-navy/60">HR Admin Workspace</p>
+            <p className="mt-0.5 text-xs font-bold text-navy">Onboarding · Leave quotas · Payroll · Fallback approvals</p>
+            <div className="mt-2.5 grid grid-cols-2 gap-1.5 text-[10px] font-semibold text-navy">
+              <span className="rounded-xl bg-arctic px-2.5 py-1.5 ring-1 ring-lavender">Employees &amp; CSV</span>
+              <span className="rounded-xl bg-arctic px-2.5 py-1.5 ring-1 ring-lavender">Leave &amp; WFH limit</span>
+              <span className="rounded-xl bg-arctic px-2.5 py-1.5 ring-1 ring-lavender">Any employee salary</span>
+              <span className="rounded-xl bg-arctic px-2.5 py-1.5 ring-1 ring-lavender">Attendance CSV</span>
+            </div>
+          </Card>
+        )}
+
+        {role === "manager" && (
+          <Card className="border border-lavender bg-white p-3.5">
+            <p className="text-[10px] font-bold uppercase tracking-wider text-navy/60">Manager Workspace</p>
+            <p className="mt-0.5 text-xs font-bold text-navy">Team attendance · Leave/WFH approvals · Badges</p>
+          </Card>
+        )}
 
         {!canSeeSalary ? (
           <Card className="flex flex-col gap-2.5 p-4">
@@ -901,7 +1034,7 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
               </div>
             </div>
 
-            {isAdmin && (
+            {isHr && (
               <div className="flex gap-2">
                 <span className="rounded-full bg-lavender px-3 py-1 text-[10px] font-bold text-navy">Update salary</span>
                 <span className="rounded-full bg-lavender px-3 py-1 text-[10px] font-bold text-navy">+ Add payslip</span>

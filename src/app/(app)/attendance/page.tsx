@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { CalendarClock, ChevronRight, Clock } from "lucide-react";
+import { CalendarClock, ChevronRight, ClipboardCheck, Clock, Download, Users } from "lucide-react";
 import { AttendanceSummaryCard } from "@/components/attendance-summary-card";
+import { OfficeMapManager, type OfficeLocation } from "@/components/offices/office-map-manager";
 import { RequestList } from "@/components/request-list";
 import { SectionHero } from "@/components/section-hero";
 import { SessionDuration } from "@/components/session-duration";
@@ -13,6 +14,7 @@ import { requireFeature } from "@/lib/guards";
 import { unreadCount } from "@/lib/notifications-server";
 import { getMyRequests } from "@/lib/requests-server";
 import { can } from "@/lib/roles";
+import { createClient } from "@/lib/supabase/server";
 import { RegulariseForm, type FixableDay } from "./regularise-form";
 
 const STATUS: Record<Session["status"], { label: string; tone: "success" | "danger" | "warning" | "neutral" }> = {
@@ -33,13 +35,23 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
     badges: isVisible(flags, "badges", me.role),
   };
 
-  const [{ today, history, all }, wfhToday, { fix }, fixes, unread] = await Promise.all([
+  const isSuperAdmin = can(me.role, "configureCompany");
+  const isHr = can(me.role, "manageEmployees");
+  const canViewTeam = can(me.role, "viewTeam");
+  const canApprove = can(me.role, "approveRequests");
+
+  const supabase = await createClient();
+  const [{ today, history, all }, wfhToday, { fix }, fixes, unread, officesRes] = await Promise.all([
     getMyAttendance(me.id),
     isVisible(flags, "wfh", me.role) ? hasWfhToday(me.id) : Promise.resolve(false),
     searchParams,
     regulariseOn ? getMyRequests(me.id, "regularisation", 10) : Promise.resolve([]),
     unreadCount(),
+    isSuperAdmin || isHr
+      ? supabase.from("offices").select("id,name,latitude,longitude,radius_m").order("name").returns<OfficeLocation[]>()
+      : Promise.resolve({ data: [] as OfficeLocation[] }),
   ]);
+  const offices = officesRes.data ?? [];
 
   const byDay = new Map<string, Session[]>();
   for (const s of history) byDay.set(s.work_date, [...(byDay.get(s.work_date) ?? []), s]);
@@ -183,6 +195,56 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
           )}
         </div>
       </div>
+
+      {/* Role-specific attendance management & geofence controls */}
+      {isSuperAdmin && (
+        <section id="office-locations" className="scroll-mt-24">
+          <OfficeMapManager offices={offices} />
+        </section>
+      )}
+
+      {!isSuperAdmin && isHr && (
+        <div className="flex flex-col gap-5">
+          <Card className="flex flex-wrap items-center justify-between gap-3 border border-lavender p-5">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-navy/55">HR Attendance Controls</p>
+              <h2 className="text-base font-bold text-navy">Company attendance &amp; exports</h2>
+              <p className="text-xs text-graphite/65">Review live check-ins across teams, export CSV reports, and handle regularisations.</p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link href="/team" className="inline-flex items-center gap-1.5 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-navy/90">
+                <Users className="size-3.5" /> Team attendance
+              </Link>
+              <a href="/team/attendance.csv" className="inline-flex items-center gap-1.5 rounded-full bg-lavender px-4 py-2 text-xs font-bold text-navy hover:bg-periwinkle">
+                <Download className="size-3.5" /> Export CSV
+              </a>
+            </div>
+          </Card>
+          {offices.length > 0 && <OfficeMapManager offices={offices} readOnly />}
+        </div>
+      )}
+
+      {!isSuperAdmin && !isHr && (canViewTeam || canApprove) && (
+        <Card className="flex flex-wrap items-center justify-between gap-3 border border-lavender p-5">
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-navy/55">Manager View</p>
+            <h2 className="text-base font-bold text-navy">Team presence &amp; regularisation approvals</h2>
+            <p className="text-xs text-graphite/65">Check who is in office or WFH today and review pending missed-punch fixes.</p>
+          </div>
+          <div className="flex flex-wrap gap-2">
+            {canViewTeam && (
+              <Link href="/team" className="inline-flex items-center gap-1.5 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-navy/90">
+                <Users className="size-3.5" /> My team
+              </Link>
+            )}
+            {canApprove && (
+              <Link href="/approvals" className="inline-flex items-center gap-1.5 rounded-full bg-lavender px-4 py-2 text-xs font-bold text-navy hover:bg-periwinkle">
+                <ClipboardCheck className="size-3.5" /> Approvals
+              </Link>
+            )}
+          </div>
+        </Card>
+      )}
     </div>
   );
 }

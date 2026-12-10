@@ -4,12 +4,20 @@ import { BadgeMark } from "@/components/badge-chip";
 import { Avatar, Card, Chip, Field } from "@/components/ui";
 import { awardLine, timeAgo, type FeedAward } from "@/lib/badges";
 import { formatDate } from "@/lib/format";
-import { ROLE_LABEL } from "@/lib/roles";
+import { ROLE_LABEL, type Role } from "@/lib/roles";
 import type { Employee } from "@/lib/types";
 
 type Person = Pick<Employee, "id" | "full_name" | "photo_url" | "designation">;
 
+const ROLE_SCOPE: Record<Role, { tone: "badge" | "warning" | "success" | "neutral"; note: string }> = {
+  super_admin: { tone: "badge", note: "Full authority · Company offices, roles, feature flags & HR" },
+  admin: { tone: "success", note: "HR Admin · People, leave policies, payroll & all approvals" },
+  manager: { tone: "warning", note: "Team lead · Direct-report attendance, approvals & badges" },
+  employee: { tone: "neutral", note: "Standard access · Attendance, leave, WFH & expenses" },
+};
+
 export function ProfileView({ person, manager, reports, badges = [] }: { person: Employee; manager: Person | null; reports: Person[]; badges?: FeedAward[] }) {
+  const scope = ROLE_SCOPE[person.role];
   return (
     <div className="flex flex-col gap-5">
       <Card className="relative overflow-hidden p-0">
@@ -20,8 +28,9 @@ export function ProfileView({ person, manager, reports, badges = [] }: { person:
           </div>
           <h1 className="mt-3 text-xl font-bold tracking-tight">{person.full_name}</h1>
           <p className="mt-0.5 text-sm text-graphite/65">{person.designation ?? "Team member"}</p>
-          <div className="mt-3">
-            <Chip>{ROLE_LABEL[person.role]}</Chip>
+          <div className="mt-3 flex flex-col items-center gap-1.5">
+            <Chip tone={scope.tone}>{ROLE_LABEL[person.role]}</Chip>
+            <p className="text-[11px] font-medium text-graphite/60">{scope.note}</p>
           </div>
         </div>
       </Card>
@@ -42,6 +51,9 @@ export function ProfileView({ person, manager, reports, badges = [] }: { person:
             }
           />
           <Field label="Joined" value={formatDate(person.joining_date)} />
+          {person.date_of_birth && (
+            <Field label="Birthday" value={formatDate(`${person.date_of_birth}T00:00:00+05:30`, { day: "numeric", month: "long" })} />
+          )}
           {person.phone && <Field label="Phone" value={person.phone} />}
         </dl>
       </Card>

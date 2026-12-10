@@ -96,3 +96,16 @@ export function outsideAllOffices(pos: { lat: number; lng: number; accuracy: num
 export function autoCheckoutDue(outsideSince: number | null, now: number, minutes = AUTO_CHECKOUT_MINUTES): boolean {
   return outsideSince !== null && now - outsideSince >= minutes * 60000;
 }
+
+/** OpenStreetMap iframe URL centered on (lat, lng) with zoom padding scaled to radiusM. */
+export function osmEmbedUrl(lat: number, lng: number, radiusM = 150): string | null {
+  if (!Number.isFinite(lat) || !Number.isFinite(lng) || Math.abs(lat) > 90 || Math.abs(lng) > 180) return null;
+  const spanM = Math.max(radiusM * 3, 450);
+  const dLat = spanM / 111320;
+  const dLng = spanM / (111320 * Math.max(0.2, Math.cos((lat * Math.PI) / 180)));
+  const minLng = (lng - dLng).toFixed(6);
+  const minLat = (lat - dLat).toFixed(6);
+  const maxLng = (lng + dLng).toFixed(6);
+  const maxLat = (lat + dLat).toFixed(6);
+  return `https://www.openstreetmap.org/export/embed.html?bbox=${minLng},${minLat},${maxLng},${maxLat}&layer=mapnik&marker=${lat.toFixed(6)},${lng.toFixed(6)}`;
+}

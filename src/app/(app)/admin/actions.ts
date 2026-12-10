@@ -29,6 +29,7 @@ export async function saveOffice(_prev: FormState, form: FormData): Promise<Form
 
   revalidatePath("/admin/offices");
   revalidatePath("/admin");
+  revalidatePath("/attendance");
   return { ok: true, message: `${office.name} saved. Check-ins use it right away.`, errors: [] };
 }
 
@@ -38,6 +39,7 @@ export async function deleteOffice(form: FormData) {
   await supabase.from("offices").delete().eq("id", String(form.get("id")));
   revalidatePath("/admin/offices");
   revalidatePath("/admin");
+  revalidatePath("/attendance");
 }
 
 export async function setFeatureFlag(form: FormData) {
