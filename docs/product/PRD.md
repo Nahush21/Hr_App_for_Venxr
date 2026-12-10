@@ -5,7 +5,7 @@
 | Owner | Nahush (PM) |
 | Status | Draft v1, Thu 10 Dec 2026 |
 | Go-live | Fri 11 Dec 2026, 2:00 PM IST |
-| Designs | Figma: _link_ |
+| Designs | [Hi-fi screens](https://www.figma.com/design/Uxzq11TVw9sYSZu8OS0g3g) · [User-flow diagrams (FigJam)](https://www.figma.com/board/K7NAMveK1hyhiH35R4WcL0) · [PRD as Figma spec](https://www.figma.com/spec/hnPzCBkF1QMcEMId169YvF) |
 | Related | [Acceptance criteria](acceptance-criteria.md) · [Decision log](decision-log.md) · [Testing](../TESTING.md) |
 
 ## 1. Problem
