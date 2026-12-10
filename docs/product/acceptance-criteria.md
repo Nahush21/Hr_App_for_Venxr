@@ -1,0 +1,99 @@
+# Acceptance criteria
+
+Format: `AC-<module>-<nn>` · role · Given / When / Then · **Test** = where it's proved: `unit` (`npm test`), `sql` (`npm run test:db`), `phone` (checklist in [TESTING.md](../TESTING.md)).
+Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geofence (AC-M1-01, AC-M1-02)`).
+
+## M0 Login & profiles (built, accept only)
+| ID | Role | Given / When / Then | Test |
+|---|---|---|---|
+| AC-M0-01 | any | Given my email is in the employee list, when I enter it and the code from my email, then I'm signed in and see Home with my name | phone |
+| AC-M0-02 | any | Given my email isn't in the list, when I submit it, then I see "isn't registered" and no code is sent | phone |
+| AC-M0-03 | employee | Given I'm an employee, when I open `/team` or `/admin` directly, then I'm sent back to Home. Writing to `employees` is refused by the server | sql, phone |
+| AC-M0-04 | any | When I open a profile, then I see name, photo (or initials), designation, department, manager, joining date | phone |
+| AC-M0-05 | admin | Given a CSV with a duplicate email, unknown manager or reporting loop, when I import it, then the whole file is refused with the row number | unit |
+
+## M1 GPS attendance
+| ID | Role | Given / When / Then | Test |
+|---|---|---|---|
+| AC-M1-01 | employee | Given I'm within the office radius and GPS accuracy is ≤ 100 m, when I tap **Check in**, then a session starts and the counter shows `0:00` and ticks every minute (h:mm) | phone |
+| AC-M1-02 | employee | Given I'm outside the radius and have no approved WFH today, when I tap **Check in**, then I see "You're 1.2 km from <office name>" with a **Request WFH** link, and no session is created. A direct insert from outside is also refused | sql, phone |
+| AC-M1-03 | employee | Given accuracy is > 100 m, when I tap **Check in**, then I see "Location isn't precise enough. Move near a window and try again", and no session is created | phone |
+| AC-M1-04 | employee | Given it's my first check-in, when I tap **Check in**, then a consent sheet explains that location is read only when I check in/out and is visible to HR and my managers. **Allow** records `location_consent_at`; **Not now** cancels. It's never shown again after I allow | phone |
+| AC-M1-05 | employee | Given the browser denies location permission, when I tap **Check in**, then I see steps to enable location for my phone (Android/iOS), and check-in is disabled | phone |
+| AC-M1-06 | employee | Given I'm checked in, when I tap **Check out** from anywhere, then the session closes and today's total = sum of all my closed sessions today | unit, phone |
+| AC-M1-07 | employee | Given I've checked out, when I tap **Check in** again in the office, then a new session starts and today's total keeps adding up | phone |
+| AC-M1-08 | system | Given a session is still open at 23:59, then it's closed as **Missed punch** worth 0 minutes, and the next day I can check in normally | sql, phone |
+| AC-M1-09 | employee | Given approved WFH for today, when I check in from anywhere, then it succeeds and the session is tagged **WFH** | sql, phone |
+| AC-M1-10 | manager | Given I open Team → Attendance for a date, then I see each direct and indirect report with first check-in, last check-out, minutes, and status (In office / WFH / On leave / Not checked in / Missed punch) | sql, phone |
+| AC-M1-11 | manager | When I tap **Export CSV**, then I get a file with only my reports for that date: name, email, check-in, check-out, minutes, status | phone |
+| AC-M1-12 | employee | Given I try to read another employee's sessions (not my report), then the server returns nothing | sql |
+| AC-M1-13 | super_admin | When I set office name, location (map pin or "use my current location") and radius (25–5000 m), then check-ins use it right away. Admins and others can't edit it | sql, phone |
+| AC-M1-14 | any | Location is stored only at check-in and check-out (lat, long, accuracy). Nothing is collected in the background | review |
+
+## M2 Leave
+| ID | Role | Given / When / Then | Test |
+|---|---|---|---|
+| AC-M2-01 | admin | When I set leave types (name) and yearly balance per type, then every active employee has that balance for the year | sql, phone |
+| AC-M2-02 | employee | When I open Requests, then I see my balance per leave type | phone |
+| AC-M2-03 | employee | When I apply with type, start/end date, full or half day (first/second half) and a reason, then the request is **Pending**, the day count excludes weekends, and the count is shown before I submit | unit, phone |
+| AC-M2-04 | employee | Given the request is bigger than my balance, then **Submit** is disabled with "You have 1.5 days of Casual left". The server also refuses it | sql, phone |
+| AC-M2-05 | employee | Given dates overlapping an existing pending or approved request, then submit fails, naming the existing request | sql, phone |
+| AC-M2-06 | manager | Given a pending request from a direct report, when I **Approve**, then status = Approved and the balance drops by the day count. When I **Reject**, a comment is required and the balance doesn't change | sql, phone |
+| AC-M2-07 | employee | Given I'm not in the requester's chain (or I am the requester), when I try to approve, then the server refuses | sql |
+| AC-M2-08 | manager | Given the direct manager is on approved leave today, then the next manager up the chain can approve. HR admin can always approve. The founder's requests go to HR | sql, phone |
+| AC-M2-09 | employee | When my request is approved or rejected, then I get an in-app notification (unread count on Home/bell) with the decision and comment | phone |
+| AC-M2-10 | manager | When a report submits a request, then I get a notification, and Home shows **Pending approvals (n)** | phone |
+| AC-M2-11 | employee | When I open my history, then I see all my requests with status, approver and comment | phone |
+| AC-M2-12 | employee | Given a pending request, when I **Cancel** it, then status = Cancelled. Approved requests can't be cancelled | sql, phone |
+| AC-M2-13 | manager | When I open the team leave calendar, then I see who among my reports is on approved leave on each day of the month | phone |
+
+## M3 WFH
+| ID | Role | Given / When / Then | Test |
+|---|---|---|---|
+| AC-M3-01 | employee | When I request WFH for one or more dates (date range or picked days) with a reason, then the request is Pending and weekends are skipped | unit, phone |
+| AC-M3-02 | manager | Approve/reject follows the same rules as AC-M2-06/07/08, without balances | sql, phone |
+| AC-M3-03 | employee | Given approved WFH today, then remote check-in works (AC-M1-09). Given pending or rejected WFH, then remote check-in is refused | sql, phone |
+| AC-M3-04 | employee | Given approved full-day leave on a date, then WFH for that date is refused (and the other way round). Half-day leave plus half-day WFH is allowed | sql |
+| AC-M3-05 | manager | When I open Team → Today, then I see counts and names of In office / WFH / On leave / Not checked in | phone |
+| AC-M3-06 | employee | Status changes notify me as in AC-M2-09 | phone |
+
+## M7 Org hierarchy (P1)
+| ID | Role | Given / When / Then | Test |
+|---|---|---|---|
+| AC-M7-01 | any | When I open Org, then I see the tree from the top. Each person shows name, designation and number of reports, and I can expand or collapse | phone |
+| AC-M7-02 | any | When I search a name, then the tree opens to that person and highlights them | phone |
+| AC-M7-03 | any | When I tap a person, then their profile opens | phone |
+| AC-M7-04 | admin | When I change someone's manager, then the tree and approval routing update. A loop (A→B→A) is refused | sql |
+
+## M6 Policy centre (P1, only if P0 is green by Fri 10:00)
+| ID | Role | Given / When / Then | Test |
+|---|---|---|---|
+| AC-M6-01 | admin | When I upload a PDF with title, category and effective date, then it appears in the list. Employees can't upload | sql, phone |
+| AC-M6-02 | admin | When I upload a new version of an existing policy, then it becomes current and the old version stays under "Previous versions" | phone |
+| AC-M6-03 | any | When I search or filter by category and tap a policy, then the PDF opens in the app | phone |
+
+## Traceability: brief must-haves → AC
+| Brief must-have | AC |
+|---|---|
+| M0 Login with Venxr email (OTP) | M0-01, M0-02 |
+| M0 Four access levels on the server | M0-03, M1-12, M2-07 |
+| M0 Profile fields | M0-04 |
+| M0 Bulk add employees | M0-05 |
+| M1 Super-admin sets office + radius | M1-13 |
+| M1 Check-in only inside geofence; check-out anywhere | M1-01, M1-02, M1-06 |
+| M1 Live counter h:mm | M1-01, M1-06 |
+| M1 Approved WFH allows check-in anywhere | M1-09, M3-03 |
+| M1 Manager team attendance any day + CSV | M1-10, M1-11 |
+| M1 Location only at check-in/out, with consent | M1-04, M1-14 |
+| M2 Leave types with yearly balances | M2-01, M2-02 |
+| M2 Full/half day with reason; balance on approval | M2-03, M2-06 |
+| M2 Approval to direct manager; approve/reject with comment | M2-06, M2-08 |
+| M2 Status + history; team leave calendar | M2-11, M2-13 |
+| M2 In-app notification on each status change | M2-09, M2-10 |
+| M3 WFH for one or more dates | M3-01 |
+| M3 Manager approves/rejects | M3-02 |
+| M3 Unlocks remote check-in | M3-03 |
+| M3 Team view in office vs WFH | M3-05 |
+| M7 Reporting lines, multi-level | M7-04 |
+| M7 Browsable, searchable; tap opens profile | M7-01, M7-02, M7-03 |
+| M6 Upload, browse/search/read, version history | M6-01, M6-02, M6-03 |
