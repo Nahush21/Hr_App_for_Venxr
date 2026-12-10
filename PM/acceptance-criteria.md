@@ -8,7 +8,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 |---|---|---|---|
 | AC-M0-01 | any | Given my email is in the employee list, when I enter it and the code from my email, then I'm signed in and see Home with my name | phone |
 | AC-M0-02 | any | Given my email isn't in the list, when I submit it, then I see "isn't registered" and no code is sent | phone |
-| AC-M0-03 | employee | Given I'm an employee, when I open `/team` or `/admin` directly, then I'm sent back to Home. Writing to `employees` is refused by the server | sql, phone |
+| AC-M0-03 | employee | Given I'm an employee, when I open `/admin` directly, then I'm sent back to Home, and Attendance shows no Team section. Writing to `employees` is refused by the server | sql, phone |
 | AC-M0-04 | any | When I open a profile, then I see name, photo (or initials), designation, department, manager, joining date | phone |
 | AC-M0-05 | admin | Given a CSV with a duplicate email, unknown manager or reporting loop, when I import it, then the whole file is refused with the row number | unit |
 
@@ -24,7 +24,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M1-07 | employee | Given I've checked out, when I tap **Check in** again in the office, then a new session starts and today's total keeps adding up | phone |
 | AC-M1-08 | system | Given a session is still open at 23:59, then it's closed as **Missed punch** worth 0 minutes with a **Regularise** link, and the next day I can check in normally | sql, phone |
 | AC-M1-09 | employee | Given approved WFH for today, when I check in from anywhere, then it succeeds and the session is tagged **WFH** | sql, phone |
-| AC-M1-10 | manager | Given I open Team → Attendance for a date, then I see each direct and indirect report with first check-in, last check-out, minutes, and status (In office / WFH / On leave / Not checked in / Missed punch) | sql, phone |
+| AC-M1-10 | manager | Given I open Attendance → Team attendance for a date, then I see each direct and indirect report with first check-in, last check-out, minutes, and status (In office / WFH / On leave / Not checked in / Missed punch) | sql, phone |
 | AC-M1-11 | manager | When I tap **Export CSV**, then I get a file with only my reports for that date: name, email, check-in, check-out, minutes, status | phone |
 | AC-M1-12 | employee | Given I try to read another employee's sessions (not my report), then the server returns nothing | sql |
 | AC-M1-13 | super_admin | When I set office name, location (map pin or "use my current location") and radius (25–5000 m), then check-ins use it right away. Admins and others can't edit it | sql, phone |
@@ -36,7 +36,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M1-19 | admin | When I set **Regularisations per month** in Leave & WFH setup (0–31, blank = no limit), then new requests use it right away | sql, phone |
 | AC-M1-20 | employee | Given I've used the monthly limit (pending + approved, by the month of the day being fixed), when I submit another for that month, then it's refused with how many I've used and which month. Cancelled and rejected requests don't count | unit, sql |
 | AC-M1-21 | manager | Given my report sends a regularisation, then I'm not notified, it's not in my Approvals, and I can't approve it or correct attendance | sql |
-| AC-M1-22 | admin | Given a past date in the last 14 days, when I tap **Correct** on a person in Team → Attendance and save times and a reason, then their day becomes one **Regularised** session, they're notified, and the request shows *By HR* in their history. It doesn't use their monthly limit. A pending request for that day is closed | sql, phone |
+| AC-M1-22 | admin | Given a past date in the last 14 days, when I tap **Correct** on a person in Attendance → Team attendance and save times and a reason, then their day becomes one **Regularised** session, they're notified, and the request shows *By HR* in their history. It doesn't use their monthly limit. A pending request for that day is closed | sql, phone |
 | AC-M1-23 | admin | Given my own day, today, a date more than 14 days back, a date before the person joined, or out before in, then the correction is refused with a clear reason. Every replaced session is in the audit log | sql |
 | AC-M1-24 | system | Regularisation is decided and corrected by the person's role: HR → founder or super-admin; HR exec → HR or super-admin; manager/employee → HR, HR exec or super-admin. Nobody does their own | unit, sql |
 | AC-M1-25 | hr_exec | Given I'm an HR exec, then I have every HR right (employees, leave setup, approvals, team views, badges, salaries) | unit, sql |
@@ -72,7 +72,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M3-02 | manager | Approve/reject follows the same rules as AC-M2-06/07/08, without balances | sql, phone |
 | AC-M3-03 | employee | Given approved WFH today, then remote check-in works (AC-M1-09). Given pending or rejected WFH, then remote check-in is refused | sql, phone |
 | AC-M3-04 | employee | Given approved full-day leave on a date, then WFH for that date is refused (and the other way round). Half-day leave plus half-day WFH is allowed | sql |
-| AC-M3-05 | manager | When I open Team → Today, then I see counts and names of In office / WFH / On leave / Not checked in | phone |
+| AC-M3-05 | manager | When I open Attendance → Team attendance → Today, then I see counts and names of In office / WFH / On leave / Not checked in | phone |
 | AC-M3-06 | employee | Status changes notify me as in AC-M2-09 | phone |
 | AC-M3-07 | admin | When I set the WFH limit to N days per month, then an employee whose pending + approved WFH days this month plus the new request exceed N is blocked: "You have 1 WFH day left in December". Half days count as 0.5. The server checks it too | unit, sql, phone |
 

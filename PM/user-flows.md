@@ -19,10 +19,10 @@ flowchart TD
   Home --> Req[S-20 Requests]
   Home --> People[S-40 People / Org]
   Home --> Me[S-50 Me / profile]
-  Home -->|manager, HR| Team[S-30 My team]
+  Att -->|manager, HR| Team[S-30 Team section of Attendance]
   Home -->|HR, super-admin| Admin[S-60 Admin]
   Home --> Notif[S-04 Notifications]
-  Team --> Approvals[S-31 Approvals]
+  Home -->|approvers| Approvals[S-31 Approvals]
   Team --> TeamAtt[S-33 Team attendance]
   Team --> Cal[S-34 Team leave calendar]
 ```
@@ -44,7 +44,7 @@ flowchart TD
 | S-22 | Request WFH form | all | new | M3-01 |
 | S-23 | Request detail: status timeline, approver, comment, cancel | all | new | M2-11, M2-12 |
 | S-24 | Regularise a day: date, actual in/out times, reason | all | new | M1-15, M1-16 |
-| S-30 | My team: direct + indirect reports | manager, HR | 🟡 shows direct reports only | M1-10 |
+| S-30 | Team section of Attendance (was My team): direct + indirect reports | manager, HR | ✅ built | M1-10 |
 | S-31 | Approvals list (pending first) | manager, HR | new | M2-06, M2-08 |
 | S-32 | Approval detail: approve / reject with comment | manager, HR | new | M2-06, M3-02 |
 | S-33 | Team attendance: date picker, status list, Export CSV | manager, HR | new | M1-10, M1-11, M3-05 |
@@ -165,7 +165,7 @@ flowchart LR
 Since decision-log #15, managers don't see or decide regularisations.
 
 ### F-M2 Who's in today
-Home **My team** → **S-30** → *Today* section: counts **In office · WFH · On leave · Not checked in**. Tap a count to see the names. Includes direct and indirect reports (AC-M3-05).
+**Attendance → Team attendance** (S-30) → *Today*: counts **In office · WFH · On leave · Not checked in**. Tap a count to see the names. Includes direct and indirect reports (AC-M3-05).
 
 ### F-M3 Team attendance for any date + export
 **S-33** → date picker (defaults to today) → list: name, first check-in, last check-out, minutes, status chip (Missed punch is amber) → **Export CSV** → the file downloads with only this manager's reports (AC-M1-11).
@@ -238,7 +238,7 @@ Every arrow sends a notification: to the approver on submit, and to the employee
 | Check out | Open app → Check out | 1 | ≤ 2 ✅ |
 | Approve | Home pending card → request → Approve | 3 | ≤ 3 ✅ |
 | Apply leave | Quick action → 4–5 fields → Submit | 5 fields | ≤ 5 ✅ |
-| Who's in today | Home → My team | 1 | — |
+| Who's in today | Attendance → Team attendance | 1 + scroll | — |
 | Fix a missed punch | Missed-punch link → 2 times + reason → Submit | 3 fields | ≤ 5 ✅ |
 
 ---
