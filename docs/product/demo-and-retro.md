@@ -52,7 +52,7 @@ Fill in Friday afternoon. Both of us, in turns.
 | | Notes |
 |---|---|
 | **What went well** | _e.g. cutting scope early; acceptance criteria let the PE build without waiting_ |
-| **What went badly** | _e.g. waited on HR inputs; Figma behind the build_ |
-| **What we'd do differently** | _e.g. ask for HR data at kick-off; onboard a friendly user on Day 1_ |
+| **What went badly** | _e.g. waited on HR inputs; Figma behind the build; hit the Figma free-plan limit_ |
+| **What we'd do differently** | _e.g. ask for HR data at kick-off; interview employees, not just HR; onboard a friendly user on Day 1_ |
 | **How we split work, and one disagreement + how we decided** | _graded: "Collaboration"_ |
-| **How we used AI tools** | _brief requires us to say this openly_ |
+| **How we used AI tools** | See [ai-use-and-walkthrough.md](ai-use-and-walkthrough.md) |
