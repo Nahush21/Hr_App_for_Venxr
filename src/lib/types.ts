@@ -1,0 +1,20 @@
+import type { Role } from "./roles";
+
+export type Employee = {
+  id: string;
+  auth_user_id: string | null;
+  email: string;
+  full_name: string;
+  photo_url: string | null;
+  designation: string | null;
+  department: string | null;
+  manager_id: string | null;
+  role: Role;
+  joining_date: string | null;
+  phone: string | null;
+  active: boolean;
+  location_consent_at: string | null;
+};
+
+export const EMPLOYEE_COLUMNS =
+  "id,auth_user_id,email,full_name,photo_url,designation,department,manager_id,role,joining_date,phone,active,location_consent_at";

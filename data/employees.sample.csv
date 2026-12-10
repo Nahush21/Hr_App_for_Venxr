@@ -1,0 +1,5 @@
+email,full_name,designation,department,manager_email,role,joining_date,phone
+founder@example.com,Sample Founder,CEO,Leadership,,super_admin,2021-04-01,
+hr@example.com,Sample HR,HR Manager,People,founder@example.com,admin,2022-06-15,
+lead@example.com,Sample Lead,Team Lead,Media Planning,founder@example.com,,2022-01-10,
+analyst@example.com,Sample Analyst,Analyst,Media Planning,lead@example.com,,2024-07-01,
