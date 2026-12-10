@@ -72,7 +72,7 @@ S4 builds the **shared request engine** (one `requests` table + `request_days` +
   - `.env.local` on both laptops pointing at **staging**
   - a Vercel project: Production env vars → prod keys, Preview env vars → staging keys
   - GitHub secrets for CI → staging
-  - Site URL, code email template and SMTP set on production
+  - Site URL and password settings on production
   - first super-admin row on both projects
   - the full setup list is under "Ship and deploy plan → Environments"
 - **Add:**
@@ -278,8 +278,7 @@ The aim: every release reaches real phones in a known state, is verified within 
 - **Keys:** the service-role key and `SUPABASE_DB_URL` exist only in `.env.local`, Vercel server env and GitHub secrets. Never in a `NEXT_PUBLIC_` variable, never in git.
 - **Production Supabase settings:**
   - Auth Site URL = production URL
-  - the code email template
-  - **custom SMTP**, because the built-in sender's hourly limit would block onboarding
+  - temporary passwords issued for every employee (`npm run passwords -- --new`); the sheet goes to HR and is deleted after onboarding
   - Email provider: password sign-in on, minimum password length 8 (matches the app)
   - `pg_cron` enabled for missed punches (S2)
   - sign-ups only through the `link_auth_user` trigger
@@ -339,7 +338,7 @@ Because migrations are additive, rolling the app back never needs a database rol
 |---|---|---|
 | 08:00–09:30 | both | Dry run on production with the team's own accounts, then the production reset (above) |
 | 09:30 | both | Readiness go/no-go |
-| 10:00–13:45 | PE | Watches Vercel logs, Supabase Auth logs (failed codes) and `/api/health` (UptimeRobot ping every 5 min, free); fixes on a branch → preview → release in a deploy window |
+| 10:00–13:45 | PE | Watches Vercel logs, Supabase Auth logs (failed sign-ins) and `/api/health` (UptimeRobot ping every 5 min, free); fixes on a branch → preview → release in a deploy window |
 | 10:00–13:45 | PM | Onboards the waves, logs every issue in the tracking sheet with severity |
 | 13:30 | PE | Runs the adoption query (installed, checked in, requests approved) for the definition of done |
 

@@ -25,17 +25,10 @@ Scope comes from the [PRD](docs/product/PRD.md). Build order, gates and cut rule
 
 ### 1. Supabase project
 1. Create a project at [supabase.com](https://supabase.com). Choose the **Mumbai (ap-south-1)** region.
-2. **SQL Editor:** run each file in `supabase/migrations/` in order (`0001_core.sql`, then `0002_platform.sql`).
-3. **SQL Editor:** run `supabase/tests/0001_core_checks.sql`. It should end with `ALL CHECKS PASSED` and leaves no data behind.
-4. **Authentication → Email templates:** replace the body of **both Confirm signup and Magic Link** so the email contains the code. A person's very first sign-in uses Confirm signup; every later one uses Magic Link. If only Magic Link is changed, new employees get a link with no code.
-   ```html
-   <h2>Your Venxr People sign-in code</h2>
-   <p>Enter this code in the app: <strong>{{ .Token }}</strong></p>
-   <p>It expires in 1 hour. If you didn't ask for it, ignore this email.</p>
-   ```
-   Employees sign in by code rather than by link, so the login also works inside the installed home-screen app.
+2. **Migrations:** `npm run db:migrate` (needs `.env.local`, step 2 below).
+3. **Checks:** `npm run test:db`: every file must pass; they leave no data behind.
+4. **Authentication → Providers → Email:** keep it enabled and set the minimum password length to 8. No email template is needed: first passwords come from `npm run passwords`.
 5. **Authentication → URL configuration:** set the Site URL to the deployed Vercel URL.
-6. The built-in email sender allows only a few emails per hour. Before onboarding everyone, add SMTP under **Authentication → SMTP**, for example Resend or a Google Workspace app password.
 
 ### 2. Local app
 ```bash
