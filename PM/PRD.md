@@ -121,7 +121,7 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 - As a manager, I approve or reject with a comment.
 - As an employee, I see the status and history of my requests and get notified when the status changes.
 - As a manager, I see a team leave calendar.
-- As anyone, Home shows a **pending approvals banner** for my role: an employee sees their own open requests; a manager also sees what's waiting for their decision; HR sees what's waiting for HR (including attendance fixes and claims to pay); the super-admin account sees only what's waiting (decision-log #20).
+- As anyone, Home shows a **pending approvals banner** for my role: an employee sees their own open requests; a manager also sees what's waiting for their decision; HR sees what's waiting for HR (including attendance fixes, claims to pay and requests still waiting on managers); the super-admin account sees only what's waiting (decision-log #20, #24).
 
 **M3 WFH**
 - As an employee, I request WFH for one or more dates with a reason.
