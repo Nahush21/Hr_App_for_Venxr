@@ -1,7 +1,7 @@
 // Parses and validates the HR employee sheet. Shared by scripts/import-employees.ts
 // and (later) the admin CSV upload, so both apply exactly the same rules.
 
-export const ROLES = ["super_admin", "admin", "manager", "employee"] as const;
+export const ROLES = ["super_admin", "admin", "hr_exec", "manager", "employee"] as const;
 export type Role = (typeof ROLES)[number];
 
 export const CSV_COLUMNS = [

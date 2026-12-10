@@ -48,6 +48,22 @@ export async function setActive(form: FormData) {
   redirect(`/admin/employees/${id}?${error ? `error=${encodeURIComponent(friendlyDbError(error.message, error.code))}` : active ? "reactivated=1" : "deactivated=1"}`);
 }
 
+/** Super-admin only: mark or unmark the founder (one at a time; the database enforces both). */
+export async function setFounder(form: FormData) {
+  const me = await requireEmployee();
+  if (me.role !== "super_admin") throw new Error("Only the super-admin can mark the founder.");
+  const id = String(form.get("id"));
+  const founder = form.get("founder") === "true";
+  const supabase = await createClient();
+  let { error } = founder
+    ? await supabase.from("employees").update({ is_founder: false }).eq("is_founder", true).neq("id", id)
+    : { error: null };
+  if (!error) ({ error } = await supabase.from("employees").update({ is_founder: founder }).eq("id", id));
+  revalidatePath(`/admin/employees/${id}`);
+  revalidatePath(`/people/${id}`);
+  redirect(`/admin/employees/${id}?${error ? `error=${encodeURIComponent(friendlyDbError(error.message, error.code))}` : founder ? "founder=1" : "unfounder=1"}`);
+}
+
 export async function importEmployees(_prev: FormState, form: FormData): Promise<FormState> {
   const me = await requireHr();
   const file = form.get("file");
@@ -58,7 +74,7 @@ export async function importEmployees(_prev: FormState, form: FormData): Promise
   const { data: existing } = await supabase.from("employees").select("id,email");
   const { rows, errors } = parseEmployeesCsv(await file.text(), (existing ?? []).map((e) => e.email));
   if (errors.length) return { errors: [`Nothing was imported. Fix these in the sheet:`, ...errors.slice(0, 20)], message: null };
-  if (me.role !== "super_admin" && rows.some((r) => r.role === "admin" || r.role === "super_admin")) {
+  if (me.role !== "super_admin" && rows.some((r) => r.role === "admin" || r.role === "hr_exec" || r.role === "super_admin")) {
     return { errors: ["Only the super-admin can import HR-admin or super-admin roles. Leave the role blank for those rows."], message: null };
   }
 

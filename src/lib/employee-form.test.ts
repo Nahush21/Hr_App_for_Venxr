@@ -20,6 +20,7 @@ describe("parseEmployeeForm", () => {
     expect(parseEmployeeForm({ ...ok, role: "admin" }, "super_admin").errors).toEqual([]);
     expect(parseEmployeeForm({ ...ok, role: "super_admin" }, "super_admin").errors).toEqual(["You can't give that role."]);
     expect(assignableRoles("admin")).toEqual(["employee", "manager"]);
+    expect(assignableRoles("super_admin")).toEqual(["employee", "manager", "hr_exec", "admin"]);
   });
 });
 

@@ -12,6 +12,7 @@ type Person = Pick<Employee, "id" | "full_name" | "photo_url" | "designation">;
 const ROLE_SCOPE: Record<Role, { tone: "badge" | "warning" | "success" | "neutral"; note: string }> = {
   super_admin: { tone: "badge", note: "Full authority · Company offices, roles, feature flags & HR" },
   admin: { tone: "success", note: "HR Admin · People, leave policies, payroll & all approvals" },
+  hr_exec: { tone: "success", note: "HR Exec · People, leave policies, payroll & all approvals" },
   manager: { tone: "warning", note: "Team lead · Direct-report attendance, approvals & badges" },
   employee: { tone: "neutral", note: "Standard access · Attendance, leave, WFH & expenses" },
 };
@@ -29,7 +30,10 @@ export function ProfileView({ person, manager, reports, badges = [] }: { person:
           <h1 className="mt-3 text-xl font-bold tracking-tight">{person.full_name}</h1>
           <p className="mt-0.5 text-sm text-graphite/65">{person.designation ?? "Team member"}</p>
           <div className="mt-3 flex flex-col items-center gap-1.5">
-            <Chip tone={scope.tone}>{ROLE_LABEL[person.role]}</Chip>
+            <div className="flex flex-wrap justify-center gap-1.5">
+              <Chip tone={scope.tone}>{ROLE_LABEL[person.role]}</Chip>
+              {person.is_founder && <Chip tone="badge">Founder</Chip>}
+            </div>
             <p className="text-[11px] font-medium text-graphite/60">{scope.note}</p>
           </div>
         </div>

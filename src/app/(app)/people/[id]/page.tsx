@@ -73,9 +73,9 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
                   <Pencil className="size-4" strokeWidth={2} />
                   {isSuperAdmin ? "Edit details, manager or role" : "Edit employee & reporting line"}
                 </Link>
-                {person.role === "admin" && !isSuperAdmin && (
+                {(person.role === "admin" || person.role === "hr_exec") && !isSuperAdmin && (
                   <p className="text-[11px] text-graphite/60">
-                    Only a super-admin can change HR-admin role rights or reset another super-admin&apos;s password.
+                    Only a super-admin can change HR-admin or HR-exec role rights or reset another super-admin&apos;s password.
                   </p>
                 )}
               </Card>

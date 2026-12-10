@@ -25,7 +25,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const watch = isVisible(flags, "attendance", me.role) ? await openOfficeSession(me.id) : null;
   const extras = {
     team: can(me.role, "viewTeam"),
-    approvals: requestsOn && can(me.role, "approveRequests"),
+    approvals: (requestsOn && can(me.role, "approveRequests")) || me.is_founder,
     admin: can(me.role, "manageEmployees"),
     badges: isVisible(flags, "badges", me.role),
   };

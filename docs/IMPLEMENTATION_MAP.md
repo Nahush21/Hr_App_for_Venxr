@@ -237,6 +237,12 @@ S4 builds the **shared request engine** (one `requests` table + `request_days` +
 - **SQL checks:** `0019_hr_regularisation_checks.sql` (cap, manager excluded, HR inbox, correction refusals, day replaced, pending closed, audit row); `0009` updated for HR approval and 14 days.
 - **AC:** M1-15…17 (revised), M1-19…23.
 
+### S6c: HR exec and founder (decision-log #16)
+- **DB `0020_hr_exec_role.sql`** adds `hr_exec` to `app_role` (marked `-- migrate: commit-first`, so `--dry-run` commits it before its rolled-back transaction). **`0021_hr_exec_founder.sql`:** HR exec in `is_admin()`, `can_award_badges()`, the role guard and the HR notification lists; `employees.is_founder` (one; super-admin only); `can_regularise_for(actor, target)` drives `_notify_approvers`, `can_decide`, `is_routed_to_me`, `hr_regularise`, and the `requests_read` / `attendance_read` policies so the founder can open HR's regularisations.
+- **Screens:** HR exec in role pickers and labels; **Mark as founder** on Admin → Employees → person (super-admin); Founder chip on profiles; Correct button only where `canRegulariseFor` allows; Approvals in the menu for the founder.
+- **Tests:** `roles.test.ts` (`canRegulariseFor`, HR exec = HR), `0021_hr_exec_founder_checks.sql`.
+- **AC:** M1-24…28.
+
 ## S7: Team views, CSV export, leave calendar
 - **DB `0009_team_views.sql`:** RPC `team_day(date)` returns the direct and indirect reports (or everyone for admins) with first in, last out, minutes and status (In office / WFH / On leave / Not checked in / Missed punch).
 - **Screens:**

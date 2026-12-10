@@ -67,7 +67,7 @@ export default async function HomePage() {
         roomForCard={showAttendance}
         extras={{
           team: can(me.role, "viewTeam"),
-          approvals: requestsOn && can(me.role, "approveRequests"),
+          approvals: (requestsOn && can(me.role, "approveRequests")) || me.is_founder,
           admin: can(me.role, "manageEmployees"),
           badges: isVisible(flags, "badges", me.role),
         }}

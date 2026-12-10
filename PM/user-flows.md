@@ -133,7 +133,7 @@ Notification (unread count on Home bell) → **S-04** → tap → **S-23 Request
 HR called this essential in the interview (decision-log #7).
 1. Entry points: the **Regularise** link on an amber *Missed punch* day, or Attendance → **My history (S-13)** → any day in the last 14 → **Regularise**. The card shows how many of this month's regularisations are used (e.g. "1 of 3 used for December").
 2. **S-24**: date (pre-filled) → **Actual check-in** time → **Actual check-out** time → **Reason** (e.g. "Forgot to check out", "Phone was dead at arrival") → **Submit**.
-3. Pending → HR is notified (F-H6) → on approval the day shows the corrected times and minutes with a **Regularised** tag. Managers aren't involved (decision-log #15).
+3. Pending → whoever decides for my role is notified (F-H6) → on approval the day shows the corrected times and minutes with a **Regularised** tag. Managers aren't involved (decision-log #15).
 
 | What goes wrong | What the user sees |
 |---|---|
@@ -194,8 +194,9 @@ HR's **Approvals** list (S-31) has a filter *Mine / All*. *All* shows every pend
 Same as F-M3, but the list covers everyone and has a department filter. Used for month-end payroll.
 
 ### F-H6 Regularisations: approve, correct, set the limit (decision-log #15)
-- **Approve:** every regularisation request lands in HR's **Approvals** (S-31, *For me*), labelled *Regularisation*. **S-32** shows the requested times and reason → **Approve**, or **Reject** with a comment. Approval replaces the day's record with one session tagged *Regularised*. The super-admin gets these only if there's no HR admin.
-- **Correct directly:** **Team → Attendance** → pick a date in the last 14 days → **Correct** on a person → the screen shows what was recorded that day (and any pending request from them, with a link to approve it instead) → enter check-in, check-out and a reason → **Save correction**. The person is notified ("Meera corrected your attendance on Mon, 7 Dec"), and the request shows *By HR* in their history. Not available for your own day, today, days before the person joined, or full-day leave.
+- **Who decides** (decision-log #16), by the person's role: HR → the **founder** or the super-admin; HR exec → HR or the super-admin; manager or employee → HR, an HR exec or the super-admin. Nobody does their own.
+- **Approve:** the request lands in **Approvals** (S-31, *For me*) of everyone who may decide it, labelled *Regularisation*. **S-32** shows the requested times and reason → **Approve**, or **Reject** with a comment. Approval replaces the day's record with one session tagged *Regularised*. The founder gets an Approvals entry in the menu even if their role has none.
+- **Correct directly:** **Team → Attendance** → pick a date in the last 14 days → **Correct** on a person (shown only for people you may decide for) → the screen shows what was recorded that day (and any pending request from them, with a link to approve it instead) → enter check-in, check-out and a reason → **Save correction**. The person is notified ("Meera corrected your attendance on Mon, 7 Dec"), and the request shows *By HR* in their history. Not available for your own day, today, days before the person joined, or full-day leave.
 - **Limit:** **Admin → Leave & WFH setup → Regularisation limit**: requests per person per month (default 3, blank = no limit). HR's own corrections don't count toward it.
 
 ### F-H5 Publish a policy (P1, only if built)
@@ -210,7 +211,7 @@ Same as F-M3, but the list covers everyone and has a department filter. Used for
 Check: walk to the edge of the building and try check-in on two phones. Make the radius bigger if people at desks are refused.
 
 ### F-S2 Assign roles and edit anything
-**S-63** → person → role. Only a super-admin can grant super-admin (enforced by the `guard_employee_write` trigger).
+**S-63** → person → role. Only a super-admin can grant super-admin, HR admin or **HR exec** (enforced by the `guard_employee_write` trigger). On the same screen, **Mark as founder** sets the one founder (decision-log #16).
 A super-admin has every HR right as well (interview: "super admin can edit everything"), so all F-H flows work for them too.
 
 ---

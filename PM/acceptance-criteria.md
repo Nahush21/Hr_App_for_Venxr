@@ -38,6 +38,11 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M1-21 | manager | Given my report sends a regularisation, then I'm not notified, it's not in my Approvals, and I can't approve it or correct attendance | sql |
 | AC-M1-22 | admin | Given a past date in the last 14 days, when I tap **Correct** on a person in Team → Attendance and save times and a reason, then their day becomes one **Regularised** session, they're notified, and the request shows *By HR* in their history. It doesn't use their monthly limit. A pending request for that day is closed | sql, phone |
 | AC-M1-23 | admin | Given my own day, today, a date more than 14 days back, a date before the person joined, or out before in, then the correction is refused with a clear reason. Every replaced session is in the audit log | sql |
+| AC-M1-24 | system | Regularisation is decided and corrected by the person's role: HR → founder or super-admin; HR exec → HR or super-admin; manager/employee → HR, HR exec or super-admin. Nobody does their own | unit, sql |
+| AC-M1-25 | hr_exec | Given I'm an HR exec, then I have every HR right (employees, leave setup, approvals, team views, badges, salaries) | unit, sql |
+| AC-M1-26 | founder | Given HR sends a regularisation, then only the founder and the super-admin are notified and can approve it; another HR or an HR exec can't. The founder sees the request and that day's attendance, but no other HR rights | sql, phone |
+| AC-M1-27 | hr_exec | Given an HR exec's regularisation, then HR and the super-admin get it and another HR exec can't decide or correct it. An HR exec can correct a manager's or employee's day | sql, phone |
+| AC-M1-28 | super_admin | Only I can give or remove HR exec rights and mark the founder (one founder at a time) | sql, phone |
 
 ## M2 Leave
 | ID | Role | Given / When / Then | Test |
@@ -98,6 +103,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | M1 Location only at check-in/out, with consent | M1-04, M1-14 |
 | M1 stretch → P0 by HR request: regularisation | M1-08, M1-15, M1-16, M1-17 |
 | HR follow-up: HR-only approval, monthly cap, HR correction | M1-19, M1-20, M1-21, M1-22, M1-23 |
+| HR follow-up: HR exec role, founder, who regularises whom | M1-24, M1-25, M1-26, M1-27, M1-28 |
 | Interview: several offices | M1-18 |
 | M2 Leave types with yearly balances (+ proration from interview) | M2-01, M2-02, M2-14 |
 | M2 Full/half day with reason; balance on approval | M2-03, M2-06 |

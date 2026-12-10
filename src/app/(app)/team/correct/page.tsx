@@ -5,7 +5,7 @@ import { Avatar, Card, Chip, EmptyState, PageHeader } from "@/components/ui";
 import { fixableDays, formatHm, type Session } from "@/lib/attendance";
 import { formatDate, formatTime } from "@/lib/format";
 import { requireFeature } from "@/lib/guards";
-import { can } from "@/lib/roles";
+import { canRegulariseFor, ROLE_LABEL, type Role } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { isIsoDate } from "@/lib/team";
 import { RegulariseForm } from "../../attendance/regularise-form";
@@ -13,7 +13,7 @@ import { RegulariseForm } from "../../attendance/regularise-form";
 // HR → Team → Attendance → Correct: set a past day's times for one employee.
 // hr_regularise() enforces the same rules; this page only shows the day first.
 
-type Employee = { id: string; full_name: string; photo_url: string | null; designation: string | null; active: boolean };
+type Employee = { id: string; full_name: string; photo_url: string | null; designation: string | null; active: boolean; role: Role };
 type PendingFix = { id: string; reg_check_in_at: string; reg_check_out_at: string; reason: string };
 
 const STATUS_LABEL: Record<Session["status"], string> = {
@@ -25,7 +25,6 @@ const STATUS_LABEL: Record<Session["status"], string> = {
 
 export default async function CorrectAttendancePage({ searchParams }: { searchParams: Promise<{ employee?: string; date?: string }> }) {
   const { me } = await requireFeature("regularisation");
-  if (!can(me.role, "manageEmployees")) redirect("/");
   const { employee: employeeId, date } = await searchParams;
   if (!employeeId) notFound();
   if (employeeId === me.id) redirect("/attendance#fix");
@@ -34,7 +33,7 @@ export default async function CorrectAttendancePage({ searchParams }: { searchPa
   const range = fixableDays([]);
   const day = isIsoDate(date) && range.some((d) => d.date === date) ? date : range[0].date;
   const [{ data: employee }, { data: sessions }, { data: pending }] = await Promise.all([
-    supabase.from("employees").select("id,full_name,photo_url,designation,active").eq("id", employeeId).maybeSingle<Employee>(),
+    supabase.from("employees").select("id,full_name,photo_url,designation,active,role").eq("id", employeeId).maybeSingle<Employee>(),
     supabase
       .from("attendance_sessions")
       .select("id,work_date,mode,check_in_at,check_out_at,status,minutes")
@@ -52,6 +51,8 @@ export default async function CorrectAttendancePage({ searchParams }: { searchPa
       .maybeSingle<PendingFix>(),
   ]);
   if (!employee) notFound();
+  // hr_regularise() refuses the same people; this keeps the page from offering it.
+  if (!canRegulariseFor(me, employee)) redirect(`/team?view=attendance&date=${day}`);
 
   const history = sessions ?? [];
   const fixable = fixableDays(history);
@@ -75,7 +76,9 @@ export default async function CorrectAttendancePage({ searchParams }: { searchPa
             <Avatar name={employee.full_name} src={employee.photo_url} size={42} />
             <div className="min-w-0">
               <p className="truncate text-sm font-bold text-navy">{employee.full_name}</p>
-              <p className="truncate text-xs text-graphite/60">{employee.designation ?? "—"}</p>
+              <p className="truncate text-xs text-graphite/60">
+                {employee.designation ?? "—"} · {ROLE_LABEL[employee.role]}
+              </p>
             </div>
             {!employee.active && <Chip tone="neutral">Inactive</Chip>}
           </div>

@@ -6,7 +6,7 @@ import { formatHm, REG_WINDOW_DAYS } from "@/lib/attendance";
 import { getFeatureFlags, isVisible } from "@/lib/features";
 import { formatDate, formatTime, istDate } from "@/lib/format";
 import { monthName } from "@/lib/requests";
-import { can } from "@/lib/roles";
+import { can, canRegulariseFor, regularisesOthers, type Role } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { countByStatus, isIsoDate, shiftMonth, STATUS_ORDER, TEAM_STATUS, type TeamRow } from "@/lib/team";
@@ -60,7 +60,7 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
           date={view === "today" ? today : isIsoDate(params.date) ? params.date : today}
           showPicker={view === "attendance"}
           isToday={view === "today"}
-          correctorId={isHr && isVisible(flags, "regularisation", me.role) ? me.id : null}
+          corrector={regularisesOthers(me) && isVisible(flags, "regularisation", me.role) ? me : null}
         />
       )}
     </div>
@@ -71,20 +71,30 @@ async function DayView({
   date,
   showPicker,
   isToday,
-  correctorId,
+  corrector,
 }: {
   date: string;
   showPicker: boolean;
   isToday: boolean;
-  /** HR's id when they may correct this day's attendance (Team → Attendance only). */
-  correctorId: string | null;
+  /** The viewer when they regularise others (HR, HR exec, super-admin, founder); Team → Attendance only. */
+  corrector: { id: string; role: Role; is_founder: boolean } | null;
 }) {
   const supabase = await createClient();
   const oldestFixable = istDate(new Date(Date.now() - REG_WINDOW_DAYS * 86400000));
-  const correctable = showPicker && correctorId !== null && date < istDate() && date >= oldestFixable;
+  const correctable = showPicker && corrector !== null && date < istDate() && date >= oldestFixable;
   const { data, error } = await supabase.rpc("team_day", { p_date: date });
   const rows = (data ?? []) as TeamRow[];
   const counts = countByStatus(rows);
+  // Who the viewer may correct depends on each person's role (canRegulariseFor).
+  const roles = new Map<string, Role>();
+  if (correctable && rows.length > 0) {
+    const { data: people } = await supabase
+      .from("employees")
+      .select("id,role")
+      .in("id", rows.map((r) => r.employee_id))
+      .returns<{ id: string; role: Role }[]>();
+    for (const p of people ?? []) roles.set(p.id, p.role);
+  }
 
   return (
     <>
@@ -150,7 +160,10 @@ async function DayView({
                     {TEAM_STATUS[r.status].label}
                   </Chip>
                 </Link>
-                {correctable && r.employee_id !== correctorId && r.status !== "on_leave" && (
+                {correctable &&
+                  r.status !== "on_leave" &&
+                  roles.has(r.employee_id) &&
+                  canRegulariseFor(corrector!, { id: r.employee_id, role: roles.get(r.employee_id)! }) && (
                   <Link
                     href={`/team/correct?employee=${r.employee_id}&date=${date}`}
                     className="shrink-0 rounded-full bg-lavender/80 px-3 py-1 text-xs font-bold text-navy transition-colors hover:bg-navy hover:text-white"

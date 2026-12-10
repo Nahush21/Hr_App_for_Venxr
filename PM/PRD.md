@@ -46,7 +46,9 @@ Venxr runs HR on spreadsheets, WhatsApp messages and memory. Attendance isn't re
 | Employee | `employee` | Check in/out, apply leave/WFH, see status and balance |
 | Manager (Team Lead → Dept Head → Business Head) | `manager` | Approve requests of direct and indirect reports, see who's in today, export attendance |
 | HR | `admin` | Load employees and reporting lines, set leave balances, fallback approver, company-wide view |
-| Founder / IT | `super_admin` | Set office geofence, assign roles |
+| HR exec | `hr_exec` | Same rights as HR (decision-log #16); their regularisations go to HR |
+| Super-admin (IT) | `super_admin` | Set office geofence, assign roles |
+| Founder | any role + **Founder** mark | Decides and corrects HR's regularisations (decision-log #16) |
 
 ### Access matrix (final)
 The brief's matrix (§3) is the starting point. Changes are in **bold**, with the reason for each.
@@ -58,8 +60,8 @@ The brief's matrix (§3) is the starting point. Changes are in **bold**, with th
 | **Set leave types, yearly quotas, WFH days per month, regularisations per month** | ✅ | ✅ | — | — | **New row.** HR owns the leave, WFH and attendance policy (interview) |
 | Publish policy documents | ✅ | ✅ | — | — | Same. M6 ships only if must-haves are done by Fri 10:00 |
 | Approve leave / WFH of direct and indirect reports | ✅ | ✅ **all requests, as fallback** | ✅ | — | **The direct manager decides first. Higher managers see the request when the direct manager is on leave that day. HR can act on any request. Nobody approves their own request. The founder's requests go to HR.** Covers "manager on leave" without multi-level approval |
-| **Approve regularisation** | ✅ (only if there's no HR) | ✅ | — | — | **New row** (decision-log #15). HR owns attendance records; managers aren't involved. Nobody approves their own |
-| **Correct any employee's past attendance directly** | ✅ | ✅ | — | — | **New row** (decision-log #15). Covers older days and people who didn't request. Not your own day; old sessions kept in the audit log |
+| **Approve or correct regularisation** | ✅ everyone except their own | HR exec's, managers' and employees' | — | — | **New row** (decision-log #15, #16). By the person's role: HR's → **founder** or super-admin; HR exec's → HR or super-admin; managers' and employees' → HR, **HR exec** or super-admin. Managers aren't involved. Nobody does their own. Corrections keep the old sessions in the audit log |
+| **Give HR exec rights, mark the founder** | ✅ | — | — | — | **New row** (decision-log #16). Same rule as HR admin rights |
 | View team attendance and reports | ✅ | ✅ | Own team (direct + indirect) | **Own only** | Employees see their own history so they can spot missed punches |
 | Mark attendance, apply leave / WFH, **regularise own day** | ✅ | ✅ | ✅ | ✅ | **Regularisation added** (HR: "essential") |
 | Award badges · Run appraisal cycle · Rate reports · Claim expenses · Self-review | as brief | as brief | as brief | as brief | Not in Friday's build (P2). The matrix applies when built |
@@ -152,12 +154,13 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 - Location (lat, long, accuracy) is stored only at check-in and check-out. Consent is recorded in `employees.location_consent_at`.
 
 **Regularisation**
-- The employee picks a past date (up to 14 days back), enters the actual check-in and check-out times and a reason, and submits it. **HR decides** (any HR admin; the super-admin only if there's no HR). Managers aren't involved (decision-log #15).
+- The employee picks a past date (up to 14 days back), enters the actual check-in and check-out times and a reason, and submits it. Managers aren't involved (decision-log #15).
+- **Who decides (and can correct), by the person's role** (decision-log #16): HR → the **founder** or the super-admin; HR exec → HR or the super-admin; manager or employee → HR, an HR exec or the super-admin. Everyone who can decide is notified. Nobody decides or corrects their own day.
 - It covers a missed check-in, a missed check-out (missed punch), and checking in late because they forgot to tap on arrival.
 - On approval, that day's sessions are replaced by one session with the given times, tagged **Regularised** (visible to the manager and HR). Rejection leaves the day unchanged.
 - One pending regularisation per date. Today and future dates aren't allowed. A date with approved full-day leave isn't allowed.
 - **Monthly cap:** HR sets how many regularisations one person can ask for per month (default 3; blank = no limit). Pending and approved requests count, by the month of the day being fixed. Over the cap: "You've used all 3 regularisations for December. Ask HR if this day still needs fixing."
-- **HR correction:** from Team → Attendance (a past date in the last 14 days) HR taps **Correct** on a person, enters the times and a reason, and saves. The day is replaced the same way, the employee is notified, and the correction shows in their history as *By HR*. It doesn't count toward the employee's cap. A pending request for that day is closed. HR can't correct their own day, a day before the person joined, or a full-day leave day. The replaced sessions are kept in the audit log.
+- **HR correction:** from Team → Attendance (a past date in the last 14 days) whoever may decide for that person (rule above) taps **Correct** on them, enters the times and a reason, and saves. The day is replaced the same way, the employee is notified, and the correction shows in their history as *By HR*. It doesn't count toward the employee's cap. A pending request for that day is closed. HR can't correct their own day, a day before the person joined, or a full-day leave day. The replaced sessions are kept in the audit log.
 
 **Leave proration for new joiners** (HR rule, interview #5)
 - Yearly balance ÷ 12 = monthly accrual. In the joining year, the joining month counts as a **full month if the joining date is on or before the 15th**, and **half a month if after the 15th**. Every later month in the year counts as full. Result rounded down to the nearest 0.5 day.

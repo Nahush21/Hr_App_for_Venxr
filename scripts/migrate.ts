@@ -5,6 +5,10 @@
 //        npm run db:migrate -- --dry-run (apply pending + run every supabase/tests file
 //                                         in ONE transaction, then roll it all back)
 // Each file runs in its own transaction: it applies completely or not at all.
+// A file whose first line is "-- migrate: commit-first" only adds enum values. Postgres
+// can't use a new enum value in the transaction that added it, so --dry-run applies and
+// records those files for real before its rolled-back transaction (adding an unused
+// value changes no behaviour).
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import pg from "pg";
@@ -55,14 +59,23 @@ if (statusOnly || pending.length === 0) {
   process.exit(0);
 }
 
+const commitFirst = (f: string) => readFileSync(join(dir, f), "utf8").startsWith("-- migrate: commit-first");
+
 if (dryRun) {
+  for (const f of pending.filter(commitFirst)) {
+    await db.query("begin");
+    await db.query(readFileSync(join(dir, f), "utf8"));
+    await db.query("insert into ops.schema_migrations (name) values ($1)", [f]);
+    await db.query("commit");
+    console.log(`  committed ${f} (enum values only; needed before the checks can use them)`);
+  }
   const tests = readdirSync("supabase/tests").filter((f) => f.endsWith(".sql")).sort();
   const notices: string[] = [];
   db.on("notice", (n) => notices.push(n.message ?? ""));
   let failed = false;
   await db.query("begin");
   try {
-    for (const f of pending) {
+    for (const f of pending.filter((f) => !commitFirst(f))) {
       await db.query(readFileSync(join(dir, f), "utf8"));
       console.log(`  dry-run applied ${f}`);
     }
@@ -81,7 +94,8 @@ if (dryRun) {
     await db.query("rollback");
     await db.end();
   }
-  console.log(failed ? "DRY RUN FAILED — nothing was changed." : "DRY RUN PASSED — nothing was changed. Apply for real with: npm run db:migrate");
+  const kept = pending.some(commitFirst) ? " (except the enum values committed above)" : "";
+  console.log(failed ? `DRY RUN FAILED — nothing was changed${kept}.` : `DRY RUN PASSED — nothing was changed${kept}. Apply for real with: npm run db:migrate`);
   process.exit(failed ? 1 : 0);
 }
 

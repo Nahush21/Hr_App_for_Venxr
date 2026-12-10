@@ -8,7 +8,7 @@ import { can } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { EMPLOYEE_COLUMNS, type Employee } from "@/lib/types";
-import { setActive } from "../actions";
+import { setActive, setFounder } from "../actions";
 import { EmployeeForm } from "../employee-form";
 
 export default async function EditEmployeePage({
@@ -16,7 +16,7 @@ export default async function EditEmployeePage({
   searchParams,
 }: {
   params: Promise<{ id: string }>;
-  searchParams: Promise<{ saved?: string; deactivated?: string; reactivated?: string; error?: string }>;
+  searchParams: Promise<{ saved?: string; deactivated?: string; reactivated?: string; founder?: string; unfounder?: string; error?: string }>;
 }) {
   const me = await requireEmployee();
   if (!can(me.role, "manageEmployees")) redirect("/");
@@ -29,6 +29,7 @@ export default async function EditEmployeePage({
   ]);
   if (!person) notFound();
   const isSelf = person.id === me.id;
+  const isSuperAdmin = me.role === "super_admin";
 
   return (
     <div className="flex flex-col gap-4">
@@ -39,6 +40,8 @@ export default async function EditEmployeePage({
       {flash.saved && <p className="rounded-2xl bg-emerald/15 px-4 py-3 text-sm text-[#02664b]">Saved.</p>}
       {flash.deactivated && <p className="rounded-2xl bg-emerald/15 px-4 py-3 text-sm text-[#02664b]">Deactivated: they can no longer sign in.</p>}
       {flash.reactivated && <p className="rounded-2xl bg-emerald/15 px-4 py-3 text-sm text-[#02664b]">Reactivated.</p>}
+      {flash.founder && <p className="rounded-2xl bg-emerald/15 px-4 py-3 text-sm text-[#02664b]">Marked as the founder.</p>}
+      {flash.unfounder && <p className="rounded-2xl bg-emerald/15 px-4 py-3 text-sm text-[#02664b]">No longer marked as the founder.</p>}
       {flash.error && <p role="alert" className="rounded-2xl bg-coral/20 px-4 py-3 text-sm text-[#a3202a]">{flash.error}</p>}
 
       <Card>
@@ -72,6 +75,25 @@ export default async function EditEmployeePage({
         )}
         {person.role === "super_admin" && <Chip>Super-admin account</Chip>}
       </Card>
+
+      {isSuperAdmin && person.role !== "super_admin" && person.active && (
+        <Card className="flex flex-col gap-2">
+          <h2 className="flex items-center gap-2 text-sm font-bold text-navy">
+            Founder {person.is_founder && <Chip tone="badge">Founder</Chip>}
+          </h2>
+          <p className="text-sm text-graphite/70">
+            The founder approves and corrects HR&apos;s attendance regularisations, together with you. Only one person can be the founder; marking
+            someone new removes the mark from the current one.
+          </p>
+          <form action={setFounder}>
+            <input type="hidden" name="id" value={person.id} />
+            <input type="hidden" name="founder" value={String(!person.is_founder)} />
+            <Button variant="secondary" className="w-full">
+              {person.is_founder ? "Remove founder mark" : "Mark as founder"}
+            </Button>
+          </form>
+        </Card>
+      )}
     </div>
   );
 }
