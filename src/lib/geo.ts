@@ -5,19 +5,37 @@ export const RADIUS_MAX_M = 5000;
 
 export type OfficeInput = { name: string; latitude: number; longitude: number; radius_m: number };
 
+/** "18,5204" (comma keyboards) → 18.5204; blank stays NaN. */
+function toNumber(value: unknown): number {
+  const s = String(value ?? "").trim().replace(",", ".");
+  return s === "" ? NaN : Number(s);
+}
+
+/**
+ * Reads "18.5204, 73.8567" as copied from Google Maps (long-press a point → tap the
+ * coordinates). Returns null if the text isn't a coordinate pair.
+ */
+export function parseCoordinatePair(text: string): { lat: number; lng: number } | null {
+  const m = text.trim().match(/^(-?\d+(?:\.\d+)?)\s*[,;\s]\s*(-?\d+(?:\.\d+)?)$/);
+  if (!m) return null;
+  const lat = Number(m[1]);
+  const lng = Number(m[2]);
+  return Math.abs(lat) <= 90 && Math.abs(lng) <= 180 ? { lat, lng } : null;
+}
+
 /** Validates the office form. Returns the cleaned office or a list of problems. */
 export function parseOffice(raw: Record<string, unknown>): { office?: OfficeInput; errors: string[] } {
   const errors: string[] = [];
   const name = String(raw.name ?? "").trim();
-  const latitude = Number(raw.latitude);
-  const longitude = Number(raw.longitude);
-  const radius = Number(raw.radius_m);
+  const latitude = toNumber(raw.latitude);
+  const longitude = toNumber(raw.longitude);
+  const radius = toNumber(raw.radius_m);
 
   if (!name) errors.push("Give the office a name.");
-  if (raw.latitude === "" || !Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
+  if (!Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
     errors.push("Latitude must be a number between -90 and 90.");
   }
-  if (raw.longitude === "" || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+  if (!Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
     errors.push("Longitude must be a number between -180 and 180.");
   }
   if (!Number.isInteger(radius) || radius < RADIUS_MIN_M || radius > RADIUS_MAX_M) {

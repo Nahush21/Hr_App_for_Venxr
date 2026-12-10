@@ -3,7 +3,7 @@
 import { useActionState, useState } from "react";
 import { LocateFixed } from "lucide-react";
 import { Button } from "@/components/ui";
-import { geoErrorMessage, RADIUS_MAX_M, RADIUS_MIN_M } from "@/lib/geo";
+import { geoErrorMessage, parseCoordinatePair, RADIUS_MAX_M, RADIUS_MIN_M } from "@/lib/geo";
 import { GeoError, getPosition, isIos } from "@/lib/geolocation";
 import { saveOffice, type FormState } from "../actions";
 
@@ -28,6 +28,17 @@ export function OfficeForm({ office, onDone }: { office?: Office; onDone?: () =>
   const [locating, setLocating] = useState(false);
   const [geoNote, setGeoNote] = useState<string | null>(null);
 
+  // Pasting "18.5204, 73.8567" from Google Maps into either box fills both. Only on
+  // paste: while typing, "18,5" (a comma decimal) would look like a pair.
+  function onCoordinatePaste(e: React.ClipboardEvent<HTMLInputElement>) {
+    const pair = parseCoordinatePair(e.clipboardData.getData("text"));
+    if (!pair) return;
+    e.preventDefault();
+    setLat(pair.lat.toString());
+    setLng(pair.lng.toString());
+    setGeoNote("Filled both from the pasted coordinates.");
+  }
+
   async function useMyLocation() {
     setLocating(true);
     setGeoNote(null);
@@ -44,7 +55,7 @@ export function OfficeForm({ office, onDone }: { office?: Office; onDone?: () =>
   }
 
   return (
-    <form action={action} className="flex flex-col gap-3">
+    <form action={action} noValidate className="flex flex-col gap-3">
       {office && <input type="hidden" name="id" value={office.id} />}
       <label className="flex flex-col gap-1 text-sm font-medium text-navy">
         Office name
@@ -60,13 +71,16 @@ export function OfficeForm({ office, onDone }: { office?: Office; onDone?: () =>
       <div className="grid grid-cols-2 gap-3">
         <label className="flex flex-col gap-1 text-sm font-medium text-navy">
           Latitude
-          <input name="latitude" inputMode="decimal" required value={lat} onChange={(e) => setLat(e.target.value)} className={INPUT} />
+          <input name="latitude" inputMode="decimal" required value={lat} onChange={(e) => setLat(e.target.value)} onPaste={onCoordinatePaste} className={INPUT} />
         </label>
         <label className="flex flex-col gap-1 text-sm font-medium text-navy">
           Longitude
-          <input name="longitude" inputMode="decimal" required value={lng} onChange={(e) => setLng(e.target.value)} className={INPUT} />
+          <input name="longitude" inputMode="decimal" required value={lng} onChange={(e) => setLng(e.target.value)} onPaste={onCoordinatePaste} className={INPUT} />
         </label>
       </div>
+      <p className="-mt-1 text-xs text-graphite/70">
+        No GPS here? In Google Maps, long-press the office, copy the coordinates and paste them into Latitude.
+      </p>
       {lat && lng && (
         <a
           href={`https://www.google.com/maps?q=${lat},${lng}`}
@@ -82,13 +96,11 @@ export function OfficeForm({ office, onDone }: { office?: Office; onDone?: () =>
         Radius in metres ({RADIUS_MIN_M}–{RADIUS_MAX_M})
         <input
           name="radius_m"
-          type="number"
+          type="text"
           inputMode="numeric"
-          min={RADIUS_MIN_M}
-          max={RADIUS_MAX_M}
-          step={1}
           required
           defaultValue={office?.radius_m ?? 150}
+          onFocus={(e) => e.target.select()}
           className={INPUT}
         />
       </label>

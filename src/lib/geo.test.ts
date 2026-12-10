@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { distanceMetres, formatDistance, geoErrorMessage, parseOffice } from "./geo";
+import { distanceMetres, formatDistance, geoErrorMessage, parseCoordinatePair, parseOffice } from "./geo";
 
 describe("parseOffice", () => {
   const valid = { name: " Pune HQ ", latitude: "18.5204", longitude: "73.8567", radius_m: "150" };
@@ -14,6 +14,10 @@ describe("parseOffice", () => {
   it("rejects blank names, out-of-range coordinates and bad radii", () => {
     const { errors } = parseOffice({ name: " ", latitude: "95", longitude: "", radius_m: "10" });
     expect(errors).toHaveLength(4);
+  });
+
+  it("accepts comma decimals from some phone keyboards", () => {
+    expect(parseOffice({ ...valid, latitude: "18,5204", longitude: "73,8567" }).office?.latitude).toBe(18.5204);
   });
 
   it("accepts the radius limits exactly and rejects fractions", () => {
@@ -51,5 +55,18 @@ describe("geoErrorMessage", () => {
   it("gives platform-specific steps when location is denied", () => {
     expect(geoErrorMessage("denied", true)).toContain("Location Services");
     expect(geoErrorMessage("denied", false)).toContain("Chrome");
+  });
+});
+
+describe("parseCoordinatePair", () => {
+  it("reads coordinates copied from Google Maps", () => {
+    expect(parseCoordinatePair("18.5204, 73.8567")).toEqual({ lat: 18.5204, lng: 73.8567 });
+    expect(parseCoordinatePair(" 18.5204 73.8567 ")).toEqual({ lat: 18.5204, lng: 73.8567 });
+  });
+
+  it("ignores anything that isn't a valid pair", () => {
+    expect(parseCoordinatePair("18.5204")).toBeNull();
+    expect(parseCoordinatePair("Pune office")).toBeNull();
+    expect(parseCoordinatePair("95, 73")).toBeNull();
   });
 });
