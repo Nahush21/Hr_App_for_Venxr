@@ -66,13 +66,16 @@ Import the GitHub repo in Vercel and add the same three environment variables. E
 
 ## Checks
 
+Full process: [docs/TESTING.md](docs/TESTING.md).
+
 ```bash
 npm test          # unit tests (CSV import rules, role matrix, formatting)
 npm run typecheck
 npm run lint
 npm run build
+npm run test:db   # role/RLS checks in supabase/tests against the real database (needs SUPABASE_DB_URL)
+npm run check     # everything above except test:db: run before every commit
 ```
-Database checks: `supabase/tests/*.sql` (see Setup step 1.3).
 
 ## How access is enforced
 

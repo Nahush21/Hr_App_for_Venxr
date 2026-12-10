@@ -11,7 +11,11 @@
     "test": "vitest run",
     "test:watch": "vitest",
     "import:employees": "node --env-file=.env.local --experimental-strip-types scripts/import-employees.ts",
-    "icons": "python3 scripts/make-icons.py"
+    "icons": "python3 scripts/make-icons.py",
+    "test:db": "node --env-file=.env.local --experimental-strip-types scripts/run-db-checks.ts",
+    "test:db:ci": "node --experimental-strip-types scripts/run-db-checks.ts",
+    "check": "npm test && npm run typecheck && npm run lint && npm run build",
+    "dev:lan": "next dev -H 0.0.0.0"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -25,10 +29,12 @@
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",
     "@types/node": "^22.20.7",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.5.29",
+    "pg": "^8.23.1",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^5.1.2"
