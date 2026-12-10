@@ -7,18 +7,19 @@ It is an installable web app (PWA): employees open the link and tap **Add to Hom
 
 ## Build steps
 
-Each step is built, tested on real phones and deployed before the next one starts.
+Scope comes from the [PRD](docs/product/PRD.md). Build order, gates and cut rules are in the **[implementation map](docs/IMPLEMENTATION_MAP.md)**. A slice is switched on only after its tests and phone checks pass.
 
-| Step | Module | Status |
+| Slice | Module | Status |
 |---|---|---|
-| 1 | Foundation: login, roles, profiles, people directory, employee import | ✅ built |
-| 2 | M1 GPS attendance, plus office geofence and employee admin | next |
-| 3 | M2 Leave + approvals + notifications | |
-| 4 | M3 WFH (unlocks remote check-in) | |
-| 5 | M7 Org chart | |
-| 6 | M4 Badges | |
-| 7 | M9 Goals / performance | |
-| 8 | M8 Appraisal cycle | |
+| S0 | Foundation: login, roles, profiles, directory, employee import (M0) + live setup | built, going live |
+| S1–S2 | M1 Offices, consent, GPS check-in/out, missed punch | |
+| S3–S4 | M2 Leave setup + proration, requests, approvals, notifications | |
+| S5 | M3 WFH + monthly limit + remote check-in | |
+| S6 | M1 Regularisation | |
+| S7 | Team views, CSV export, leave calendar | |
+| S8 | M7 Org chart (P1) | |
+| S9 | M6 Policy centre (P1, only if P0 is green by Fri 10:00) | |
+| ― | M4 Badges, M5 Expenses, M8 Appraisal, M9 Goals | design only (decision log #1, #10) |
 
 ## Setup
 

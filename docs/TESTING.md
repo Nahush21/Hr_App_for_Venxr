@@ -30,7 +30,7 @@ Rule: **a step is not done until all four layers below pass.** Run the layers ag
 
 ## Phone checklists per step
 
-### Step 1: Foundation
+### S0: Foundation (AC-M0-01…05)
 Test as four accounts: super-admin, HR admin, manager, employee.
 - [ ] Unregistered email → "isn't registered" message, and no code is sent.
 - [ ] Registered email → code arrives within 1 minute → sign-in works.
@@ -41,35 +41,8 @@ Test as four accounts: super-admin, HR admin, manager, employee.
 - [ ] Profile: data matches the HR sheet (designation, department, manager, joining date).
 - [ ] Install: Android Chrome shows "Install app". On iOS, Safari → Share → Add to Home Screen. Both show the Venxr icon.
 
-### Step 2: Attendance (to be written with the step)
-Cases to cover:
-- check-in inside the geofence
-- check-in outside it (refused)
-- poor GPS accuracy
-- location permission denied
-- the consent screen shown once
-- check-out anywhere
-- minutes correct after check-out
-- a session still open the next day shows as a missed punch
-- manager CSV export
-
-### Step 3: Leave
-Cases to cover:
-- full and half day, with the balance updating on approval
-- insufficient balance
-- overlapping dates
-- a manager approving a direct report
-- a skip-level manager approving when the direct manager is on leave
-- an employee trying to approve (refused)
-- a notification on each status change
-
-### Step 4: WFH
-Cases to cover:
-- multi-date request
-- approval
-- remote check-in allowed only on approved dates
-- leave and WFH on the same day (blocked)
-- team view of who is in the office vs WFH
+### Later slices
+Each slice's SQL checks, unit tests and phone checks are listed in the [implementation map](IMPLEMENTATION_MAP.md), tied to the AC ids in [acceptance-criteria.md](product/acceptance-criteria.md). The full end-to-end run is the launch plan's dry run ([launch-plan.md §3](product/launch-plan.md)).
 
 ## Before go-live (Fri, by 12:00)
 
