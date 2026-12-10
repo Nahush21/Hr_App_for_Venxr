@@ -19,7 +19,6 @@ import {
   Search,
   Settings,
   Star,
-  Users,
   X,
   type LucideIcon,
 } from "lucide-react";
@@ -60,7 +59,6 @@ function getWorkspaceItems(extras: SidebarExtras): NavItem[] {
 function getMoreItems(extras: SidebarExtras): NavItem[] {
   return [
     { href: "/people", label: "People directory", icon: Search },
-    extras.team && { href: "/team", label: "My team", icon: Users },
     extras.approvals && { href: "/approvals", label: "Approvals", icon: ClipboardCheck },
     extras.admin && { href: "/admin", label: "Admin", icon: Settings },
   ].filter(Boolean) as NavItem[];

@@ -1,12 +1,11 @@
 import Link from "next/link";
-import { Bell } from "lucide-react";
 import { BottomNav } from "@/components/bottom-nav";
 import { GeofenceWatcher } from "@/components/geofence-watcher";
 import { HideOnHome } from "@/components/hide-on-home";
 import { Logo } from "@/components/logo";
 import { SetupNotice } from "@/components/setup-notice";
 import { DesktopRail, Sidebar } from "@/components/sidebar";
-import { Avatar } from "@/components/ui";
+import { TopBarActions } from "@/components/top-bar-actions";
 import { getFeatureFlags, isVisible } from "@/lib/features";
 import { can } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
@@ -43,35 +42,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       />
 
       <HideOnHome>
-        <header className="sticky top-0 z-10 border-b border-lavender/80 bg-arctic/90 pt-[env(safe-area-inset-top)] backdrop-blur-md lg:hidden">
-          <div className="mx-auto flex h-14 max-w-2xl items-center justify-between gap-2 px-4">
-            <div className="flex items-center gap-1.5">
+        {/* Phones: menu + logo on the left. Desktop: the rail has those, so only the actions show. */}
+        <header className="sticky top-0 z-10 border-b border-lavender/80 bg-arctic/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
+          <div className="mx-auto flex h-14 max-w-2xl items-center justify-between gap-2 px-4 lg:max-w-4xl lg:justify-end lg:px-8">
+            <div className="flex items-center gap-1.5 lg:hidden">
               <Sidebar extras={extras} />
               <Link href="/" aria-label="Home">
                 <Logo />
               </Link>
             </div>
-            <div className="flex items-center gap-1">
-              <Link
-                href="/notifications"
-                className="relative flex size-10 items-center justify-center rounded-full text-navy transition-colors hover:bg-lavender/60"
-                aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
-              >
-                <Bell className="size-5" strokeWidth={2} />
-                {unread > 0 && (
-                  <span className="absolute right-1 top-1 flex min-w-4 items-center justify-center rounded-full bg-coral px-1 text-[10px] font-bold text-navy">
-                    {unread > 9 ? "9+" : unread}
-                  </span>
-                )}
-              </Link>
-              <Link
-                href="/me"
-                aria-label="My profile"
-                className="flex size-10 items-center justify-center rounded-full transition-transform active:scale-95"
-              >
-                <Avatar name={me.full_name} src={me.photo_url} size={32} />
-              </Link>
-            </div>
+            <TopBarActions unread={unread} user={{ name: me.full_name, photoUrl: me.photo_url }} />
           </div>
         </header>
       </HideOnHome>

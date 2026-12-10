@@ -248,6 +248,11 @@ S4 builds the **shared request engine** (one `requests` table + `request_days` +
 - **Screens:** Requests hidden for the super-admin; `/requests`, `/leave`, `/wfh` → `/approvals`, `/expenses` → `/expenses/all`. Leave page calls `ensure_my_balances`; Admin leave and employee actions call `seed_balances` after each change.
 - **Tests:** `0022_super_admin_requests_leave_defaults_checks.sql`. **AC:** M2-15…17.
 
+### Layout follow-up (decision-log #18)
+- `/team` is now the Team section of `/attendance` (`attendance/team-section.tsx`, `?team=today|attendance|calendar#team`); `/team` redirects there. The correction page is `/attendance/correct`, the CSV `/attendance/team.csv`.
+- `components/top-bar-actions.tsx` (Notifications, then Profile) is used by the shared header, `SectionHero` and `HomeHero`; the People shortcut is gone from the top bar.
+- Attendance history shows *Fix pending* / *Fix rejected* next to a day until it's regularised.
+
 ## S7: Team views, CSV export, leave calendar
 - **DB `0009_team_views.sql`:** RPC `team_day(date)` returns the direct and indirect reports (or everyone for admins) with first in, last out, minutes and status (In office / WFH / On leave / Not checked in / Missed punch).
 - **Screens:**

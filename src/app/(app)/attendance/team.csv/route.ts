@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { isIsoDate, teamCsv, type TeamRow } from "@/lib/team";
 import { EMPLOYEE_COLUMNS, type Employee } from "@/lib/types";
 
-// GET /team/attendance.csv?date=YYYY-MM-DD — the same rows team_day() shows on screen (AC-M1-11).
+// GET /attendance/team.csv?date=YYYY-MM-DD — the same rows team_day() shows on screen (AC-M1-11).
 export async function GET(request: NextRequest) {
   const supabase = await createClient();
   const { data: auth } = await supabase.auth.getClaims();

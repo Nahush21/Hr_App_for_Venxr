@@ -98,9 +98,6 @@ export default async function HomePage() {
                   highlight
                 />
               )}
-              {can(me.role, "viewTeam") && (
-                <ShortcutCard href="/team" icon={Users} title="My team" text="Who's in today, attendance log, and leave calendar" />
-              )}
               {can(me.role, "manageEmployees") && (
                 <ShortcutCard href="/admin" icon={Settings} title="Admin console" text="Employees, offices, leave setup, and flags" />
               )}

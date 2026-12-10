@@ -71,7 +71,7 @@ export function RegulariseForm({
           onChange={(e) => {
             setDate(e.target.value);
             // HR's page shows what was recorded on the chosen day, so reload it for that day.
-            if (employee) router.replace(`/team/correct?employee=${employee.id}&date=${e.target.value}`);
+            if (employee) router.replace(`/attendance/correct?employee=${employee.id}&date=${e.target.value}`);
           }}
           className={FIELD}
         >

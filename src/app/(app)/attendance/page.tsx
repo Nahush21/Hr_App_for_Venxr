@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock, ChevronRight, ClipboardCheck, Clock, Download, Users } from "lucide-react";
+import { CalendarClock, ChevronRight, ClipboardCheck, Clock, Download } from "lucide-react";
 import { AttendanceSummaryCard } from "@/components/attendance-summary-card";
 import { OfficeMapManager, type OfficeLocation } from "@/components/offices/office-map-manager";
 import { RequestList } from "@/components/request-list";
@@ -14,9 +14,10 @@ import { requireFeature } from "@/lib/guards";
 import { unreadCount } from "@/lib/notifications-server";
 import { monthName } from "@/lib/requests";
 import { getMyRequests } from "@/lib/requests-server";
-import { can } from "@/lib/roles";
+import { can, regularisesOthers } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { RegulariseForm, type FixableDay } from "./regularise-form";
+import { TeamSection } from "./team-section";
 
 const STATUS: Record<Session["status"], { label: string; tone: "success" | "danger" | "warning" | "neutral" }> = {
   open: { label: "In progress", tone: "success" },
@@ -25,7 +26,11 @@ const STATUS: Record<Session["status"], { label: string; tone: "success" | "dang
   regularised: { label: "Regularised", tone: "warning" },
 };
 
-export default async function AttendancePage({ searchParams }: { searchParams: Promise<{ fix?: string }> }) {
+export default async function AttendancePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ fix?: string; team?: string; date?: string; month?: string }>;
+}) {
   const { me, flags } = await requireFeature("attendance");
   const isSuperAdmin = can(me.role, "configureCompany");
   const regulariseOn = isVisible(flags, "regularisation", me.role) && !isSuperAdmin;
@@ -42,7 +47,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
   const canApprove = can(me.role, "approveRequests");
 
   const supabase = await createClient();
-  const [{ today, history, all }, wfhToday, { fix }, fixes, regLimit, unread, officesRes] = await Promise.all([
+  const [{ today, history, all }, wfhToday, params, fixes, regLimit, unread, officesRes] = await Promise.all([
     getMyAttendance(me.id),
     isVisible(flags, "wfh", me.role) ? hasWfhToday(me.id) : Promise.resolve(false),
     searchParams,
@@ -59,6 +64,9 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
   for (const s of history) byDay.set(s.work_date, [...(byDay.get(s.work_date) ?? []), s]);
 
   const fixable: FixableDay[] = fixableDays(history);
+  // Latest regularisation per day (fixes are newest first), so each day shows where its fix stands.
+  const fixByDay = new Map<string, string>();
+  for (const r of fixes) if (!fixByDay.has(r.start_date)) fixByDay.set(r.start_date, r.status);
   const thisMonth = istDate().slice(0, 7);
   const regUsed = regLimit.used[thisMonth] ?? 0;
 
@@ -148,6 +156,8 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
                             {formatDate(`${day}T00:00:00+05:30`, { weekday: "short", day: "numeric", month: "short" })}
                           </span>
                           {regularised && <Chip tone="warning">Regularised</Chip>}
+                          {!regularised && fixByDay.get(day) === "pending" && <Chip tone="neutral">Fix pending</Chip>}
+                          {!regularised && fixByDay.get(day) === "rejected" && <Chip tone="danger">Fix rejected</Chip>}
                           {missed && <Chip tone="danger" dot>Missed</Chip>}
                         </div>
                         <div className="mt-1.5 h-1.5 w-full max-w-[14rem] overflow-hidden rounded-full bg-lavender/65">
@@ -186,7 +196,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
                   {regLimit.cap !== null &&
                     ` You can send ${regLimit.cap} a month; ${Math.min(regUsed, regLimit.cap)} used for ${monthName(thisMonth)}.`}
                 </p>
-                <RegulariseForm days={fixable} initialDate={fix} limit={regLimit} />
+                <RegulariseForm days={fixable} initialDate={params.fix} limit={regLimit} />
                 {fixes.length > 0 && (
                   <div className="mt-6 border-t border-lavender/80 pt-4">
                     <h3 className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-navy/55">Recent fix requests</h3>
@@ -207,17 +217,14 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-navy/55">HR Attendance Controls</p>
               <h2 className="text-base font-bold text-navy">Company attendance &amp; exports</h2>
               <p className="text-xs text-graphite/65">
-                Review live check-ins across teams, export CSV reports, approve regularisations, and correct a past day from Team → Attendance.
+                Approve regularisations and export today&apos;s CSV. To correct a past day, pick the date in Team attendance below and tap Correct.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <Link href="/team" className="inline-flex items-center gap-1.5 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-navy/90">
-                <Users className="size-3.5" /> Team attendance
-              </Link>
-              <Link href="/approvals" className="inline-flex items-center gap-1.5 rounded-full bg-lavender px-4 py-2 text-xs font-bold text-navy hover:bg-periwinkle">
+              <Link href="/approvals" className="inline-flex items-center gap-1.5 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-navy/90">
                 <ClipboardCheck className="size-3.5" /> Regularisations
               </Link>
-              <a href="/team/attendance.csv" className="inline-flex items-center gap-1.5 rounded-full bg-lavender px-4 py-2 text-xs font-bold text-navy hover:bg-periwinkle">
+              <a href="/attendance/team.csv" className="inline-flex items-center gap-1.5 rounded-full bg-lavender px-4 py-2 text-xs font-bold text-navy hover:bg-periwinkle">
                 <Download className="size-3.5" /> Export CSV
               </a>
             </div>
@@ -226,19 +233,14 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
         </div>
       )}
 
-      {!isSuperAdmin && !isHr && (canViewTeam || canApprove) && (
+      {!isSuperAdmin && !isHr && canApprove && (
         <Card className="flex flex-wrap items-center justify-between gap-3 border border-lavender p-5">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-navy/55">Manager View</p>
-            <h2 className="text-base font-bold text-navy">Team presence &amp; approvals</h2>
-            <p className="text-xs text-graphite/65">Check who is in office or WFH today and review your team&apos;s leave and WFH requests.</p>
+            <h2 className="text-base font-bold text-navy">Approvals</h2>
+            <p className="text-xs text-graphite/65">Review your team&apos;s leave and WFH requests. Who&apos;s in today is in Team attendance below.</p>
           </div>
           <div className="flex flex-wrap gap-2">
-            {canViewTeam && (
-              <Link href="/team" className="inline-flex items-center gap-1.5 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-navy/90">
-                <Users className="size-3.5" /> My team
-              </Link>
-            )}
             {canApprove && (
               <Link href="/approvals" className="inline-flex items-center gap-1.5 rounded-full bg-lavender px-4 py-2 text-xs font-bold text-navy hover:bg-periwinkle">
                 <ClipboardCheck className="size-3.5" /> Approvals
@@ -246,6 +248,14 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
             )}
           </div>
         </Card>
+      )}
+
+      {canViewTeam && isVisible(flags, "team", me.role) && (
+        <TeamSection
+          params={params}
+          isHr={isHr}
+          corrector={regularisesOthers(me) && isVisible(flags, "regularisation", me.role) ? me : null}
+        />
       )}
     </div>
   );

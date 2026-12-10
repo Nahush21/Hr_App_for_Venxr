@@ -169,9 +169,9 @@ export default async function MePage() {
                   meta={`${pendingCount} awaiting action`}
                 />
                 <ProfileActionLink
-                  href="/team/attendance.csv"
+                  href="/attendance/team.csv"
                   icon={Download}
-                  label="Download attendance CSV & team view"
+                  label="Download today's attendance CSV"
                   meta="Monthly payroll export"
                   nativeLink
                 />
@@ -184,7 +184,6 @@ export default async function MePage() {
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-navy/55">Manager Workspace</p>
               <h2 className="mt-0.5 text-base font-bold text-navy">Your team controls</h2>
               <div className="mt-3 flex flex-col gap-2">
-                <ProfileActionLink href="/team" icon={Users} label="My team attendance" meta="See who is in, WFH, or away" />
                 <ProfileActionLink href="/approvals" icon={ClipboardCheck} label="Leave, WFH & fix approvals" meta="Review direct-report requests" />
                 <ProfileActionLink href="/badges" icon={Award} label="Award team badges" meta="Recognise teammates" />
               </div>

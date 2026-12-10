@@ -1,13 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
-import { Bell, User } from "lucide-react";
 import { Sidebar, type SidebarExtras } from "@/components/sidebar";
+import { TopBarActions } from "@/components/top-bar-actions";
 import { Avatar } from "@/components/ui";
 import { todayLabel } from "@/lib/format";
 
 /**
  * Responsive Home header:
- * - Mobile (< lg): Deep Navy (#050545) header with Venxr People mark, notification bell, profile icon, and greeting row.
+ * - Mobile (< lg): Deep Navy (#050545) header with Venxr People mark, notifications then profile, and greeting row.
  * - Desktop (lg+): Clean greeting header paired with the left sidebar rail.
  */
 export function HomeHero({
@@ -46,25 +46,7 @@ export function HomeHero({
           </Link>
         </div>
 
-        <div className="flex items-center gap-2">
-          <Link
-            href="/notifications"
-            aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
-            className="relative flex size-10 items-center justify-center rounded-full text-white transition-colors hover:bg-white/12"
-          >
-            <Bell className="size-5" strokeWidth={1.9} />
-            {unread > 0 && (
-              <span className="absolute right-2 top-2 size-2.5 rounded-full bg-coral ring-2 ring-navy" aria-hidden />
-            )}
-          </Link>
-          <Link
-            href="/me"
-            aria-label="My profile"
-            className="flex size-9 items-center justify-center rounded-full bg-white text-navy shadow-sm"
-          >
-            <User className="size-4" strokeWidth={2.2} />
-          </Link>
-        </div>
+        <TopBarActions unread={unread} user={{ name, photoUrl }} tone="hero" />
       </div>
 
       {/* Greeting row */}
@@ -81,19 +63,8 @@ export function HomeHero({
           </p>
         </div>
 
-        <div className="hidden items-center gap-2 lg:flex">
-          <Link
-            href="/notifications"
-            aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"}
-            className="relative flex size-10 items-center justify-center rounded-full bg-white text-navy ring-1 ring-lavender transition-colors hover:ring-periwinkle"
-          >
-            <Bell className="size-5" strokeWidth={1.9} />
-            {unread > 0 && (
-              <span className="absolute -right-0.5 -top-0.5 flex min-w-4 items-center justify-center rounded-full bg-coral px-1 text-[10px] font-bold text-navy">
-                {unread > 9 ? "9+" : unread}
-              </span>
-            )}
-          </Link>
+        <div className="hidden lg:block">
+          <TopBarActions unread={unread} user={{ name, photoUrl }} tone="hero" />
         </div>
       </div>
     </section>

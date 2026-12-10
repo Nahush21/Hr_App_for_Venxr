@@ -8,9 +8,9 @@ import { requireFeature } from "@/lib/guards";
 import { canRegulariseFor, ROLE_LABEL, type Role } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { isIsoDate } from "@/lib/team";
-import { RegulariseForm } from "../../attendance/regularise-form";
+import { RegulariseForm } from "../regularise-form";
 
-// HR → Team → Attendance → Correct: set a past day's times for one employee.
+// Attendance → Team → Correct: set a past day's times for one employee.
 // hr_regularise() enforces the same rules; this page only shows the day first.
 
 type Employee = { id: string; full_name: string; photo_url: string | null; designation: string | null; active: boolean; role: Role };
@@ -52,7 +52,7 @@ export default async function CorrectAttendancePage({ searchParams }: { searchPa
   ]);
   if (!employee) notFound();
   // hr_regularise() refuses the same people; this keeps the page from offering it.
-  if (!canRegulariseFor(me, employee)) redirect(`/team?view=attendance&date=${day}`);
+  if (!canRegulariseFor(me, employee)) redirect(`/attendance?team=attendance&date=${day}#team`);
 
   const history = sessions ?? [];
   const fixable = fixableDays(history);
@@ -63,7 +63,7 @@ export default async function CorrectAttendancePage({ searchParams }: { searchPa
   return (
     <div className="flex flex-col gap-5 animate-fade-up">
       <Link
-        href={`/team?view=attendance&date=${day}`}
+        href={`/attendance?team=attendance&date=${day}#team`}
         className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-navy ring-1 ring-lavender transition-colors hover:bg-lavender/50"
       >
         <ChevronLeft className="size-3.5" strokeWidth={2.2} /> Team attendance
