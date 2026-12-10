@@ -38,6 +38,7 @@ begin
 
   if (select count(*) from public.my_notifications(50) where kind = 'missed_punch_reminder') <> 1 then
     raise exception 'CHECK FAILED: expected 1 missed_punch_reminder notification'; end if;
+  raise notice 'ALL CHECKS PASSED';
 end $$;
 
 rollback;

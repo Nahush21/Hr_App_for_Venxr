@@ -83,6 +83,7 @@ begin
   update public.employee_salaries set monthly_ctc = 98000 where employee_id = '00000000-0000-0000-0000-0000000017a3';
   insert into public.payslips (employee_id, pay_month, gross_pay, deductions, net_pay)
     values ('00000000-0000-0000-0000-0000000017a3', '2026-12', 98000, 3800, 94200);
+  raise notice 'ALL CHECKS PASSED';
 end $$;
 
 rollback;
