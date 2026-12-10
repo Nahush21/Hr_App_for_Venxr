@@ -2,12 +2,13 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarDays, Clock, Home, User, Users } from "lucide-react";
+import { CalendarDays, Clock, Home, Laptop, User, Users } from "lucide-react";
 
 const ITEMS = [
   { href: "/", label: "Home", icon: Home },
   { href: "/attendance", label: "Attendance", icon: Clock },
-  { href: "/requests", label: "Requests", icon: CalendarDays },
+  { href: "/leave", label: "Leave", icon: CalendarDays },
+  { href: "/wfh", label: "WFH", icon: Laptop },
   { href: "/people", label: "People", icon: Users },
   { href: "/me", label: "Me", icon: User },
 ];

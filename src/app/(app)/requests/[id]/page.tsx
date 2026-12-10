@@ -10,6 +10,13 @@ import { requireEmployee } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 import { RequestActions } from "./request-actions";
 
+// Where the requester came from, per kind of request.
+const BACK = {
+  leave: { href: "/leave", label: "Leave" },
+  wfh: { href: "/wfh", label: "Work from home" },
+  regularisation: { href: "/attendance", label: "Attendance" },
+} as const;
+
 type AlsoAway = { requester_name: string; kind: "leave" | "wfh"; status: string; start_date: string; end_date: string; half: "first" | "second" | null };
 
 export default async function RequestPage({ params }: { params: Promise<{ id: string }> }) {
@@ -32,8 +39,8 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href={isRequester ? "/requests" : "/approvals"} className="flex items-center gap-1 text-sm font-medium text-navy">
-        <ChevronLeft className="size-4" strokeWidth={2} /> {isRequester ? "My requests" : "Approvals"}
+      <Link href={isRequester ? BACK[r.kind].href : "/approvals"} className="flex items-center gap-1 text-sm font-medium text-navy">
+        <ChevronLeft className="size-4" strokeWidth={2} /> {isRequester ? BACK[r.kind].label : "Approvals"}
       </Link>
 
       <Card>

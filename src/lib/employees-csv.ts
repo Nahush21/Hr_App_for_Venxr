@@ -163,6 +163,11 @@ export function parseEmployeesCsv(text: string, existingEmails: string[] = []): 
     }
   }
 
+  const superAdmins = rows.filter((r) => r.role === "super_admin").map((r) => r.email);
+  if (superAdmins.length > 1) {
+    errors.push(`Only one super-admin is allowed; the sheet has ${superAdmins.length}: ${superAdmins.join(", ")}`);
+  }
+
   const hasReports = new Set(rows.map((r) => r.manager_email).filter(Boolean));
   for (const row of rows) {
     if (!explicitRole.has(row.email) && hasReports.has(row.email)) row.role = "manager";

@@ -14,7 +14,7 @@ const PAGE = "/admin/leave";
 
 function finish(kind: "ok" | "error", message: string): never {
   revalidatePath(PAGE);
-  revalidatePath("/requests");
+  revalidatePath("/leave");
   redirect(`${PAGE}?${kind}=${encodeURIComponent(message)}`);
 }
 

@@ -30,12 +30,14 @@ const COLUMNS =
   "requester:employees!requests_requester_id_fkey(id,full_name,photo_url,manager_id)," +
   "decider:employees!requests_decided_by_fkey(full_name)";
 
-export async function getMyRequests(employeeId: string, limit = 30) {
+/** This person's requests of one kind, newest first. */
+export async function getMyRequests(employeeId: string, kind: RequestKind, limit = 30) {
   const supabase = await createClient();
   const { data } = await supabase
     .from("requests")
     .select(COLUMNS)
     .eq("requester_id", employeeId)
+    .eq("kind", kind)
     .order("created_at", { ascending: false })
     .limit(limit)
     .returns<RequestRow[]>();

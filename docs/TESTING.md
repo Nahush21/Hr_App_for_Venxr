@@ -9,7 +9,7 @@ Rule: **a step is not done until all four layers below pass.** Run the layers ag
 | 3. Build gate | Types, lint and production build are clean | `npm run check` (runs layer 1 + typecheck + lint + build) | Before every commit |
 | 4. Phone checks | The real flow works on real phones, with real GPS and the installed app | Checklist below, on 1 Android + 1 iPhone | Before marking a step done |
 
-**GitHub Actions** (`.github/workflows/ci.yml`) runs layers 1–3 on every push and pull request. It runs layer 2 too once the `SUPABASE_DB_URL` repo secret is set. A red ✗ on a commit means: stop and fix before building more.
+**GitHub Actions** (`.github/workflows/ci.yml`, in [hnimje14/venxr_pune](https://github.com/hnimje14/venxr_pune/actions)) runs layers 1–3 on every push and pull request. It runs layer 2 too once the `SUPABASE_DB_URL` repo secret is set. A red ✗ on a commit means: stop and fix before building more.
 
 ## Daily loop for each step
 

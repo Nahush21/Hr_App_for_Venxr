@@ -1,6 +1,11 @@
 -- S1 checks: offices (AC-M1-13, AC-M1-18 data) and consent (AC-M1-04). Rolled back.
 begin;
 
+-- Only one active super-admin may exist (0010): step the real one aside for this
+-- rolled-back test so the test can create its own.
+update public.employees set active = false where role = 'super_admin' and email not like '%@example.test';
+
+
 insert into public.employees (id, email, full_name, role) values
   ('00000000-0000-0000-0000-0000000001a1', 's1-boss@example.test', 'S1 Boss', 'super_admin'),
   ('00000000-0000-0000-0000-0000000001a2', 's1-hr@example.test',   'S1 HR',   'admin'),

@@ -70,8 +70,8 @@ S4 builds the **shared request engine** (one `requests` table + `request_days` +
 - **Do:**
   - **two** Supabase projects, `venxr-people-staging` and `venxr-people` (production), with `0001` applied to both
   - `.env.local` on both laptops pointing at **staging**
-  - a Vercel project: Production env vars → prod keys, Preview env vars → staging keys
-  - GitHub secrets for CI → staging
+  - a Vercel project connected to **`hnimje14/venxr_pune`**: Production env vars → prod keys, Preview env vars → staging keys
+  - GitHub secrets for CI (in `hnimje14/venxr_pune`) → staging
   - Site URL and password settings on production
   - first super-admin row on both projects
   - the full setup list is under "Ship and deploy plan → Environments"
@@ -269,7 +269,7 @@ The aim: every release reaches real phones in a known state, is verified within 
 
 | | Local | Preview (staging) | Production |
 |---|---|---|---|
-| App | `npm run dev` / `dev:lan` | Vercel preview URL, one per PR (https) | Vercel production URL, from `main` only |
+| App | `npm run dev` / `dev:lan` | Vercel preview URL, one per PR (https) | Vercel production URL, from `main` of `hnimje14/venxr_pune` only |
 | Database | Supabase **staging** | Supabase **staging** | Supabase **production** |
 | Data | sample CSV + test accounts | sample CSV + test accounts | **real HR data only**, from Fri 09:00 |
 | Who uses it | PE | PE + PM for phone checks | Venxr employees |

@@ -4,6 +4,11 @@
 
 begin;
 
+-- Only one active super-admin may exist (0010): step the real one aside for this
+-- rolled-back test so the test can create its own.
+update public.employees set active = false where role = 'super_admin' and email not like '%@example.test';
+
+
 -- Throwaway org: boss -> lead -> dev, plus an HR admin.
 insert into public.employees (id, email, full_name, role) values
   ('00000000-0000-0000-0000-0000000000a1', 'test-boss@example.test', 'Test Boss', 'super_admin'),

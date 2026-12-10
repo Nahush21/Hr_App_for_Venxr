@@ -1,6 +1,11 @@
 -- Feature-flag permissions. Rolled back; success = "ALL CHECKS PASSED".
 begin;
 
+-- Only one active super-admin may exist (0010): step the real one aside for this
+-- rolled-back test so the test can create its own.
+update public.employees set active = false where role = 'super_admin' and email not like '%@example.test';
+
+
 insert into public.employees (id, email, full_name, role) values
   ('00000000-0000-0000-0000-0000000000c1', 'flag-boss@example.test', 'Flag Boss', 'super_admin'),
   ('00000000-0000-0000-0000-0000000000c2', 'flag-hr@example.test',   'Flag HR',   'admin');

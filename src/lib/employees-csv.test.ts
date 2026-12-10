@@ -64,6 +64,11 @@ describe("parseEmployeesCsv", () => {
     expect(parseEmployeesCsv(csv, ["Boss@venxr.com"]).errors).toEqual([]);
   });
 
+  it("allows only one super-admin", () => {
+    const csv = [HEADER, "a@venxr.com,A,,,,super_admin,,", "b@venxr.com,B,,,,super_admin,,"].join("\n");
+    expect(parseEmployeesCsv(csv).errors).toContain("Only one super-admin is allowed; the sheet has 2: a@venxr.com, b@venxr.com");
+  });
+
   it("detects reporting cycles and self-management", () => {
     const csv = [
       HEADER,

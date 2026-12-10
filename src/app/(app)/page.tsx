@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, ChevronRight, ClipboardCheck, House, Network, Settings, Users } from "lucide-react";
+import { CalendarDays, ChevronRight, ClipboardCheck, Laptop, Network, Settings, Users } from "lucide-react";
 import { CheckInCard } from "@/components/check-in-card";
 import { Card } from "@/components/ui";
 import { getMyAttendance, hasWfhToday } from "@/lib/attendance-server";
@@ -10,8 +10,8 @@ import { requireEmployee } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
 const QUICK_ACTIONS: { href: string; label: string; icon: typeof Users; feature?: Feature }[] = [
-  { href: "/requests", label: "Apply leave", icon: CalendarDays, feature: "leave" },
-  { href: "/requests", label: "Request WFH", icon: House, feature: "wfh" },
+  { href: "/leave", label: "Apply leave", icon: CalendarDays, feature: "leave" },
+  { href: "/wfh", label: "Request WFH", icon: Laptop, feature: "wfh" },
   { href: "/people", label: "Org chart", icon: Network, feature: "org" },
   { href: "/people", label: "People", icon: Users },
 ];
@@ -55,7 +55,7 @@ export default async function HomePage() {
         <ShortcutCard href="/approvals" icon={ClipboardCheck} title={`Pending approvals (${pending})`} text="Leave and WFH waiting for your decision" />
       )}
       {can(me.role, "viewTeam") && (
-        <ShortcutCard href="/team" icon={Users} title="My team" text="Reports, attendance and approvals" />
+        <ShortcutCard href="/team" icon={Users} title="My team" text="Who's in today, attendance and leave calendar" />
       )}
       {can(me.role, "manageEmployees") && (
         <ShortcutCard href="/admin" icon={Settings} title="Admin" text="Employees, offices and leave setup" />

@@ -16,7 +16,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const [me, flags, unread] = await Promise.all([requireEmployee(), getFeatureFlags(), unreadCount()]);
   const hidden = [
     !isVisible(flags, "attendance", me.role) && "/attendance",
-    !(isVisible(flags, "leave", me.role) || isVisible(flags, "wfh", me.role)) && "/requests",
+    !isVisible(flags, "leave", me.role) && "/leave",
+    !isVisible(flags, "wfh", me.role) && "/wfh",
   ].filter((h): h is string => Boolean(h));
 
   return (

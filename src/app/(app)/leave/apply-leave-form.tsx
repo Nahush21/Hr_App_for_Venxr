@@ -11,6 +11,8 @@ export type LeaveOption = { id: string; name: string; remaining: number; pending
 
 const FIELD = "h-12 w-full rounded-2xl border border-periwinkle bg-white px-4 text-base text-graphite outline-none focus:border-navy";
 const LABEL = "flex flex-col gap-1 text-sm font-medium text-navy";
+// Date inputs get less side padding so "12/10/2026" fits two-up on a phone.
+const DATE = FIELD.replace("px-4", "px-2");
 
 export function ApplyLeaveForm({ options }: { options: LeaveOption[] }) {
   const router = useRouter();
@@ -95,13 +97,13 @@ export function ApplyLeaveForm({ options }: { options: LeaveOption[] }) {
               setStart(e.target.value);
               if (e.target.value > end) setEnd(e.target.value);
             }}
-            className={FIELD}
+            className={DATE}
           />
         </label>
         {!half && (
           <label className={LABEL}>
             To
-            <input type="date" required value={end} min={start} onChange={(e) => setEnd(e.target.value)} className={FIELD} />
+            <input type="date" required value={end} min={start} onChange={(e) => setEnd(e.target.value)} className={DATE} />
           </label>
         )}
       </div>

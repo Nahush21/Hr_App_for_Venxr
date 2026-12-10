@@ -3,10 +3,12 @@ import { CheckInCard } from "@/components/check-in-card";
 import { SessionDuration } from "@/components/session-duration";
 import { Card, Chip, PageHeader } from "@/components/ui";
 import { formatHm, type Session } from "@/lib/attendance";
+import { RequestList } from "@/components/request-list";
 import { getMyAttendance, hasWfhToday } from "@/lib/attendance-server";
 import { isVisible } from "@/lib/features";
 import { formatDate, formatTime, istDate } from "@/lib/format";
 import { requireFeature } from "@/lib/guards";
+import { getMyRequests } from "@/lib/requests-server";
 import { RegulariseForm, type FixableDay } from "./regularise-form";
 
 const STATUS: Record<Session["status"], { label: string; tone: "success" | "danger" | "warning" | "neutral" }> = {
@@ -19,10 +21,11 @@ const STATUS: Record<Session["status"], { label: string; tone: "success" | "dang
 export default async function AttendancePage({ searchParams }: { searchParams: Promise<{ fix?: string }> }) {
   const { me, flags } = await requireFeature("attendance");
   const regulariseOn = isVisible(flags, "regularisation", me.role);
-  const [{ today, history }, wfhToday, { fix }] = await Promise.all([
+  const [{ today, history }, wfhToday, { fix }, fixes] = await Promise.all([
     getMyAttendance(me.id),
     isVisible(flags, "wfh", me.role) ? hasWfhToday(me.id) : Promise.resolve(false),
     searchParams,
+    regulariseOn ? getMyRequests(me.id, "regularisation", 10) : Promise.resolve([]),
   ]);
 
   const byDay = new Map<string, Session[]>();
@@ -84,6 +87,12 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
           <h2 className="font-bold">Fix a day</h2>
           <p className="mb-3 text-sm text-graphite/70">Forgot to check in or out, or checked in late? Ask your manager to correct the last 7 days.</p>
           <RegulariseForm days={fixable} initialDate={fix} />
+          {fixes.length > 0 && (
+            <>
+              <h3 className="mt-5 font-heading text-sm font-bold text-navy">My fix requests</h3>
+              <RequestList requests={fixes} />
+            </>
+          )}
         </Card>
       )}
     </div>

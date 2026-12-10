@@ -5,6 +5,24 @@ It is an installable web app (PWA): employees open the link and tap **Add to Hom
 
 **Stack:** Next.js 15 (App Router, TypeScript) · Tailwind CSS v4 with the Venxr theme · Supabase (Postgres, email + password auth, row-level security) · hosted on Vercel.
 
+## Repository
+
+The main repository is **[hnimje14/venxr_pune](https://github.com/hnimje14/venxr_pune)**. Vercel deploys and GitHub Actions run from its `main` branch.
+
+```bash
+git clone https://github.com/hnimje14/venxr_pune.git
+cd venxr_pune
+```
+
+The first repository, [Nahush21/Hr_App_for_Venxr](https://github.com/Nahush21/Hr_App_for_Venxr), is kept only as an archive (history up to 10 Dec 2026, 17:42) and isn't updated. A clone that still has it can keep it as a second remote:
+
+```bash
+git remote -v                      # origin → hnimje14/venxr_pune; hr_app → the archive (optional)
+git branch -u origin/main main     # make sure main pushes to venxr_pune
+```
+
+**Collaborators:** pushing needs write access to `hnimje14/venxr_pune`. The owner adds people under GitHub → Settings → Collaborators.
+
 ## Build steps
 
 Scope comes from the [PRD](docs/product/PRD.md). Build order, gates and cut rules are in the **[implementation map](docs/IMPLEMENTATION_MAP.md)**. A slice is switched on only after its tests and phone checks pass.
@@ -56,7 +74,11 @@ npm run import:employees -- data/employees.csv             # import / update
 The import runs again safely after HR edits the sheet, because it updates people by email. It refuses the whole file if anything is wrong, such as a duplicate email, an unknown manager or a reporting loop. Real data under `data/` is git-ignored.
 
 ### 4. Deploy
-Import the GitHub repo in Vercel and add the same three environment variables. Every push to `main` then deploys.
+Import **`hnimje14/venxr_pune`** in Vercel (Add New → Project) and add the same three environment variables. Every push to `main` then deploys to production, and every other branch gets a preview link.
+
+If the Vercel project was created from the archived `Nahush21/Hr_App_for_Venxr`, reconnect it under Vercel → Project → Settings → Git → **Connected Git Repository**; otherwise new pushes won't deploy.
+
+**CI secrets** live in the repository on GitHub: in `hnimje14/venxr_pune` → Settings → Secrets and variables → Actions, add `SUPABASE_DB_URL`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.
 
 ## Checks
 
