@@ -12,12 +12,13 @@ const ITEMS = [
   { href: "/me", label: "Me", icon: User },
 ];
 
-export function BottomNav() {
+/** `hidden` lists hrefs whose feature is switched off for this user. */
+export function BottomNav({ hidden = [] }: { hidden?: string[] }) {
   const pathname = usePathname();
   return (
     <nav className="fixed inset-x-0 bottom-0 z-20 border-t border-lavender bg-white pb-[env(safe-area-inset-bottom)]">
       <ul className="mx-auto flex max-w-lg">
-        {ITEMS.map(({ href, label, icon: Icon }) => {
+        {ITEMS.filter((item) => !hidden.includes(item.href)).map(({ href, label, icon: Icon }) => {
           const active = href === "/" ? pathname === "/" : pathname.startsWith(href);
           return (
             <li key={href} className="flex-1">

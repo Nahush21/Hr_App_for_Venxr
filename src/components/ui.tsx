@@ -60,8 +60,8 @@ export function PageHeader({ title, subtitle, action }: { title: string; subtitl
   );
 }
 
-/** Placeholder for a module that is planned but not built yet. */
-export function ComingSoon({ icon: Icon, title, step, children }: { icon: LucideIcon; title: string; step: number; children: ReactNode }) {
+/** Placeholder for a slice that is planned but not built yet (slice = IMPLEMENTATION_MAP.md). */
+export function ComingSoon({ icon: Icon, title, slice, children }: { icon: LucideIcon; title: string; slice: string; children: ReactNode }) {
   return (
     <Card className="flex flex-col items-center gap-3 px-6 py-10 text-center">
       <span className="flex size-14 items-center justify-center rounded-full bg-lavender">
@@ -69,7 +69,7 @@ export function ComingSoon({ icon: Icon, title, step, children }: { icon: Lucide
       </span>
       <h2 className="text-lg font-bold">{title}</h2>
       <p className="max-w-xs text-sm text-graphite/70">{children}</p>
-      <Chip>Build step {step}</Chip>
+      <Chip>Coming in {slice}</Chip>
     </Card>
   );
 }

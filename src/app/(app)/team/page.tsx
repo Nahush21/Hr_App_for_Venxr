@@ -28,7 +28,7 @@ export default async function TeamPage() {
           <p className="py-6 text-center text-sm text-graphite/70">No one reports to you directly yet.</p>
         )}
       </Card>
-      <ComingSoon icon={ClipboardCheck} title="Approvals and team attendance" step={3}>
+      <ComingSoon icon={ClipboardCheck} title="Approvals and team attendance" slice="S7">
         Approve leave and WFH for direct and indirect reports, see who is in today, and export attendance to CSV.
       </ComingSoon>
     </div>

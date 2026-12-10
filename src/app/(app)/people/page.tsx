@@ -13,7 +13,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
 
   return (
     <>
-      <PageHeader title="People" subtitle="Everyone at Venxr. The org chart comes in step 5." />
+      <PageHeader title="People" subtitle="Everyone at Venxr. The org chart comes in S8." />
       <form className="mb-4 flex items-center gap-2 rounded-full bg-white px-4 ring-1 ring-lavender focus-within:ring-navy">
         <Search className="size-5 text-navy" strokeWidth={2} />
         <input

@@ -14,7 +14,7 @@ Rule: **a step is not done until all four layers below pass.** Run the layers ag
 ## Daily loop for each step
 
 1. Write the migration in `supabase/migrations/000N_<name>.sql` and its checks in `supabase/tests/000N_<name>_checks.sql`. Every new rule gets an "allowed" case and a "refused" case.
-2. Apply the migration, then run `npm run test:db`. All files must pass, including the older ones.
+2. `npm run db:migrate -- --dry-run` (applies the new migration and runs every check, then rolls back). When it passes, run `npm run db:migrate`, then `npm run test:db`. All files must pass, including the older ones.
 3. Build the screens. Add unit tests for any calculation.
 4. Run `npm run check`, then commit and push. Check that CI is green.
 5. Vercel deploys the push. Run the phone checklist for this step **and** the smoke test below.
