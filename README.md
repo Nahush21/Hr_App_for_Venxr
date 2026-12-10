@@ -5,6 +5,14 @@ It is an installable web app (PWA): employees open the link and tap **Add to Hom
 
 **Stack:** Next.js 15 (App Router, TypeScript) · Tailwind CSS v4 with the Venxr theme · Supabase (Postgres, email + password auth, row-level security) · hosted on Vercel.
 
+## Live app
+
+**<https://venxr-people-liart.vercel.app>**: Vercel project `harshal19/venxr-people`, connected to `hnimje14/venxr_pune`. Every push to `main` deploys automatically in about 2 minutes. Check what's live at [`/api/health`](https://venxr-people-liart.vercel.app/api/health); `commit` is the deployed commit.
+
+`venxr-people.vercel.app` (without `-liart`) is **someone else's** app. Don't share it.
+
+Database changes are not deployed by Vercel: apply new migrations with `npm run db:migrate`.
+
 ## Repository
 
 The main repository is **[hnimje14/venxr_pune](https://github.com/hnimje14/venxr_pune)**. Vercel deploys and GitHub Actions run from its `main` branch.

@@ -7,5 +7,6 @@ export default async function RequestsPage() {
   const [me, flags] = await Promise.all([requireEmployee(), getFeatureFlags()]);
   if (isVisible(flags, "leave", me.role)) redirect("/leave");
   if (isVisible(flags, "wfh", me.role)) redirect("/wfh");
-  redirect("/expenses");
+  if (isVisible(flags, "expenses", me.role)) redirect("/expenses");
+  redirect("/");
 }

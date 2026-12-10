@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarCog, ChevronRight, MapPin, Upload } from "lucide-react";
-import { Card, Chip, ComingSoon, Field, PageHeader } from "@/components/ui";
+import { CalendarCog, ChevronRight, MapPin, Users } from "lucide-react";
+import { Card, Chip, Field, PageHeader } from "@/components/ui";
 import { FEATURE_DEFAULTS, getFeatureFlags, type Feature } from "@/lib/features";
 import { can, ROLE_LABEL, type Role } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
@@ -113,9 +113,18 @@ export default async function AdminPage() {
         </Card>
       )}
 
-      <ComingSoon icon={Upload} title="Manage employees in the app" slice="S8">
-        Add, edit and deactivate employees, and upload the HR sheet as CSV. Until then, use the import script.
-      </ComingSoon>
+      <Link href="/admin/employees">
+        <Card className="flex items-center gap-3">
+          <span className="flex size-10 items-center justify-center rounded-full bg-lavender">
+            <Users className="size-5 text-navy" strokeWidth={2} />
+          </span>
+          <span className="flex-1">
+            <span className="block font-heading font-bold text-navy">Manage employees</span>
+            <span className="block text-sm text-graphite/70">Add people, change managers, upload the HR sheet</span>
+          </span>
+          <ChevronRight className="size-5 text-navy" strokeWidth={2} />
+        </Card>
+      </Link>
     </div>
   );
 }

@@ -1,8 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronLeft, ChevronRight, ClipboardCheck, Download } from "lucide-react";
-import { PeopleList } from "@/components/profile/profile-view";
-import { Avatar, Card, Chip, ComingSoon, PageHeader } from "@/components/ui";
+import { ChevronLeft, ChevronRight, Download } from "lucide-react";
+import { Avatar, Card, Chip, PageHeader } from "@/components/ui";
 import { formatHm } from "@/lib/attendance";
 import { getFeatureFlags, isVisible } from "@/lib/features";
 import { formatDate, formatTime, istDate } from "@/lib/format";
@@ -26,29 +25,7 @@ const dayLabel = (d: string, opts: Intl.DateTimeFormatOptions = { weekday: "shor
 
 export default async function TeamPage({ searchParams }: { searchParams: Promise<{ view?: string; date?: string; month?: string }> }) {
   const [me, flags, params] = await Promise.all([requireEmployee(), getFeatureFlags(), searchParams]);
-  if (!can(me.role, "viewTeam")) redirect("/");
-  const supabase = await createClient();
-
-  // Until S7 is switched on, managers keep the simple list of direct reports.
-  if (!isVisible(flags, "team", me.role)) {
-    const { data: reports } = await supabase
-      .from("employees")
-      .select("id,full_name,photo_url,designation")
-      .eq("manager_id", me.id)
-      .eq("active", true)
-      .order("full_name");
-    return (
-      <div className="flex flex-col gap-4">
-        <PageHeader title="My team" subtitle="Your direct reports" />
-        <Card>
-          {reports && reports.length > 0 ? <PeopleList people={reports} /> : <p className="py-6 text-center text-sm text-graphite/70">No one reports to you directly yet.</p>}
-        </Card>
-        <ComingSoon icon={ClipboardCheck} title="Team attendance" slice="S7">
-          See who is in today, attendance for any date with CSV export, and the team leave calendar.
-        </ComingSoon>
-      </div>
-    );
-  }
+  if (!can(me.role, "viewTeam") || !isVisible(flags, "team", me.role)) redirect("/");
 
   const view: View = VIEWS.some((v) => v.key === params.view) ? (params.view as View) : "today";
   const today = istDate();
@@ -57,7 +34,6 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="My team" subtitle={isHr ? "Everyone at Venxr" : "Your reporting line"} />
-      {!flags.team && <p className="-mt-2 text-xs text-graphite/60">Hidden from staff until switched on in Admin.</p>}
       <nav className="grid grid-cols-3 gap-1 rounded-full bg-white p-1 ring-1 ring-lavender">
         {VIEWS.map((v) => (
           <Link

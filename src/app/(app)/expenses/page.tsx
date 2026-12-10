@@ -1,7 +1,6 @@
 import Link from "next/link";
-import { Receipt } from "lucide-react";
+import { redirect } from "next/navigation";
 import { ExpenseList } from "@/components/expense-list";
-import { NotBuilt } from "@/components/not-built";
 import { RequestsTabs } from "@/components/requests-tabs";
 import { Card, PageHeader } from "@/components/ui";
 import { getMyExpenses } from "@/lib/expenses-server";
@@ -20,20 +19,7 @@ export default async function ExpensesPage() {
     </>
   );
 
-  if (!isVisible(flags, "expenses", me.role)) {
-    return (
-      <>
-        {header}
-        <NotBuilt
-          icon={Receipt}
-          title="Expense claims"
-          module="M5"
-          points={["Claim expenses with a receipt photo", "Your manager approves, then HR marks it paid", "Track it: Submitted → Approved → Paid"]}
-          note="Being switched on soon."
-        />
-      </>
-    );
-  }
+  if (!isVisible(flags, "expenses", me.role)) redirect("/requests");
 
   const claims = await getMyExpenses(me.id);
   const owed = claims.filter((c) => c.status === "submitted" || c.status === "approved").reduce((t, c) => t + Number(c.amount), 0);
@@ -41,7 +27,6 @@ export default async function ExpensesPage() {
   return (
     <div className="flex flex-col gap-4">
       <div>{header}</div>
-      {!flags.expenses && <p className="-mt-2 text-xs text-graphite/60">Hidden from staff until switched on in Admin.</p>}
       {can(me.role, "manageEmployees") && (
         <Link href="/expenses/all" className="rounded-2xl bg-lavender px-4 py-3 text-sm font-bold text-navy">
           HR: all claims, payments and CSV export →

@@ -45,7 +45,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Attendance" subtitle="Check in at the office; check out from anywhere." />
-      <CheckInCard sessions={today} consentAt={me.location_consent_at} hiddenNote={!flags.attendance} wfhToday={wfhToday} />
+      <CheckInCard sessions={today} consentAt={me.location_consent_at} wfhToday={wfhToday} />
 
       {today.length > 0 && (
         <Card>

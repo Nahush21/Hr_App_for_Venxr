@@ -8,7 +8,7 @@ export function RequestsTabs({ current, flags, role }: { current: "leave" | "wfh
   const tabs = [
     isVisible(flags, "leave", role) && { key: "leave", href: "/leave", label: "Leave" },
     isVisible(flags, "wfh", role) && { key: "wfh", href: "/wfh", label: "WFH" },
-    { key: "expenses", href: "/expenses", label: "Expenses" },
+    isVisible(flags, "expenses", role) && { key: "expenses", href: "/expenses", label: "Expenses" },
   ].filter(Boolean) as { key: string; href: string; label: string }[];
 
   return (

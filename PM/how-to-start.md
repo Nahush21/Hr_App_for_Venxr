@@ -2,7 +2,7 @@
 
 **Venxr People** is our new HR app. Use it to check in at the office, apply for leave or WFH, and see who reports to whom. Setup takes about 3 minutes.
 
-**App link:** `https://______________.vercel.app` · **Help:** WhatsApp group *Venxr People help*, or Nahush (PM) / _______ (PE)
+**App link:** <https://venxr-people-liart.vercel.app> · **Help:** WhatsApp group *Venxr People help*, or Nahush (PM) / _______ (PE)
 
 ---
 

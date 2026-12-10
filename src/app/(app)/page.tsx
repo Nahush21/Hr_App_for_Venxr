@@ -30,7 +30,7 @@ export default async function HomePage() {
       </div>
 
       {isVisible(flags, "attendance", me.role) && (
-        <CheckInCard sessions={attendance.today} consentAt={me.location_consent_at} hiddenNote={!flags.attendance} wfhToday={wfhToday} />
+        <CheckInCard sessions={attendance.today} consentAt={me.location_consent_at} wfhToday={wfhToday} />
       )}
 
 

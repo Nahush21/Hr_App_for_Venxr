@@ -18,12 +18,10 @@ class ServerError extends Error {}
 export function CheckInCard({
   sessions,
   consentAt,
-  hiddenNote,
   wfhToday = false,
 }: {
   sessions: Session[];
   consentAt: string | null;
-  hiddenNote?: boolean;
   /** Approved WFH today: check-in works from anywhere. */
   wfhToday?: boolean;
 }) {
@@ -128,7 +126,6 @@ export function CheckInCard({
           ? "Leave the office for 30 minutes with the app open and you're checked out automatically."
           : "Location is read when you tap, and never while the app is closed."}
       </p>
-      {hiddenNote && <p className="mt-1 text-center text-xs text-sky">Hidden from staff until switched on in Admin</p>}
 
       {askConsent && (
         <LocationConsentSheet
