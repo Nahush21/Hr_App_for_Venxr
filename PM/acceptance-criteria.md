@@ -29,10 +29,15 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M1-12 | employee | Given I try to read another employee's sessions (not my report), then the server returns nothing | sql |
 | AC-M1-13 | super_admin | When I set office name, location (map pin or "use my current location") and radius (25–5000 m), then check-ins use it right away. Admins and others can't edit it | sql, phone |
 | AC-M1-14 | any | Location is stored only at check-in and check-out (lat, long, accuracy). Nothing is collected in the background | review |
-| AC-M1-15 | employee | Given a past date in the last 7 days, when I open **Regularise** and enter the actual check-in and check-out times and a reason, then a **Pending** regularisation is created and my manager is notified | sql, phone |
-| AC-M1-16 | employee | Given today, a future date, a date more than 7 days back, a date with approved full-day leave, or a date that already has a pending regularisation, then submit is refused with a clear reason | unit, sql |
-| AC-M1-17 | manager | Given a pending regularisation from my report, when I approve, then that day's sessions are replaced by one session with the given times, tagged **Regularised**, and the minutes update. When I reject (comment required), the day is unchanged. Routing follows AC-M2-07/08 | sql, phone |
+| AC-M1-15 | employee | Given a past date in the last 14 days, when I open **Regularise** and enter the actual check-in and check-out times and a reason, then a **Pending** regularisation is created and HR is notified (not my manager) | sql, phone |
+| AC-M1-16 | employee | Given today, a future date, a date more than 14 days back, a date with approved full-day leave, or a date that already has a pending regularisation, then submit is refused with a clear reason | unit, sql |
+| AC-M1-17 | admin | Given a pending regularisation, when I approve, then that day's sessions are replaced by one session with the given times, tagged **Regularised**, and the minutes update. When I reject (comment required), the day is unchanged | sql, phone |
 | AC-M1-18 | super_admin | Given two offices, when I check in inside either radius, then it succeeds and the session records which office | sql |
+| AC-M1-19 | admin | When I set **Regularisations per month** in Leave & WFH setup (0–31, blank = no limit), then new requests use it right away | sql, phone |
+| AC-M1-20 | employee | Given I've used the monthly limit (pending + approved, by the month of the day being fixed), when I submit another for that month, then it's refused with how many I've used and which month. Cancelled and rejected requests don't count | unit, sql |
+| AC-M1-21 | manager | Given my report sends a regularisation, then I'm not notified, it's not in my Approvals, and I can't approve it or correct attendance | sql |
+| AC-M1-22 | admin | Given a past date in the last 14 days, when I tap **Correct** on a person in Team → Attendance and save times and a reason, then their day becomes one **Regularised** session, they're notified, and the request shows *By HR* in their history. It doesn't use their monthly limit. A pending request for that day is closed | sql, phone |
+| AC-M1-23 | admin | Given my own day, today, a date more than 14 days back, a date before the person joined, or out before in, then the correction is refused with a clear reason. Every replaced session is in the audit log | sql |
 
 ## M2 Leave
 | ID | Role | Given / When / Then | Test |
@@ -92,6 +97,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | M1 Manager team attendance any day + CSV | M1-10, M1-11 |
 | M1 Location only at check-in/out, with consent | M1-04, M1-14 |
 | M1 stretch → P0 by HR request: regularisation | M1-08, M1-15, M1-16, M1-17 |
+| HR follow-up: HR-only approval, monthly cap, HR correction | M1-19, M1-20, M1-21, M1-22, M1-23 |
 | Interview: several offices | M1-18 |
 | M2 Leave types with yearly balances (+ proration from interview) | M2-01, M2-02, M2-14 |
 | M2 Full/half day with reason; balance on approval | M2-03, M2-06 |

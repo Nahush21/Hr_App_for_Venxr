@@ -131,17 +131,18 @@ Notification (unread count on Home bell) → **S-04** → tap → **S-23 Request
 
 ### F-E8 Regularise a day (missed or late punch)
 HR called this essential in the interview (decision-log #7).
-1. Entry points: the **Regularise** link on an amber *Missed punch* day, or Attendance → **My history (S-13)** → any day in the last 7 → **Regularise**.
+1. Entry points: the **Regularise** link on an amber *Missed punch* day, or Attendance → **My history (S-13)** → any day in the last 14 → **Regularise**. The card shows how many of this month's regularisations are used (e.g. "1 of 3 used for December").
 2. **S-24**: date (pre-filled) → **Actual check-in** time → **Actual check-out** time → **Reason** (e.g. "Forgot to check out", "Phone was dead at arrival") → **Submit**.
-3. Pending → manager is notified (F-M5) → on approval the day shows the corrected times and minutes with a **Regularised** tag.
+3. Pending → HR is notified (F-H6) → on approval the day shows the corrected times and minutes with a **Regularised** tag. Managers aren't involved (decision-log #15).
 
 | What goes wrong | What the user sees |
 |---|---|
 | Today or a future date | "You can only regularise past days. For today, check in now." |
-| More than 7 days ago | "Regularisation is open for the last 7 days. Ask HR for older days." |
+| More than 14 days ago | "You can regularise only the last 14 days. Ask HR to correct older days." |
+| Monthly limit used for that month | "You've used all 3 regularisations for December. Ask HR if this day still needs fixing." |
 | Check-out is before check-in | "Check-out must be after check-in." |
 | Approved full-day leave that day | "You were on leave on 14 Dec." |
-| A regularisation for that date is already pending | "You already asked to fix 14 Dec. Waiting for your manager." |
+| A regularisation for that date is already pending | "You already have a pending regularisation for 14 Dec." |
 
 ---
 
@@ -160,8 +161,8 @@ flowchart LR
 - **Already decided:** if someone else in the chain decided first, the detail screen shows "Already approved by Priya at 10:42", and the buttons are gone.
 - A manager's own requests go to *their* manager. They never appear in their own Approvals list.
 
-### F-M5 Approve a regularisation
-It shows up in the same **Approvals** list (S-31), labelled *Regularisation*. **S-32** shows what was recorded that day (e.g. "In 09:52, no check-out") next to what's requested ("09:30 – 18:15, 8:45") and the reason → **Approve**, or **Reject** with a comment. Approval replaces the day's record and tags it *Regularised*, so HR can see what was corrected.
+### F-M5 Approve a regularisation (moved to HR, see F-H6)
+Since decision-log #15, managers don't see or decide regularisations.
 
 ### F-M2 Who's in today
 Home **My team** → **S-30** → *Today* section: counts **In office · WFH · On leave · Not checked in**. Tap a count to see the names. Includes direct and indirect reports (AC-M3-05).
@@ -191,6 +192,11 @@ HR's **Approvals** list (S-31) has a filter *Mine / All*. *All* shows every pend
 
 ### F-H4 Company attendance export
 Same as F-M3, but the list covers everyone and has a department filter. Used for month-end payroll.
+
+### F-H6 Regularisations: approve, correct, set the limit (decision-log #15)
+- **Approve:** every regularisation request lands in HR's **Approvals** (S-31, *For me*), labelled *Regularisation*. **S-32** shows the requested times and reason → **Approve**, or **Reject** with a comment. Approval replaces the day's record with one session tagged *Regularised*. The super-admin gets these only if there's no HR admin.
+- **Correct directly:** **Team → Attendance** → pick a date in the last 14 days → **Correct** on a person → the screen shows what was recorded that day (and any pending request from them, with a link to approve it instead) → enter check-in, check-out and a reason → **Save correction**. The person is notified ("Meera corrected your attendance on Mon, 7 Dec"), and the request shows *By HR* in their history. Not available for your own day, today, days before the person joined, or full-day leave.
+- **Limit:** **Admin → Leave & WFH setup → Regularisation limit**: requests per person per month (default 3, blank = no limit). HR's own corrections don't count toward it.
 
 ### F-H5 Publish a policy (P1, only if built)
 **S-64** → **Upload** → PDF + title + category + effective date → appears for everyone. Uploading again for the same title makes the new file current, and the old one moves to *Previous versions*.
