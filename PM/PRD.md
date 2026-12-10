@@ -207,11 +207,11 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 ## 8. Assumptions and open questions
 | # | Question | Owner | Answer |
 |---|---|---|---|
-| 1 | Leave types and yearly quotas (Casual / Sick / Earned?) | HR | **Casual 12, Sick 10** a year; HR can change them (decision-log #17) |
+| 1 | Leave types and yearly quotas (Casual / Sick / Earned?) | HR | **Casual 12, Sick 10** a year; **Earned 1 per 30 days worked, max 12**. HR can change them (decision-log #17, #25) |
 | 2 | Office coordinates and radius | HR / super-admin | Promised in interview; awaiting |
 | 3 | Are there shifts or night work? | HR | Assumed none |
 | 4 | Does WFH have a monthly limit? | HR | **Yes**, limited days. Awaiting the number |
 | 5 | Which two teams onboard first on Friday? | Mentor | |
-| 6 | Does proration apply to every leave type or only some (e.g. not Sick)? | HR | Assumed all types |
+| 6 | Does proration apply to every leave type or only some (e.g. not Sick)? | HR | Assumed all fixed types; earned leave isn't prorated |
 | 7 | How far back can someone regularise? | HR | **14 days**, with a monthly cap (decision-log #15) |
 | 8 | Do OTP emails reach `@venxr` inboxes (not spam)? | HR / IT | To confirm with a test send |
