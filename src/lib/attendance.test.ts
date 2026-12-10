@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { checkResultMessage, dayProgress, formatDuration, formatHm, WORKDAY_MINUTES, workedMinutes, type Session } from "./attendance";
+import {
+  checkResultMessage,
+  dayProgress,
+  formatDuration,
+  formatHm,
+  summarizeAttendance,
+  WEEKLY_TARGET_MINUTES,
+  weekStartIst,
+  WORKDAY_MINUTES,
+  workedMinutes,
+  type Session,
+} from "./attendance";
 
 const base: Omit<Session, "id" | "status" | "minutes" | "check_in_at"> = {
   work_date: "2026-12-10",
@@ -77,5 +88,33 @@ describe("checkResultMessage", () => {
     expect(checkResultMessage({ ok: false, code: "consent", message: "Allow location use for attendance first." })).toBe(
       "Allow location use for attendance first.",
     );
+  });
+});
+
+describe("summarizeAttendance (Option 1 weekly + monthly metrics)", () => {
+  it("computes Monday week start in IST and period stats", () => {
+    // 2026-12-11 is Friday; Monday is 2026-12-07.
+    expect(weekStartIst("2026-12-11")).toBe("2026-12-07");
+
+    const now = new Date("2026-12-11T05:30:00Z"); // 11:00 IST
+    const sessions: Session[] = [
+      // 04:00Z = 09:30 IST (on time), closed 510m
+      { id: "1", work_date: "2026-12-08", mode: "office", status: "closed", minutes: 510, check_in_at: "2026-12-08T04:00:00Z", check_out_at: "2026-12-08T12:30:00Z" },
+      // 05:15Z = 10:45 IST (late > 10:30), WFH, closed 480m
+      { id: "2", work_date: "2026-12-09", mode: "wfh", status: "closed", minutes: 480, check_in_at: "2026-12-09T05:15:00Z", check_out_at: "2026-12-09T13:15:00Z" },
+      // Missed punch
+      { id: "3", work_date: "2026-12-10", mode: "office", status: "missed_punch", minutes: 0, check_in_at: "2026-12-10T04:00:00Z", check_out_at: null },
+      // Open today since 10:00 IST (60m by 11:00 IST)
+      { id: "4", work_date: "2026-12-11", mode: "office", status: "open", minutes: 0, check_in_at: "2026-12-11T04:30:00Z", check_out_at: null },
+    ];
+
+    const s = summarizeAttendance(sessions, "2026-12-11", now);
+    expect(s.todayMinutes).toBe(60);
+    expect(s.weekMinutes).toBe(510 + 480 + 60);
+    expect(s.weekTargetMinutes).toBe(WEEKLY_TARGET_MINUTES);
+    expect(s.presentDays).toBe(3); // 08, 09, 11 (missed_punch excluded from presentDays)
+    expect(s.wfhDays).toBe(1);
+    expect(s.missedCount).toBe(1);
+    expect(s.onTimePct).toBe(67); // 2 of 3 check-ins <= 10:30 IST
   });
 });

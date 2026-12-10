@@ -63,3 +63,48 @@ describe("wfhLimitProblem", () => {
     expect(wfhLimitProblem(4, { "2026-12": 2 }, req)).toEqual({ month: "2026-12", left: 2 });
   });
 });
+
+describe("notificationText", () => {
+  const base = {
+    actor_name: null,
+    request_kind: null,
+    leave_type: null,
+    start_date: null,
+    end_date: null,
+    half: null,
+  };
+
+  it("formats teammate and self birthdays", () => {
+    expect(
+      notificationText({ ...base, kind: "birthday_today", actor_id: "u2", viewer_id: "u1", actor_name: "Priya Deshmukh" }),
+    ).toBe("Today is Priya Deshmukh's birthday — send your wishes!");
+    expect(
+      notificationText({ ...base, kind: "birthday_today", actor_id: "u1", viewer_id: "u1", actor_name: "Harshal Nimje" }),
+    ).toContain("Happy Birthday");
+  });
+
+  it("formats cross-questions on leave requests with snippet", () => {
+    expect(
+      notificationText({
+        ...base,
+        kind: "request_question",
+        actor_name: "Neha Joshi",
+        request_kind: "leave",
+        leave_type: "Casual",
+        start_date: "2026-12-14",
+        end_date: "2026-12-15",
+        question_body: "Can you hand over the release notes first?",
+      }),
+    ).toBe('Neha Joshi has a question about your Casual leave on 14–15 Dec: "Can you hand over the release notes first?"');
+  });
+
+  it("formats payslip, payroll window, and missed punch reminders", () => {
+    expect(notificationText({ ...base, kind: "payslip_published", detail: "2026-12" })).toBe(
+      "Your payslip for December 2026 is ready (visible 25th–5th)",
+    );
+    expect(notificationText({ ...base, kind: "salary_window_open" })).toContain("visible 25th–5th");
+    expect(notificationText({ ...base, kind: "missed_punch_reminder", detail: "2026-12-10" })).toBe(
+      "Missed check-out on Thu, 10 Dec — submit an attendance regularisation",
+    );
+  });
+});

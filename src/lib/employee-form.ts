@@ -10,6 +10,7 @@ export type EmployeeInput = {
   manager_id: string | null;
   role: Role;
   joining_date: string | null;
+  date_of_birth: string | null;
   phone: string | null;
 };
 
@@ -32,6 +33,7 @@ export function parseEmployeeForm(raw: Record<string, unknown>, editor: Role): {
   const manager_id = text("manager_id");
   const role = (text("role") ?? "employee") as Role;
   const joining_date = text("joining_date");
+  const date_of_birth = text("date_of_birth");
   const phone = text("phone");
 
   if (!full_name) errors.push("Enter the person's full name.");
@@ -42,11 +44,14 @@ export function parseEmployeeForm(raw: Record<string, unknown>, editor: Role): {
   if (joining_date && (!/^\d{4}-\d{2}-\d{2}$/.test(joining_date) || Number.isNaN(Date.parse(joining_date)))) {
     errors.push("Joining date must be a real date.");
   }
+  if (date_of_birth && (!/^\d{4}-\d{2}-\d{2}$/.test(date_of_birth) || Number.isNaN(Date.parse(date_of_birth)))) {
+    errors.push("Birthday must be a real date.");
+  }
   if (phone && !/^[+\d][\d\s-]{6,19}$/.test(phone)) errors.push("Phone can contain digits, spaces, dashes and a leading +.");
 
   if (errors.length) return { errors };
   return {
-    value: { full_name: full_name!, email: email!, designation: text("designation"), department: text("department"), manager_id, role, joining_date, phone },
+    value: { full_name: full_name!, email: email!, designation: text("designation"), department: text("department"), manager_id, role, joining_date, date_of_birth, phone },
     errors,
   };
 }

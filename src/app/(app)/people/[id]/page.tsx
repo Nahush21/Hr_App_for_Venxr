@@ -2,19 +2,30 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ChevronLeft, Pencil } from "lucide-react";
 import { ProfileView } from "@/components/profile/profile-view";
+import { SalaryCard } from "@/components/profile/salary-card";
+import { istDate } from "@/lib/format";
 import { getProfile } from "@/lib/people";
 import { can } from "@/lib/roles";
+import { canViewSalaryAndPayslips, isPayslipWindowOpen, istDayOfMonth } from "@/lib/salary";
+import { getEmployeeCompensation } from "@/lib/salary-server";
 import { requireEmployee } from "@/lib/session";
 import { ResetPasswordCard } from "./reset-password";
 
 export default async function PersonPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
+  const today = istDate();
   const [me, profile] = await Promise.all([requireEmployee(), getProfile(id)]);
   if (!profile) notFound();
 
   const { person } = profile;
+  const isSelf = person.id === me.id;
   const isHr = can(me.role, "manageEmployees");
-  const canReset = isHr && person.id !== me.id && (person.role !== "super_admin" || me.role === "super_admin");
+  const windowOpen = isPayslipWindowOpen(today);
+  const canReadComp = canViewSalaryAndPayslips(me.role, me.id, person.id, today);
+  const compensation = canReadComp
+    ? await getEmployeeCompensation(person.id)
+    : { salary: null, payslips: [] };
+  const canReset = isHr && !isSelf && (person.role !== "super_admin" || me.role === "super_admin");
   const hasActions = isHr || canReset;
 
   return (
@@ -26,8 +37,20 @@ export default async function PersonPage({ params }: { params: Promise<{ id: str
         <ChevronLeft className="size-3.5" strokeWidth={2.2} /> People
       </Link>
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6">
-        <div className={hasActions ? "lg:col-span-7" : "lg:col-span-8"}>
+        <div className={`flex flex-col gap-5 ${hasActions ? "lg:col-span-7" : "lg:col-span-8"}`}>
           <ProfileView {...profile} />
+          <SalaryCard
+            employeeId={person.id}
+            employeeName={person.full_name}
+            employeeTitle={person.designation}
+            salary={compensation.salary}
+            payslips={compensation.payslips}
+            isSelf={isSelf}
+            isAdmin={isHr}
+            windowOpen={windowOpen}
+            istDay={istDayOfMonth(today)}
+            defaultMonth={today.slice(0, 7)}
+          />
         </div>
         {hasActions && (
           <div className="flex flex-col gap-4 lg:col-span-5">

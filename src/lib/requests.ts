@@ -1,5 +1,6 @@
 // Request rules shared by the screens. The database decides; these only preview.
 // countRequestDays mirrors public.request_dates() (weekdays only) in 0006_requests.sql.
+import { formatPayMonth } from "./salary";
 
 export type RequestKind = "leave" | "wfh" | "regularisation";
 export type RequestStatus = "pending" | "approved" | "rejected" | "cancelled";
@@ -79,6 +80,8 @@ const EXPENSE_TEXT: Record<string, (who: string, what: string) => string> = {
 export function notificationText(n: {
   kind: string;
   actor_name: string | null;
+  actor_id?: string | null;
+  viewer_id?: string | null;
   request_kind: RequestKind | null;
   leave_type: string | null;
   start_date: string | null;
@@ -86,7 +89,27 @@ export function notificationText(n: {
   half: Half;
   expense_amount?: number | null;
   badge_name?: string | null;
+  detail?: string | null;
+  question_body?: string | null;
 }): string {
+  if (n.kind === "birthday_today") {
+    const who = n.actor_name ?? n.detail ?? "A teammate";
+    if (n.viewer_id && n.actor_id && n.viewer_id === n.actor_id) {
+      return "Happy Birthday! Wishing you a wonderful year ahead 🎉";
+    }
+    return `Today is ${who}'s birthday — send your wishes!`;
+  }
+  if (n.kind === "payslip_published") {
+    const month = n.detail ? formatPayMonth(n.detail) : "this month";
+    return `Your payslip for ${month} is ready (visible 25th–5th)`;
+  }
+  if (n.kind === "salary_window_open") {
+    return "Your salary breakdown & payslips are now unlocked (visible 25th–5th)";
+  }
+  if (n.kind === "missed_punch_reminder") {
+    const when = n.detail ? describeDates(n.detail, n.detail, null) : "a recent workday";
+    return `Missed check-out on ${when} — submit an attendance regularisation`;
+  }
   if (n.kind in BADGE_TEXT) return BADGE_TEXT[n.kind](n.actor_name ?? "Someone", n.badge_name ?? "new");
   if (n.kind in EXPENSE_TEXT) {
     const amount = n.expense_amount != null
@@ -97,7 +120,12 @@ export function notificationText(n: {
   const what = n.request_kind === "leave" && n.leave_type ? `${n.leave_type} leave` : n.request_kind ? KIND_LABEL[n.request_kind].toLowerCase() : "a request";
   const when = n.start_date && n.end_date ? ` on ${describeDates(n.start_date, n.end_date, n.half)}` : "";
   const text = NOTIFICATION_TEXT[n.kind];
-  return text ? text(n.actor_name ?? "Someone", what) + when : "Update on a request";
+  const base = text ? text(n.actor_name ?? "Someone", what) + when : "Update on a request";
+  if ((n.kind === "request_question" || n.kind === "request_reply") && n.question_body) {
+    const snippet = n.question_body.length > 90 ? `${n.question_body.slice(0, 87)}…` : n.question_body;
+    return `${base}: "${snippet}"`;
+  }
+  return base;
 }
 
 /** Today in India as YYYY-MM-DD (for date input defaults). */

@@ -9,6 +9,7 @@ import {
   Award,
   Bell,
   Cake,
+  CalendarClock,
   CalendarRange,
   Camera,
   CheckCircle2,
@@ -23,6 +24,7 @@ import {
   Mail,
   MapPin,
   Menu,
+  MessageCircleQuestion,
   MessagesSquare,
   Monitor,
   Network,
@@ -34,6 +36,7 @@ import {
   Star,
   User,
   Users,
+  Wallet,
   Wifi,
   X,
 } from "lucide-react";
@@ -43,7 +46,7 @@ import { Avatar, Card, Chip } from "@/components/ui";
 
 type Mode = "live" | "sandbox";
 type LayoutMode = "parallel" | "android-grid";
-type SandboxScreen = "dashboard" | "login" | "attendance" | "requests" | "org" | "sidebar" | "team";
+type SandboxScreen = "dashboard" | "login" | "attendance" | "requests" | "org" | "profile" | "notifications" | "sidebar" | "team";
 type RoleKey = "employee" | "manager" | "admin";
 
 const LIVE_ROUTES = [
@@ -52,6 +55,8 @@ const LIVE_ROUTES = [
   { href: "/leave", label: "Requests · Leave" },
   { href: "/wfh", label: "Requests · WFH" },
   { href: "/expenses", label: "Requests · Expenses" },
+  { href: "/notifications", label: "Notifications" },
+  { href: "/me", label: "My Profile & Salary" },
   { href: "/badges", label: "Badges" },
   { href: "/team", label: "My Team" },
   { href: "/approvals", label: "Approvals" },
@@ -66,7 +71,9 @@ const SANDBOX_SCREENS: { key: SandboxScreen; label: string }[] = [
   { key: "login", label: "Login" },
   { key: "attendance", label: "Attendance" },
   { key: "requests", label: "Requests" },
+  { key: "notifications", label: "Notifications" },
   { key: "org", label: "Org Chart" },
+  { key: "profile", label: "Profile & Salary" },
   { key: "sidebar", label: "Sidebar Drawer" },
   { key: "team", label: "Team & Approvals" },
 ];
@@ -387,7 +394,8 @@ function AndroidFrame({ children, urlLabel }: { children: React.ReactNode; urlLa
 function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewport: "mobile" | "desktop"; role: RoleKey }) {
   const [checkedIn, setCheckedIn] = useState(true);
   const [reqTab, setReqTab] = useState<"leave" | "wfh" | "expense">("expense");
-  const [selectedDay, setSelectedDay] = useState("10");
+  const [selectedDay, setSelectedDay] = useState<string | null>(null);
+  const [salaryWindowDemo, setSalaryWindowDemo] = useState<"locked" | "open">("locked");
 
   if (screen === "login") {
     return (
@@ -456,7 +464,6 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
       { label: "Org chart", icon: Network },
       { label: "Appraisal", icon: Star },
       { label: "Chats", icon: MessagesSquare },
-      { label: "Profile", icon: User },
     ];
     const more = [
       { label: "People directory", icon: Search },
@@ -619,7 +626,66 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
             </div>
           </div>
           <div className="relative z-10 -mt-16 flex flex-col gap-3 px-4">
-            <SandboxCheckInCard checkedIn={checkedIn} onToggle={() => setCheckedIn((v) => !v)} />
+            {/* Option 1: Weekly & Monthly Attendance Summary card + compact Check In/Out pill */}
+            <div className="rounded-[1.75rem] bg-[linear-gradient(135deg,#050545_0%,#152175_58%,#2b52c5_100%)] p-4 text-white shadow-lg">
+              <div className="flex items-center justify-between gap-2">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-semibold">
+                  <MapPin className={`size-3 ${checkedIn ? "text-emerald" : "text-amber"}`} />
+                  {checkedIn ? "Inside Pune office · 4h 32m" : "Not checked in · 0m"}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setCheckedIn((v) => !v)}
+                  className="inline-flex h-8 items-center gap-1 rounded-full bg-white px-3 text-[11px] font-bold text-navy shadow-sm"
+                >
+                  <Clock className="size-3" />
+                  {checkedIn ? "Check Out" : "Check In"}
+                </button>
+              </div>
+              <div className="mt-3 rounded-xl bg-white/10 p-3 ring-1 ring-white/15">
+                <div className="flex items-baseline justify-between text-[10px]">
+                  <span className="font-semibold uppercase tracking-wider text-sky">This week&apos;s hours</span>
+                  <span className="font-semibold tabular-nums text-white/90">{checkedIn ? "34h 20m" : "29h 48m"} / 45h</span>
+                </div>
+                <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-white/15">
+                  <div className="h-full rounded-full bg-[linear-gradient(90deg,#83C2F8,#04CA95)]" style={{ width: checkedIn ? "76%" : "66%" }} />
+                </div>
+              </div>
+              <p className="mt-3 mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-white/65">December summary</p>
+              <div className="grid grid-cols-4 gap-1.5 text-center">
+                <div className="rounded-xl bg-white/12 py-2">
+                  <p className="font-heading text-sm font-bold leading-none">8</p>
+                  <p className="mt-1 text-[10px] text-white/75">Present</p>
+                </div>
+                <div className="rounded-xl bg-white/12 py-2">
+                  <p className="font-heading text-sm font-bold leading-none text-sky">2</p>
+                  <p className="mt-1 text-[10px] text-white/75">WFH</p>
+                </div>
+                <div className="rounded-xl bg-white/12 py-2">
+                  <p className="font-heading text-sm font-bold leading-none text-emerald">88%</p>
+                  <p className="mt-1 text-[10px] text-white/75">On-time</p>
+                </div>
+                <div className="rounded-xl bg-white/12 py-2">
+                  <p className="font-heading text-sm font-bold leading-none text-coral">1</p>
+                  <p className="mt-1 text-[10px] text-white/75">Missed</p>
+                </div>
+              </div>
+            </div>
+            <div className="flex items-center justify-between gap-2 rounded-2xl border border-lavender bg-white px-3.5 py-2.5 shadow-sm">
+              <div className="flex items-center gap-2.5">
+                <span className="flex size-8 items-center justify-center rounded-xl bg-amber/15 text-navy">
+                  <CalendarClock className="size-4" />
+                </span>
+                <div>
+                  <p className="text-xs font-bold text-navy">Attendance regularisation</p>
+                  <p className="text-[10px] text-graphite/60">Fix missed check-in/out or late mark</p>
+                </div>
+              </div>
+              <span className="inline-flex items-center gap-1 rounded-full bg-navy px-2.5 py-1 text-[10px] font-semibold text-white">
+                Request
+                <ChevronRight className="size-3" />
+              </span>
+            </div>
             <Card className="p-4">
               <p className="mb-2 text-sm font-bold text-navy">Last 14 days</p>
               <div className="divide-y divide-lavender/70 text-xs">
@@ -655,6 +721,205 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
       <div className="flex min-h-full flex-col gap-3 p-4">
         <h2 className="font-heading text-xl font-bold text-navy">Org chart</h2>
         <OrgTree people={SAMPLE_ORG} meId="4" />
+      </div>
+    );
+  }
+
+  if (screen === "notifications") {
+    const items = [
+      {
+        title: 'Neha Joshi has a question about your Casual leave on 14–15 Dec: "Can you share who is covering client calls?"',
+        time: "10m ago",
+        chip: "Reply needed",
+        tone: "warning" as const,
+        Icon: MessageCircleQuestion,
+        iconCls: "bg-amber/20 text-navy",
+        unread: true,
+      },
+      {
+        title: "Today is Priya Deshmukh's birthday — send your wishes!",
+        time: "8:00 AM",
+        chip: "Birthday",
+        tone: "badge" as const,
+        Icon: Cake,
+        iconCls: "bg-coral/15 text-coral",
+        unread: true,
+      },
+      {
+        title: "Your payslip for December 2026 is ready (visible 25th–5th)",
+        time: "Yesterday",
+        chip: "Payroll",
+        tone: "success" as const,
+        Icon: Wallet,
+        iconCls: "bg-navy/10 text-navy",
+        unread: true,
+      },
+      {
+        title: "Missed check-out on 10 Dec — submit an attendance regularisation",
+        time: "Yesterday",
+        chip: "Regularise",
+        tone: "danger" as const,
+        Icon: CalendarClock,
+        iconCls: "bg-coral/15 text-[#a3202a]",
+        unread: false,
+      },
+      {
+        title: "Neha Joshi approved your ₹1,250 claim",
+        time: "9 Dec",
+        chip: "Expense",
+        tone: "success" as const,
+        Icon: Receipt,
+        iconCls: "bg-emerald/15 text-emerald",
+        unread: false,
+      },
+      {
+        title: "Nahush Kale gave you the Client hero badge",
+        time: "8 Dec",
+        chip: "Badge",
+        tone: "badge" as const,
+        Icon: Award,
+        iconCls: "bg-lilac/30 text-navy",
+        unread: false,
+      },
+    ];
+    return (
+      <div className="flex min-h-full flex-col gap-3 p-4">
+        <h2 className="font-heading text-xl font-bold text-navy">Notifications</h2>
+        <div className="flex flex-wrap gap-1.5 text-[10px] font-bold">
+          {["All · 6", "Leave & Questions · 1", "Birthdays & Badges · 2", "Salary & Attendance · 2"].map((lbl, idx) => (
+            <span key={lbl} className={`rounded-full px-2.5 py-1 ${idx === 0 ? "bg-navy text-white" : "bg-white text-navy ring-1 ring-lavender"}`}>
+              {lbl}
+            </span>
+          ))}
+        </div>
+        <Card className="p-3">
+          <ul className="divide-y divide-lavender/75">
+            {items.map((it) => (
+              <li key={it.title} className="flex items-start gap-2.5 py-2.5 text-xs">
+                <span className={`relative flex size-8 shrink-0 items-center justify-center rounded-xl ${it.iconCls}`}>
+                  <it.Icon className="size-4" />
+                  {it.unread && <span className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-navy ring-2 ring-white" />}
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className={`leading-snug ${it.unread ? "font-semibold text-navy" : "text-graphite/80"}`}>{it.title}</p>
+                  <div className="mt-1 flex items-center gap-2 text-[10px] text-graphite/55">
+                    <span>{it.time}</span>
+                    <Chip tone={it.tone}>{it.chip}</Chip>
+                  </div>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+    );
+  }
+
+  if (screen === "profile") {
+    const isAdmin = role === "admin";
+    const windowOpen = salaryWindowDemo === "open";
+    const canSeeSalary = isAdmin || windowOpen;
+
+    return (
+      <div className="flex min-h-full flex-col gap-3 p-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-heading text-xl font-bold text-navy">
+            {isAdmin ? "Employee profile (HR / Admin)" : "My profile"}
+          </h2>
+          <div className="inline-flex rounded-full bg-lavender/70 p-0.5 text-[10px] font-bold">
+            <button
+              type="button"
+              onClick={() => setSalaryWindowDemo("locked")}
+              className={`rounded-full px-2.5 py-1 ${salaryWindowDemo === "locked" ? "bg-navy text-white" : "text-navy"}`}
+            >
+              11th Dec (6–24)
+            </button>
+            <button
+              type="button"
+              onClick={() => setSalaryWindowDemo("open")}
+              className={`rounded-full px-2.5 py-1 ${salaryWindowDemo === "open" ? "bg-navy text-white" : "text-navy"}`}
+            >
+              28th Dec (25–5)
+            </button>
+          </div>
+        </div>
+
+        <Card className="flex items-center gap-3 p-4">
+          <Avatar name={isAdmin ? "Rohan Sharma" : "Harshal Nimje"} size={44} bg="bg-periwinkle" />
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-bold text-navy">{isAdmin ? "Rohan Sharma" : "Harshal Nimje"}</p>
+            <p className="text-xs text-graphite/65">
+              {isAdmin ? "Frontend Engineer · Viewing any employee profile" : "Product Engineer · Engineering"}
+            </p>
+          </div>
+          <Chip tone={isAdmin ? "badge" : "neutral"}>{isAdmin ? "HR / Super-admin" : "Self"}</Chip>
+        </Card>
+
+        {!canSeeSalary ? (
+          <Card className="flex flex-col gap-2.5 p-4">
+            <div className="flex items-start justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <span className="flex size-9 items-center justify-center rounded-xl bg-lavender text-navy">
+                  <Lock className="size-4" />
+                </span>
+                <div>
+                  <p className="text-sm font-bold text-navy">Salary &amp; payslips</p>
+                  <p className="text-[11px] text-graphite/60">Available between 25th and 5th (IST)</p>
+                </div>
+              </div>
+              <Chip tone="neutral">Opens 25th – 5th</Chip>
+            </div>
+            <p className="rounded-xl bg-arctic px-3 py-2.5 text-[11px] text-graphite/70 ring-1 ring-lavender">
+              Today is day 11. Employees can view salary &amp; payslips only from the <strong>25th through the 5th</strong>. Switch date to <strong>28th Dec</strong> or switch Role to <strong>Admin / HR</strong> above.
+            </p>
+          </Card>
+        ) : (
+          <Card className="flex flex-col gap-3 p-4">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="flex size-8 items-center justify-center rounded-xl bg-navy text-white">
+                  <Wallet className="size-4" />
+                </span>
+                <p className="text-sm font-bold text-navy">Salary &amp; payslips</p>
+              </div>
+              <Chip tone={windowOpen ? "success" : "badge"}>
+                {windowOpen ? "Window open (25th–5th)" : "HR / Admin access"}
+              </Chip>
+            </div>
+
+            <div className="rounded-2xl bg-gradient-to-br from-navy to-[#12257a] p-3.5 text-white">
+              <div className="flex items-baseline justify-between text-[10px]">
+                <span className="font-semibold uppercase tracking-wider text-sky">Monthly take-home</span>
+                <span className="text-white/75">CTC ₹95,000</span>
+              </div>
+              <p className="mt-0.5 text-xl font-bold">₹91,200</p>
+              <div className="mt-2.5 grid grid-cols-4 gap-1.5 border-t border-white/15 pt-2 text-[10px]">
+                <div><span className="text-white/65">Basic</span><p className="font-semibold">₹50,000</p></div>
+                <div><span className="text-white/65">HRA</span><p className="font-semibold">₹25,000</p></div>
+                <div><span className="text-white/65">Allow</span><p className="font-semibold">₹20,000</p></div>
+                <div><span className="text-white/65">Deduct</span><p className="font-semibold text-coral">-₹3,800</p></div>
+              </div>
+            </div>
+
+            {isAdmin && (
+              <div className="flex gap-2">
+                <span className="rounded-full bg-lavender px-3 py-1 text-[10px] font-bold text-navy">Update salary</span>
+                <span className="rounded-full bg-lavender px-3 py-1 text-[10px] font-bold text-navy">+ Add payslip</span>
+              </div>
+            )}
+
+            <div className="flex items-center justify-between rounded-xl border border-lavender px-3 py-2 text-xs">
+              <div>
+                <p className="font-bold text-navy">November 2026</p>
+                <p className="text-[10px] text-graphite/60">Paid 2026-11-30</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="font-bold text-navy">₹91,200</span>
+                <span className="rounded-full bg-lavender px-2.5 py-1 text-[10px] font-semibold text-navy">View</span>
+              </div>
+            </div>
+          </Card>
+        )}
       </div>
     );
   }
@@ -736,6 +1001,22 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
         <div className="relative z-10 -mt-20 flex flex-col gap-3 px-4">
           <SandboxCheckInCard checkedIn={checkedIn} onToggle={() => setCheckedIn((v) => !v)} />
 
+          <div className="flex items-center justify-between gap-2 rounded-2xl border border-lavender bg-white px-3.5 py-2.5 shadow-sm">
+            <div className="flex items-center gap-2.5">
+              <span className="flex size-8 items-center justify-center rounded-xl bg-amber/15 text-navy">
+                <CalendarClock className="size-4" />
+              </span>
+              <div>
+                <p className="text-xs font-bold text-navy">Attendance regularisation</p>
+                <p className="text-[10px] text-graphite/60">Missed a punch or arrived late? Fix a day</p>
+              </div>
+            </div>
+            <span className="inline-flex items-center gap-1 rounded-full bg-navy px-2.5 py-1 text-[10px] font-semibold text-white">
+              Open
+              <ChevronRight className="size-3" />
+            </span>
+          </div>
+
           <div className="flex items-center justify-between rounded-[1.5rem] bg-white px-4 py-3.5 shadow-venxr ring-1 ring-lavender">
             <span className="font-heading text-sm font-bold text-navy">Leave balance</span>
             <div className="flex divide-x divide-lavender text-center">
@@ -768,8 +1049,8 @@ const SANDBOX_DAYS: Record<string, { hours: string; session: string; status?: st
   "15": { hours: "0m", session: "Requested half day", leave: "Casual leave · 1st half (Pending)" },
 };
 
-function SandboxCalendarCard({ selectedDay, onSelect }: { selectedDay: string; onSelect: (d: string) => void }) {
-  const info = SANDBOX_DAYS[selectedDay];
+function SandboxCalendarCard({ selectedDay, onSelect }: { selectedDay: string | null; onSelect: (d: string | null) => void }) {
+  const info = selectedDay ? SANDBOX_DAYS[selectedDay] : undefined;
   return (
     <Card className="p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
@@ -801,7 +1082,7 @@ function SandboxCalendarCard({ selectedDay, onSelect }: { selectedDay: string; o
             <button
               key={i}
               type="button"
-              onClick={() => onSelect(d)}
+              onClick={() => onSelect(isSel ? null : d)}
               className="flex flex-col items-center py-0.5"
             >
               <span
@@ -828,28 +1109,40 @@ function SandboxCalendarCard({ selectedDay, onSelect }: { selectedDay: string; o
         })}
       </div>
 
-      <div className="mt-3 rounded-2xl bg-arctic/85 p-3 ring-1 ring-lavender text-[11px]">
-        <div className="flex items-center justify-between border-b border-lavender/75 pb-2">
-          <span className="font-heading font-bold text-navy">{selectedDay} Dec 2026</span>
-          <span className="font-bold text-navy tabular-nums">{info?.hours ?? "0m"}</span>
+      {selectedDay && (
+        <div className="mt-3 rounded-2xl bg-arctic/85 p-3 ring-1 ring-lavender text-[11px]">
+          <div className="flex items-center justify-between border-b border-lavender/75 pb-2">
+            <span className="font-heading font-bold text-navy">{selectedDay} Dec 2026</span>
+            <div className="flex items-center gap-2">
+              <span className="font-bold text-navy tabular-nums">{info?.hours ?? "0m"}</span>
+              <button
+                type="button"
+                aria-label="Close summary"
+                onClick={() => onSelect(null)}
+                className="flex size-5 items-center justify-center rounded-full bg-white text-navy/70 ring-1 ring-lavender hover:text-navy"
+              >
+                <X className="size-3" />
+              </button>
+            </div>
+          </div>
+          <div className="mt-2 space-y-1.5 text-graphite/80">
+            <p className="flex items-center gap-1.5">
+              <Clock className="size-3 text-emerald" /> {info?.session ?? "No check-in recorded"}
+            </p>
+            {info?.leave && <p className="font-semibold text-navy">• {info.leave}</p>}
+            {info?.wfh && <p className="font-semibold text-navy">• Approved WFH</p>}
+            <p className="flex items-center gap-1.5">
+              <Receipt className="size-3 text-navy" /> {info?.expense ?? "No expenses claimed"}
+            </p>
+            <p className="flex items-center gap-1.5">
+              <Cake className="size-3 text-coral" /> {info?.birthday ? `${info.birthday}'s birthday` : "No birthdays"}
+            </p>
+            <p className="flex items-center gap-1.5">
+              <Users className="size-3 text-navy" /> {info?.meeting ?? "No manager meetings"}
+            </p>
+          </div>
         </div>
-        <div className="mt-2 space-y-1.5 text-graphite/80">
-          <p className="flex items-center gap-1.5">
-            <Clock className="size-3 text-emerald" /> {info?.session ?? "No check-in recorded"}
-          </p>
-          {info?.leave && <p className="font-semibold text-navy">• {info.leave}</p>}
-          {info?.wfh && <p className="font-semibold text-navy">• Approved WFH</p>}
-          <p className="flex items-center gap-1.5">
-            <Receipt className="size-3 text-navy" /> {info?.expense ?? "No expenses claimed"}
-          </p>
-          <p className="flex items-center gap-1.5">
-            <Cake className="size-3 text-coral" /> {info?.birthday ? `${info.birthday}'s birthday` : "No birthdays"}
-          </p>
-          <p className="flex items-center gap-1.5">
-            <Users className="size-3 text-navy" /> {info?.meeting ?? "No manager meetings"}
-          </p>
-        </div>
-      </div>
+      )}
     </Card>
   );
 }

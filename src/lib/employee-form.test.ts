@@ -6,7 +6,7 @@ const ok = { full_name: " Ana Rao ", email: "Ana@Venxr.com", designation: "", de
 describe("parseEmployeeForm", () => {
   it("trims, lower-cases the email and blanks empty fields", () => {
     expect(parseEmployeeForm(ok, "admin").value).toEqual({
-      full_name: "Ana Rao", email: "ana@venxr.com", designation: null, department: "HR", manager_id: null, role: "employee", joining_date: "2026-12-01", phone: "+91 98765 43210",
+      full_name: "Ana Rao", email: "ana@venxr.com", designation: null, department: "HR", manager_id: null, role: "employee", joining_date: "2026-12-01", date_of_birth: null, phone: "+91 98765 43210",
     });
   });
 

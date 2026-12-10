@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Cake, CalendarClock, ChevronRight, Clock, Laptop, Receipt, Users } from "lucide-react";
+import { Cake, CalendarClock, ChevronRight, Clock, Laptop, Receipt, Users, X } from "lucide-react";
 import { Chip } from "@/components/ui";
 import { formatDuration } from "@/lib/attendance";
 import { monthGrid, monthTitle } from "@/lib/calendar";
@@ -29,8 +29,8 @@ export function MonthCalendar({
   days: Record<string, CalendarDayDetail>;
   upcoming: UpcomingLeave[];
 }) {
-  const [selected, setSelected] = useState<string>(today);
-  const detail = days[selected];
+  const [selected, setSelected] = useState<string | null>(null);
+  const detail = selected ? days[selected] : undefined;
 
   return (
     <section className="rounded-[1.75rem] bg-white p-5 shadow-venxr ring-1 ring-lavender/90">
@@ -77,7 +77,7 @@ export function MonthCalendar({
                       isSelected={day === selected}
                       weekend={i >= 5}
                       detail={days[day]}
-                      onSelect={() => setSelected(day)}
+                      onSelect={() => setSelected((prev) => (prev === day ? null : day))}
                     />
                   )}
                 </td>
@@ -87,27 +87,38 @@ export function MonthCalendar({
         </tbody>
       </table>
 
-      {/* Clicked Day Detail Drawer */}
-      <div className="mt-4 rounded-2xl bg-arctic/85 p-4 ring-1 ring-lavender">
-        <div className="flex items-center justify-between gap-2 border-b border-lavender/80 pb-2.5">
-          <div>
-            <p className="text-xs font-bold uppercase tracking-wider text-navy/55">Day summary</p>
-            <h3 className="text-sm font-bold text-navy">
-              {formatDate(`${selected}T00:00:00+05:30`, { weekday: "long", day: "numeric", month: "short", year: "numeric" })}
-            </h3>
+      {/* Clicked Day Detail Drawer — only shown after tapping a date */}
+      {selected && (
+        <div className="mt-4 rounded-2xl bg-arctic/85 p-4 ring-1 ring-lavender">
+          <div className="flex items-center justify-between gap-2 border-b border-lavender/80 pb-2.5">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-navy/55">Day summary</p>
+              <h3 className="text-sm font-bold text-navy">
+                {formatDate(`${selected}T00:00:00+05:30`, { weekday: "long", day: "numeric", month: "short", year: "numeric" })}
+              </h3>
+            </div>
+            <div className="flex items-center gap-1.5">
+              {selected === today ? (
+                <Chip tone="neutral">Today</Chip>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setSelected(today)}
+                  className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-navy ring-1 ring-lavender transition-colors hover:bg-lavender/50"
+                >
+                  Jump to today
+                </button>
+              )}
+              <button
+                type="button"
+                aria-label="Close day summary"
+                onClick={() => setSelected(null)}
+                className="flex size-7 items-center justify-center rounded-full bg-white text-navy/70 ring-1 ring-lavender transition-colors hover:bg-lavender/60 hover:text-navy"
+              >
+                <X className="size-3.5" />
+              </button>
+            </div>
           </div>
-          {selected === today ? (
-            <Chip tone="neutral">Today</Chip>
-          ) : (
-            <button
-              type="button"
-              onClick={() => setSelected(today)}
-              className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-navy ring-1 ring-lavender transition-colors hover:bg-lavender/50"
-            >
-              Jump to today
-            </button>
-          )}
-        </div>
 
         <div className="mt-3 flex flex-col gap-3 text-xs">
           {/* 1. Work hours & sessions */}
@@ -216,7 +227,19 @@ export function MonthCalendar({
               <p className="inline-flex items-center gap-1.5 font-bold text-navy">
                 <Cake className="size-3.5 text-coral" strokeWidth={2.2} /> Birthdays
               </p>
-              <p className="mt-1 text-[11px] text-graphite/55">No team birthdays recorded.</p>
+              {detail && detail.birthdays?.length > 0 ? (
+                <ul className="mt-1.5 space-y-1">
+                  {detail.birthdays.map((b) => (
+                    <li key={b.id}>
+                      <Link href={`/people/${b.id}`} className="text-[11px] font-semibold text-navy hover:underline">
+                        {b.name}&apos;s birthday
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1 text-[11px] text-graphite/55">No team birthdays recorded.</p>
+              )}
             </div>
             <div className="rounded-xl bg-white p-3 ring-1 ring-lavender/75">
               <p className="inline-flex items-center gap-1.5 font-bold text-navy">
@@ -226,7 +249,8 @@ export function MonthCalendar({
             </div>
           </div>
         </div>
-      </div>
+        </div>
+      )}
 
       {upcoming.length > 0 && (
         <ul className="mt-4 flex flex-col gap-2 border-t border-lavender/80 pt-3.5 text-xs">
@@ -273,6 +297,7 @@ function DayCell({
   const hasPending = reqs.some((r) => r.status === "pending");
   const worked = (detail?.totalMinutes ?? 0) > 0;
   const hasExpense = (detail?.expenses.length ?? 0) > 0;
+  const hasBirthday = (detail?.birthdays?.length ?? 0) > 0;
 
   const pillStyle = isToday
     ? "bg-navy font-bold text-white"
@@ -302,6 +327,7 @@ function DayCell({
       <span className="mt-0.5 flex h-1.5 items-center gap-0.5" aria-hidden>
         {worked && <span className="size-1 rounded-full bg-emerald" />}
         {hasExpense && <span className="size-1 rounded-full bg-navy" />}
+        {hasBirthday && <span className="size-1 rounded-full bg-coral" />}
         {hasApprovedWfh && hasApprovedLeave && <span className="size-1 rounded-full bg-lilac" />}
       </span>
     </button>

@@ -88,10 +88,16 @@ export function EmployeeForm({
           <input name="joining_date" type="date" defaultValue={employee?.joining_date ?? ""} className={FIELD.replace("px-4", "px-2")} />
         </label>
       </div>
-      <label className={LABEL}>
-        Phone (optional)
-        <input name="phone" type="tel" inputMode="tel" defaultValue={employee?.phone ?? ""} className={FIELD} />
-      </label>
+      <div className="grid grid-cols-2 gap-3">
+        <label className={LABEL}>
+          Birthday (optional)
+          <input name="date_of_birth" type="date" defaultValue={employee?.date_of_birth ?? ""} className={FIELD.replace("px-4", "px-2")} />
+        </label>
+        <label className={LABEL}>
+          Phone (optional)
+          <input name="phone" type="tel" inputMode="tel" defaultValue={employee?.phone ?? ""} className={FIELD} />
+        </label>
+      </div>
 
       {state.errors.length > 0 && (
         <ul role="alert" className="rounded-2xl bg-coral/20 px-4 py-3 text-sm text-[#a3202a]">

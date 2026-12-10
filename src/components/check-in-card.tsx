@@ -1,17 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
 import { Clock, LogOut, MapPin } from "lucide-react";
-import { checkResultMessage, dayProgress, formatDuration, WORKDAY_MINUTES, workedMinutes, type CheckResult, type Session } from "@/lib/attendance";
-import { geoErrorMessage } from "@/lib/geo";
-import { GeoError, getPosition, isIos } from "@/lib/geolocation";
-import { createClient } from "@/lib/supabase/client";
+import { dayProgress, formatDuration, WORKDAY_MINUTES, workedMinutes, type Session } from "@/lib/attendance";
 import { LocationConsentSheet } from "./location-consent";
-
-type Feedback = { tone: "success" | "danger"; text: string } | null;
-
-class ServerError extends Error {}
+import { useCheckInAction } from "./use-check-in";
 
 export function CheckInCard({
   sessions,
@@ -23,71 +15,12 @@ export function CheckInCard({
   /** Approved WFH today: check-in works from anywhere. */
   wfhToday?: boolean;
 }) {
-  const router = useRouter();
-  const [now, setNow] = useState(() => new Date());
-  const [busy, setBusy] = useState<"in" | "out" | null>(null);
-  const [feedback, setFeedback] = useState<Feedback>(null);
-  const [askConsent, setAskConsent] = useState(false);
-  const [consent, setConsent] = useState(consentAt);
-
-  const open = sessions.find((s) => s.status === "open");
+  const { now, open, busy, feedback, askConsent, setAskConsent, setConsent, status, run } = useCheckInAction(
+    sessions,
+    consentAt,
+    wfhToday,
+  );
   const total = workedMinutes(sessions, now);
-
-  useEffect(() => {
-    if (!open) return;
-    const t = setInterval(() => setNow(new Date()), 20000);
-    return () => clearInterval(t);
-  }, [open]);
-
-  async function run(kind: "in" | "out", consentGiven = Boolean(consent)) {
-    setFeedback(null);
-    if (kind === "in" && !consentGiven) return setAskConsent(true);
-    setBusy(kind);
-    try {
-      const p = await getPosition();
-      const { data, error } = await createClient().rpc(kind === "in" ? "check_in" : "check_out", {
-        p_lat: p.lat,
-        p_lng: p.lng,
-        p_accuracy: p.accuracy,
-      });
-      if (error) {
-        throw new ServerError(
-          error.code === "PGRST202"
-            ? "Check-in isn't set up on the server yet. Tell your admin (database update pending)."
-            : error.message,
-        );
-      }
-      const result = data as CheckResult;
-      setFeedback({ tone: result.ok ? "success" : "danger", text: checkResultMessage(result) });
-      if (result.ok) {
-        setNow(new Date());
-        router.refresh();
-      }
-    } catch (err) {
-      setFeedback({
-        tone: "danger",
-        text:
-          err instanceof GeoError
-            ? geoErrorMessage(err.kind, isIos())
-            : err instanceof ServerError
-              ? err.message
-              : "Couldn't reach the server. Check your connection and try again.",
-      });
-    } finally {
-      setBusy(null);
-    }
-  }
-
-  const status = open
-    ? {
-        label: open.mode === "wfh" ? "Working from home" : `Inside ${open.office_name ?? "office"}`,
-        pinClass: "text-emerald",
-      }
-    : sessions.some((s) => s.status === "closed")
-      ? { label: "Checked out", pinClass: "text-sky" }
-      : wfhToday
-        ? { label: "WFH approved today", pinClass: "text-lilac" }
-        : { label: "Not checked in", pinClass: "text-amber" };
 
   const progress = dayProgress(total);
   const left = WORKDAY_MINUTES - total;

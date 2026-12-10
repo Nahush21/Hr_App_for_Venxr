@@ -19,7 +19,6 @@ import {
   Search,
   Settings,
   Star,
-  User,
   Users,
   X,
   type LucideIcon,
@@ -47,7 +46,6 @@ const WORKSPACE_BASE: NavItem[] = [
   { href: "/org", label: "Org chart", icon: Network },
   { href: "/appraisal", label: "Appraisal", icon: Star },
   { href: "/chats", label: "Chats", icon: MessagesSquare },
-  { href: "/me", label: "Profile", icon: User },
 ];
 
 function isActivePath(pathname: string, item: NavItem) {

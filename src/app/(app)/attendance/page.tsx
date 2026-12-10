@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { CalendarClock, Clock } from "lucide-react";
-import { CheckInCard } from "@/components/check-in-card";
+import { CalendarClock, ChevronRight, Clock } from "lucide-react";
+import { AttendanceSummaryCard } from "@/components/attendance-summary-card";
 import { RequestList } from "@/components/request-list";
 import { SectionHero } from "@/components/section-hero";
 import { SessionDuration } from "@/components/session-duration";
@@ -33,7 +33,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
     badges: isVisible(flags, "badges", me.role),
   };
 
-  const [{ today, history }, wfhToday, { fix }, fixes, unread] = await Promise.all([
+  const [{ today, history, all }, wfhToday, { fix }, fixes, unread] = await Promise.all([
     getMyAttendance(me.id),
     isVisible(flags, "wfh", me.role) ? hasWfhToday(me.id) : Promise.resolve(false),
     searchParams,
@@ -69,8 +69,35 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6">
         <div className="flex flex-col gap-5 lg:col-span-5">
           <div className="relative z-[1] -mt-20 lg:mt-0">
-            <CheckInCard sessions={today} consentAt={me.location_consent_at} wfhToday={wfhToday} />
+            <AttendanceSummaryCard
+              todaySessions={today}
+              allSessions={all}
+              todayYmd={istDate()}
+              consentAt={me.location_consent_at}
+              wfhToday={wfhToday}
+            />
           </div>
+
+          {regulariseOn && (
+            <a
+              href="#fix"
+              className="flex items-center justify-between gap-3 rounded-2xl border border-lavender bg-white px-4 py-3.5 shadow-[0_1px_3px_rgba(5,5,69,0.04)] transition hover:border-periwinkle hover:bg-lavender/20"
+            >
+              <span className="flex items-center gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber/15 text-navy">
+                  <CalendarClock className="h-5 w-5" />
+                </span>
+                <span>
+                  <span className="block text-sm font-bold text-navy">Attendance regularisation</span>
+                  <span className="block text-xs text-graphite/60">Fix a missed check-in, check-out, or late mark</span>
+                </span>
+              </span>
+              <span className="inline-flex items-center gap-1 rounded-full bg-navy px-3 py-1.5 text-xs font-semibold text-white">
+                Request
+                <ChevronRight className="h-3.5 w-3.5" />
+              </span>
+            </a>
+          )}
 
           <Card>
             <div className="mb-3 flex items-center justify-between">
@@ -138,19 +165,21 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
           </Card>
 
           {regulariseOn && (
-            <Card className="p-5 sm:p-6">
-              <h2 className="text-base font-bold">Fix a missed or late day</h2>
-              <p className="mt-1 mb-4 text-xs leading-relaxed text-graphite/65">
-                Forgot to check in or out, or arrived late? Send a regularisation request to your manager for any of the last 7 days.
-              </p>
-              <RegulariseForm days={fixable} initialDate={fix} />
-              {fixes.length > 0 && (
-                <div className="mt-6 border-t border-lavender/80 pt-4">
-                  <h3 className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-navy/55">Recent fix requests</h3>
-                  <RequestList requests={fixes} />
-                </div>
-              )}
-            </Card>
+            <div id="fix" className="scroll-mt-24">
+              <Card className="p-5 sm:p-6">
+                <h2 className="text-base font-bold">Fix a missed or late day</h2>
+                <p className="mt-1 mb-4 text-xs leading-relaxed text-graphite/65">
+                  Forgot to check in or out, or arrived late? Send a regularisation request to your manager for any of the last 7 days.
+                </p>
+                <RegulariseForm days={fixable} initialDate={fix} />
+                {fixes.length > 0 && (
+                  <div className="mt-6 border-t border-lavender/80 pt-4">
+                    <h3 className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-navy/55">Recent fix requests</h3>
+                    <RequestList requests={fixes} />
+                  </div>
+                )}
+              </Card>
+            </div>
           )}
         </div>
       </div>

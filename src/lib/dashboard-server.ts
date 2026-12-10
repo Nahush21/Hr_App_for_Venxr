@@ -38,6 +38,7 @@ export type CalendarDayDetail = {
   sessions: CalendarSessionItem[];
   totalMinutes: number;
   expenses: CalendarExpenseItem[];
+  birthdays: { id: string; name: string }[];
 };
 
 type BalanceRow = {
@@ -126,8 +127,9 @@ export async function getMonthCalendarDetails(
     description: string;
     status: ExpenseStatus;
   };
+  type BirthdayRow = { id: string; full_name: string; date_of_birth: string };
 
-  const [reqRes, attRes, expRes] = await Promise.all([
+  const [reqRes, attRes, expRes, bdayRes] = await Promise.all([
     kinds.length > 0
       ? supabase
           .from("request_days")
@@ -159,11 +161,17 @@ export async function getMonthCalendarDetails(
           .order("created_at", { ascending: true })
           .returns<ClaimRow[]>()
       : Promise.resolve({ data: [] as ClaimRow[] }),
+    supabase
+      .from("employees")
+      .select("id,full_name,date_of_birth")
+      .eq("active", true)
+      .not("date_of_birth", "is", null)
+      .returns<BirthdayRow[]>(),
   ]);
 
   const byDay: Record<string, CalendarDayDetail> = {};
   const ensure = (day: string): CalendarDayDetail =>
-    (byDay[day] ??= { requests: [], sessions: [], totalMinutes: 0, expenses: [] });
+    (byDay[day] ??= { requests: [], sessions: [], totalMinutes: 0, expenses: [], birthdays: [] });
 
   for (const row of reqRes.data ?? []) {
     const req = Array.isArray(row.requests) ? row.requests[0] : row.requests;
@@ -206,6 +214,16 @@ export async function getMonthCalendarDetails(
       description: c.description,
       status: c.status,
     });
+  }
+
+  // Match active teammates' birthdays falling within the visible [from, to] month window (by MM-DD).
+  const monthPrefix = from.slice(0, 7);
+  for (const b of bdayRes.data ?? []) {
+    const mmdd = b.date_of_birth.slice(5, 10);
+    const dayKey = `${monthPrefix}-${mmdd.slice(3, 5)}`;
+    if (b.date_of_birth.slice(5, 7) === from.slice(5, 7) && dayKey >= from && dayKey <= to) {
+      ensure(dayKey).birthdays.push({ id: b.id, name: b.full_name });
+    }
   }
 
   return byDay;

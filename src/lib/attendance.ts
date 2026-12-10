@@ -42,6 +42,81 @@ export function formatHm(minutes: number): string {
 
 /** A full working day, for the progress ring and "Out by" time on the check-in card. */
 export const WORKDAY_MINUTES = 9 * 60;
+export const WEEKLY_TARGET_MINUTES = 45 * 60;
+
+export type AttendanceSummary = {
+  todayMinutes: number;
+  weekMinutes: number;
+  weekTargetMinutes: number;
+  presentDays: number;
+  wfhDays: number;
+  missedCount: number;
+  onTimePct: number | null;
+};
+
+/** Start of the ISO week (Monday YYYY-MM-DD) for an IST date string. */
+export function weekStartIst(todayYmd: string): string {
+  const [y, m, d] = todayYmd.split("-").map(Number);
+  const dt = new Date(Date.UTC(y, m - 1, d));
+  const dow = (dt.getUTCDay() + 6) % 7; // Mon = 0 .. Sun = 6
+  dt.setUTCDate(dt.getUTCDate() - dow);
+  return dt.toISOString().slice(0, 10);
+}
+
+function istMinutesOfDay(iso: string): number {
+  const hhmm = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Asia/Kolkata",
+    hour: "2-digit",
+    minute: "2-digit",
+    hour12: false,
+  }).format(new Date(iso));
+  const [h, m] = hhmm.split(":").map(Number);
+  return h * 60 + m;
+}
+
+/** Period stats (weekly hours bar + monthly Present / WFH / On-time % / Missed) for Option 1 Attendance Summary card. */
+export function summarizeAttendance(sessions: Session[], todayYmd: string, now: Date = new Date()): AttendanceSummary {
+  const todayList = sessions.filter((s) => s.work_date === todayYmd || s.status === "open");
+  const todayMinutes = workedMinutes(todayList, now);
+
+  const weekStart = weekStartIst(todayYmd);
+  const weekSessions = sessions.filter((s) => s.work_date >= weekStart && s.work_date <= todayYmd);
+  const weekMinutes = workedMinutes(weekSessions, now);
+
+  const monthPrefix = todayYmd.slice(0, 7);
+  const monthSessions = sessions.filter((s) => s.work_date.startsWith(monthPrefix));
+
+  const presentSet = new Set<string>();
+  const wfhSet = new Set<string>();
+  const earliestCheckIn = new Map<string, number>();
+
+  for (const s of monthSessions) {
+    if (s.status === "open" || s.status === "closed" || s.status === "regularised") {
+      presentSet.add(s.work_date);
+      if (s.mode === "wfh") wfhSet.add(s.work_date);
+      const mins = istMinutesOfDay(s.check_in_at);
+      const prev = earliestCheckIn.get(s.work_date);
+      if (prev === undefined || mins < prev) earliestCheckIn.set(s.work_date, mins);
+    }
+  }
+
+  let onTimeDays = 0;
+  for (const mins of earliestCheckIn.values()) {
+    if (mins <= 10 * 60 + 30) onTimeDays += 1; // <= 10:30 AM IST
+  }
+
+  const missedCount = sessions.filter((s) => s.status === "missed_punch").length;
+
+  return {
+    todayMinutes,
+    weekMinutes,
+    weekTargetMinutes: WEEKLY_TARGET_MINUTES,
+    presentDays: presentSet.size,
+    wfhDays: wfhSet.size,
+    missedCount,
+    onTimePct: earliestCheckIn.size > 0 ? Math.round((onTimeDays / earliestCheckIn.size) * 100) : null,
+  };
+}
 
 /** "4h 32m", "9h", "22m". */
 export function formatDuration(minutes: number): string {
