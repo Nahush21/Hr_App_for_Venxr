@@ -14,8 +14,7 @@ const QUICK_ACTIONS: { href: string; label: string; icon: typeof Users; feature?
 ];
 
 export default async function HomePage() {
-  const me = await requireEmployee();
-  const flags = await getFeatureFlags();
+  const [me, flags] = await Promise.all([requireEmployee(), getFeatureFlags()]);
   const firstName = me.full_name.split(" ")[0];
   const actions = QUICK_ACTIONS.filter((a) => !a.feature || isVisible(flags, a.feature, me.role));
 

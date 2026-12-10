@@ -11,8 +11,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   if (!isSupabaseConfigured) return <SetupNotice />;
-  const me = await requireEmployee();
-  const flags = await getFeatureFlags();
+  const [me, flags] = await Promise.all([requireEmployee(), getFeatureFlags()]);
   const hidden = [
     !isVisible(flags, "attendance", me.role) && "/attendance",
     !(isVisible(flags, "leave", me.role) || isVisible(flags, "wfh", me.role)) && "/requests",

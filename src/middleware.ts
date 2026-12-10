@@ -20,9 +20,10 @@ export async function middleware(request: NextRequest) {
     },
   });
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  // getClaims verifies the JWT locally against the project's public signing key
+  // (no network call once the key is cached) and refreshes an expired session.
+  const { data } = await supabase.auth.getClaims();
+  const user = data?.claims.sub;
   const isPublic = PUBLIC_PATHS.some((p) => request.nextUrl.pathname.startsWith(p));
 
   if (!user && !isPublic) {
