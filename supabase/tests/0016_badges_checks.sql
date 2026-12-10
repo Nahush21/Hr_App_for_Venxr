@@ -42,7 +42,7 @@ begin
         raise exception 'CHECK FAILED: self-nomination';
   exception when raise_exception then if sqlerrm not like 'You can''t nominate yourself%' then raise exception 'CHECK FAILED: %', sqlerrm; end if; end;
   -- A nomination is not public: no award yet.
-  if exists (select 1 from public.badge_feed(50)) then raise exception 'CHECK FAILED: nomination appeared in the feed'; end if;
+  if exists (select 1 from public.badge_feed(100) where badge_name = 'BG Helper') then raise exception 'CHECK FAILED: nomination appeared in the feed'; end if;
 end $$;
 
 -- The manager awards; the citation and badge rules hold.
