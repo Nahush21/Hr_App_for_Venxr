@@ -43,6 +43,7 @@ flowchart TD
 | S-21 | Apply leave form | all | new | M2-03, M2-04, M2-05 |
 | S-22 | Request WFH form | all | new | M3-01 |
 | S-23 | Request detail: status timeline, approver, comment, cancel | all | new | M2-11, M2-12 |
+| S-24 | Regularise a day: date, actual in/out times, reason | all | new | M1-15, M1-16 |
 | S-30 | My team: direct + indirect reports | manager, HR | 🟡 shows direct reports only | M1-10 |
 | S-31 | Approvals list (pending first) | manager, HR | new | M2-06, M2-08 |
 | S-32 | Approval detail: approve / reject with comment | manager, HR | new | M2-06, M3-02 |
@@ -53,8 +54,8 @@ flowchart TD
 | S-42 | Profile | all | ✅ built | M0-04 |
 | S-50 | Me: my profile, sign out | all | ✅ built | M0-04 |
 | S-60 | Admin home: headcounts, offices | HR, super-admin | ✅ built (read-only) | — |
-| S-61 | Office geofence editor | super-admin | new | M1-13 |
-| S-62 | Leave types & yearly balances | HR | new | M2-01 |
+| S-61 | Offices: list + geofence editor (several offices) | super-admin | new | M1-13, M1-18 |
+| S-62 | Leave & WFH policy: leave types, yearly quotas, WFH days per month | HR | new | M2-01, M2-14, M3-07 |
 | S-63 | Employees: edit manager / role / deactivate | HR | new (CSV import works now) | M0-05, M7-04 |
 | S-64 | Policies (P1, conditional) | all; upload by HR | new | M6-01 – M6-03 |
 
@@ -99,7 +100,7 @@ flowchart TD
 ### F-E3 Check-out (1 tap)
 Home or Attendance → **Check out** (works anywhere) → session closes → card shows today's total, e.g. `7:42`.
 - Back in the office after lunch? **Check in** again starts a new session, and the day total keeps adding (AC-M1-07).
-- Forgot to check out → at 23:59 the session closes as **Missed punch**, worth 0 minutes, and is shown in amber on the employee's history and the manager's view (AC-M1-08). The next morning check-in works normally. There's no regularisation in v1, so the employee tells their manager.
+- Forgot to check out → at 23:59 the session closes as **Missed punch**, worth 0 minutes, and is shown in amber on the employee's history and the manager's view, with a **Regularise** link (AC-M1-08). The next morning check-in works normally. The employee fixes the day with F-E8.
 
 ### F-E4 Apply leave (≤ 5 fields)
 1. Home quick action **Apply leave** (or Requests → **+ Leave**) → **S-21**.
@@ -118,7 +119,7 @@ Home or Attendance → **Check out** (works anywhere) → session closes → car
 
 ### F-E5 Request WFH
 Home quick action **Request WFH** (or the link on the "outside the fence" screen) → **S-22** → pick dates (a range, or tap individual days on a calendar) → **Full / Half** → **Reason** → **Submit** → Pending.
-Same overlap rules as leave, and no balance. Once approved, remote check-in works on those dates only (AC-M3-03).
+Same overlap rules as leave, and no balance, but the monthly WFH limit applies. Once approved, remote check-in works on those dates only (AC-M3-03).
 
 ### F-E6 Track a request
 Notification (unread count on Home bell) → **S-04** → tap → **S-23 Request detail**: status timeline *Submitted → Approved/Rejected* with who and when, and the manager's comment.
@@ -127,6 +128,20 @@ Notification (unread count on Home bell) → **S-04** → tap → **S-23 Request
 
 ### F-E7 Find a colleague
 **People (S-40)** → search by name → **Profile (S-42)**: designation, department, manager (tappable), reports. P1: the **Org** toggle switches the same tab to the tree (S-41).
+
+### F-E8 Regularise a day (missed or late punch)
+HR called this essential in the interview (decision-log #7).
+1. Entry points: the **Regularise** link on an amber *Missed punch* day, or Attendance → **My history (S-13)** → any day in the last 7 → **Regularise**.
+2. **S-24**: date (pre-filled) → **Actual check-in** time → **Actual check-out** time → **Reason** (e.g. "Forgot to check out", "Phone was dead at arrival") → **Submit**.
+3. Pending → manager is notified (F-M5) → on approval the day shows the corrected times and minutes with a **Regularised** tag.
+
+| What goes wrong | What the user sees |
+|---|---|
+| Today or a future date | "You can only regularise past days. For today, check in now." |
+| More than 7 days ago | "Regularisation is open for the last 7 days. Ask HR for older days." |
+| Check-out is before check-in | "Check-out must be after check-in." |
+| Approved full-day leave that day | "You were on leave on 14 Dec." |
+| A regularisation for that date is already pending | "You already asked to fix 14 Dec. Waiting for your manager." |
 
 ---
 
@@ -145,6 +160,9 @@ flowchart LR
 - **Already decided:** if someone else in the chain decided first, the detail screen shows "Already approved by Priya at 10:42", and the buttons are gone.
 - A manager's own requests go to *their* manager. They never appear in their own Approvals list.
 
+### F-M5 Approve a regularisation
+It shows up in the same **Approvals** list (S-31), labelled *Regularisation*. **S-32** shows what was recorded that day (e.g. "In 09:52, no check-out") next to what's requested ("09:30 – 18:15, 8:45") and the reason → **Approve**, or **Reject** with a comment. Approval replaces the day's record and tags it *Regularised*, so HR can see what was corrected.
+
 ### F-M2 Who's in today
 Home **My team** → **S-30** → *Today* section: counts **In office · WFH · On leave · Not checked in**. Tap a count to see the names. Includes direct and indirect reports (AC-M3-05).
 
@@ -162,8 +180,11 @@ Home **My team** → **S-30** → *Today* section: counts **In office · WFH · 
 v1: HR updates the sheet → PE/HR runs `npm run import:employees -- file.csv --dry-run`, then the real import. The whole file is refused on any error, with the row number (AC-M0-05).
 **S-63** (in-app edit) covers one-off changes: change manager, change role (not super-admin), deactivate someone who has left. A reporting loop is refused (AC-M7-04).
 
-### F-H2 Set leave types and balances (one time, before go-live)
-**S-62** → add type (*Casual*, *Sick*, *Earned*, with names and numbers from HR, PRD open question #1) → yearly days → **Save** → every active employee gets the balance for 2026. Changing a number later applies to everyone; per-person overrides are out of scope for v1.
+### F-H2 Set leave & WFH policy (one time, before go-live)
+**S-62** → add type (*Casual*, *Sick*, *Earned*, with names and quotas from HR, PRD open question #1) → yearly days → **WFH days per month** → **Save**.
+- People who joined before this year get the full quota.
+- People who joined this year get a **prorated** balance: the joining month counts as full if they joined on or before the 15th, half if after (AC-M2-14). The screen shows an example so HR can check it: "Joined 20 Jul → Casual 5.5 of 12".
+- Changing a number later applies to everyone. Per-person overrides are out of scope for v1.
 
 ### F-H3 Fallback approvals
 HR's **Approvals** list (S-31) has a filter *Mine / All*. *All* shows every pending request in the company, with how long it has waited. HR acts when a manager is unavailable. Same S-32 rules; HR can't approve their own request.
@@ -178,16 +199,17 @@ Same as F-M3, but the list covers everyone and has a department filter. Used for
 
 ## 6. Super-admin flows
 
-### F-S1 Set the office geofence (one time, while in the office)
-**Admin → S-61** → **Use my current location** (or drag the pin) → name "Venxr Pune" → radius (default 150 m; slider 25–5000 m) → **Save**. The screen shows the circle on a map so the size makes sense.
+### F-S1 Set an office geofence (one time per office, while there)
+**Admin → S-61** → **+ Add office** (or tap an existing one to edit) → **Use my current location** (or drag the pin) → name "Venxr Pune" → radius (default 150 m; slider 25–5000 m) → **Save**. The screen shows the circle on a map so the size makes sense.
 Check: walk to the edge of the building and try check-in on two phones. Make the radius bigger if people at desks are refused.
 
-### F-S2 Assign roles
+### F-S2 Assign roles and edit anything
 **S-63** → person → role. Only a super-admin can grant super-admin (enforced by the `guard_employee_write` trigger).
+A super-admin has every HR right as well (interview: "super admin can edit everything"), so all F-H flows work for them too.
 
 ---
 
-## 7. Request lifecycle (leave and WFH)
+## 7. Request lifecycle (leave, WFH and regularisation)
 ```mermaid
 stateDiagram-v2
   [*] --> Pending: employee submits
@@ -198,7 +220,7 @@ stateDiagram-v2
   Rejected --> [*]
   Cancelled --> [*]
 ```
-Every arrow sends a notification: to the approver on submit, and to the employee on approve or reject. The balance changes only on **Pending → Approved**.
+Every arrow sends a notification: to the approver on submit, and to the employee on approve or reject. On **Pending → Approved**, leave deducts the balance, WFH unlocks remote check-in, and regularisation rewrites that day's attendance.
 
 ---
 
@@ -210,6 +232,7 @@ Every arrow sends a notification: to the approver on submit, and to the employee
 | Approve | Home pending card → request → Approve | 3 | ≤ 3 ✅ |
 | Apply leave | Quick action → 4–5 fields → Submit | 5 fields | ≤ 5 ✅ |
 | Who's in today | Home → My team | 1 | — |
+| Fix a missed punch | Missed-punch link → 2 times + reason → Submit | 3 fields | ≤ 5 ✅ |
 
 ---
 
