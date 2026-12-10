@@ -1,0 +1,872 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  Award,
+  Bell,
+  CalendarDays,
+  CalendarRange,
+  Camera,
+  CheckCircle2,
+  ChevronRight,
+  Clock,
+  Eye,
+  FileText,
+  Home,
+  ImagePlus,
+  Laptop,
+  Lock,
+  LogOut,
+  Mail,
+  MapPin,
+  Menu,
+  MessagesSquare,
+  Monitor,
+  Network,
+  RefreshCw,
+  Search,
+  Settings,
+  Smartphone,
+  Star,
+  User,
+  Users,
+  Wifi,
+  X,
+} from "lucide-react";
+import { Logo } from "@/components/logo";
+import { Avatar, Card, Chip } from "@/components/ui";
+
+type Mode = "live" | "sandbox";
+type LayoutMode = "parallel" | "android-grid";
+type SandboxScreen = "dashboard" | "login" | "attendance" | "requests" | "sidebar" | "team";
+type RoleKey = "employee" | "manager" | "admin";
+
+const LIVE_ROUTES = [
+  { href: "/", label: "Home Dashboard" },
+  { href: "/attendance", label: "Attendance" },
+  { href: "/leave", label: "Requests · Leave" },
+  { href: "/wfh", label: "Requests · WFH" },
+  { href: "/expenses", label: "Requests · Expenses" },
+  { href: "/badges", label: "Badges" },
+  { href: "/team", label: "My Team" },
+  { href: "/approvals", label: "Approvals" },
+  { href: "/people", label: "People" },
+  { href: "/org", label: "Org Chart" },
+  { href: "/admin", label: "Admin" },
+  { href: "/login", label: "Login" },
+];
+
+const SANDBOX_SCREENS: { key: SandboxScreen; label: string }[] = [
+  { key: "dashboard", label: "Dashboard" },
+  { key: "login", label: "Login" },
+  { key: "attendance", label: "Attendance" },
+  { key: "requests", label: "Requests" },
+  { key: "sidebar", label: "Sidebar Drawer" },
+  { key: "team", label: "Team & Approvals" },
+];
+
+export function PreviewStudio() {
+  const [mode, setMode] = useState<Mode>("live");
+  const [layout, setLayout] = useState<LayoutMode>("parallel");
+  const [route, setRoute] = useState("/");
+  const [screen, setScreen] = useState<SandboxScreen>("dashboard");
+  const [role, setRole] = useState<RoleKey>("manager");
+  const [reloadKey, setReloadKey] = useState(0);
+
+  return (
+    <div className="min-h-dvh bg-[#eef2fb] text-graphite">
+      {/* Studio Control Bar */}
+      <header className="sticky top-0 z-30 border-b border-lavender bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
+          <div className="flex items-center gap-3">
+            <Link
+              href="/"
+              className="inline-flex size-9 items-center justify-center rounded-full bg-arctic text-navy ring-1 ring-lavender transition-colors hover:bg-lavender"
+              title="Back to app"
+            >
+              <ArrowLeft className="size-4" strokeWidth={2.2} />
+            </Link>
+            <Logo size={24} />
+            <span className="hidden rounded-full bg-lavender/80 px-3 py-1 text-[11px] font-bold text-navy sm:inline-flex">
+              Parallel Preview
+            </span>
+          </div>
+
+          {/* Mode + Layout Switchers */}
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="flex rounded-full bg-arctic p-1 ring-1 ring-lavender">
+              <button
+                type="button"
+                onClick={() => setMode("live")}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                  mode === "live" ? "bg-navy text-white" : "text-navy/75 hover:text-navy"
+                }`}
+              >
+                Live App (Your Edits)
+              </button>
+              <button
+                type="button"
+                onClick={() => setMode("sandbox")}
+                className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition-colors ${
+                  mode === "sandbox" ? "bg-navy text-white" : "text-navy/75 hover:text-navy"
+                }`}
+              >
+                No-Login Sandbox
+              </button>
+            </div>
+
+            <div className="flex rounded-full bg-arctic p-1 ring-1 ring-lavender">
+              <button
+                type="button"
+                onClick={() => setLayout("parallel")}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+                  layout === "parallel" ? "bg-navy text-white" : "text-navy/75 hover:text-navy"
+                }`}
+              >
+                <Monitor className="size-3.5" strokeWidth={2} />
+                <Smartphone className="size-3.5" strokeWidth={2} />
+                Parallel
+              </button>
+              <button
+                type="button"
+                onClick={() => setLayout("android-grid")}
+                className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold transition-colors ${
+                  layout === "android-grid" ? "bg-navy text-white" : "text-navy/75 hover:text-navy"
+                }`}
+              >
+                <Smartphone className="size-3.5" strokeWidth={2} />
+                Android Grid
+              </button>
+            </div>
+
+            {mode === "live" && (
+              <button
+                type="button"
+                onClick={() => setReloadKey((k) => k + 1)}
+                className="inline-flex h-8 items-center gap-1.5 rounded-full bg-white px-3 text-xs font-bold text-navy ring-1 ring-periwinkle transition-colors hover:bg-arctic"
+              >
+                <RefreshCw className="size-3.5" strokeWidth={2} /> Reload
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* Sub-bar: Route picker or Sandbox screen picker */}
+        <div className="border-t border-lavender/70 bg-arctic/70 px-4 py-2 sm:px-6">
+          <div className="mx-auto flex max-w-[1600px] flex-wrap items-center justify-between gap-2">
+            {mode === "live" ? (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {LIVE_ROUTES.map((r) => (
+                  <button
+                    key={r.href}
+                    type="button"
+                    onClick={() => setRoute(r.href)}
+                    className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                      route === r.href
+                        ? "bg-navy text-white"
+                        : "bg-white text-navy/80 ring-1 ring-lavender hover:bg-lavender/50"
+                    }`}
+                  >
+                    {r.label}
+                  </button>
+                ))}
+              </div>
+            ) : (
+              <div className="flex flex-wrap items-center gap-1.5">
+                {SANDBOX_SCREENS.map((s) => (
+                  <button
+                    key={s.key}
+                    type="button"
+                    onClick={() => setScreen(s.key)}
+                    className={`rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                      screen === s.key
+                        ? "bg-navy text-white"
+                        : "bg-white text-navy/80 ring-1 ring-lavender hover:bg-lavender/50"
+                    }`}
+                  >
+                    {s.label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {mode === "sandbox" && (
+              <div className="flex items-center gap-1.5">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-navy/55">Role:</span>
+                {(["employee", "manager", "admin"] as RoleKey[]).map((rk) => (
+                  <button
+                    key={rk}
+                    type="button"
+                    onClick={() => setRole(rk)}
+                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold capitalize transition-colors ${
+                      role === rk ? "bg-sky text-navy" : "bg-white text-graphite/70 ring-1 ring-lavender"
+                    }`}
+                  >
+                    {rk}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+      </header>
+
+      {/* Main Studio Canvas */}
+      <main className="mx-auto max-w-[1600px] px-4 py-6 sm:px-6">
+        {mode === "live" ? (
+          layout === "parallel" ? (
+            <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-12">
+              {/* Parallel Desktop Frame */}
+              <div className="xl:col-span-8">
+                <FrameLabel icon={Monitor} title={`Desktop · ${route}`} subtitle="1280 × 820 live route" />
+                <div className="overflow-hidden rounded-[1.5rem] border border-periwinkle/80 bg-white shadow-venxr-lg">
+                  <div className="flex h-9 items-center gap-2 border-b border-lavender bg-arctic px-4">
+                    <span className="size-2.5 rounded-full bg-coral/80" />
+                    <span className="size-2.5 rounded-full bg-amber/80" />
+                    <span className="size-2.5 rounded-full bg-emerald/80" />
+                    <span className="ml-3 rounded-full bg-white px-3 py-0.5 text-[11px] font-medium text-graphite/65 ring-1 ring-lavender">
+                      {route}
+                    </span>
+                  </div>
+                  <iframe
+                    key={`desktop-${route}-${reloadKey}`}
+                    src={route}
+                    title={`Desktop preview of ${route}`}
+                    className="h-[780px] w-full bg-arctic"
+                  />
+                </div>
+              </div>
+
+              {/* Parallel Android Phone Frame */}
+              <div className="flex flex-col items-center xl:col-span-4">
+                <FrameLabel icon={Smartphone} title={`Android · ${route}`} subtitle="390 × 844 live route" centered />
+                <AndroidFrame urlLabel={route}>
+                  <iframe
+                    key={`android-${route}-${reloadKey}`}
+                    src={route}
+                    title={`Android preview of ${route}`}
+                    className="h-full w-full bg-arctic"
+                  />
+                </AndroidFrame>
+              </div>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 justify-items-center gap-8 md:grid-cols-2 xl:grid-cols-3">
+              {["/", "/attendance", "/leave", "/wfh", "/expenses", "/login"].map((r) => (
+                <div key={r} className="flex flex-col items-center">
+                  <FrameLabel icon={Smartphone} title={LIVE_ROUTES.find((x) => x.href === r)?.label ?? r} subtitle={r} centered />
+                  <AndroidFrame urlLabel={r}>
+                    <iframe
+                      key={`grid-${r}-${reloadKey}`}
+                      src={r}
+                      title={`Android preview of ${r}`}
+                      className="h-full w-full bg-arctic"
+                    />
+                  </AndroidFrame>
+                </div>
+              ))}
+            </div>
+          )
+        ) : layout === "parallel" ? (
+          <div className="grid grid-cols-1 items-start gap-8 xl:grid-cols-12">
+            <div className="xl:col-span-8">
+              <FrameLabel icon={Monitor} title={`Desktop Sandbox · ${screen}`} subtitle="Interactive component preview (no login required)" />
+              <div className="overflow-hidden rounded-[1.5rem] border border-periwinkle/80 bg-arctic shadow-venxr-lg">
+                <div className="flex h-9 items-center gap-2 border-b border-lavender bg-white px-4">
+                  <span className="size-2.5 rounded-full bg-coral/80" />
+                  <span className="size-2.5 rounded-full bg-amber/80" />
+                  <span className="size-2.5 rounded-full bg-emerald/80" />
+                  <span className="ml-3 rounded-full bg-arctic px-3 py-0.5 text-[11px] font-medium text-graphite/65 ring-1 ring-lavender">
+                    sandbox://{screen}
+                  </span>
+                </div>
+                <div className="min-h-[760px] p-6">
+                  <SandboxView screen={screen} viewport="desktop" role={role} />
+                </div>
+              </div>
+            </div>
+
+            <div className="flex flex-col items-center xl:col-span-4">
+              <FrameLabel icon={Smartphone} title={`Android Sandbox · ${screen}`} subtitle="390 × 844 phone frame" centered />
+              <AndroidFrame>
+                <div className="h-full overflow-y-auto bg-arctic">
+                  <SandboxView screen={screen} viewport="mobile" role={role} />
+                </div>
+              </AndroidFrame>
+            </div>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 justify-items-center gap-8 md:grid-cols-2 xl:grid-cols-3">
+            {SANDBOX_SCREENS.map((s) => (
+              <div key={s.key} className="flex flex-col items-center">
+                <FrameLabel icon={Smartphone} title={s.label} subtitle="Android · 390 × 844" centered />
+                <AndroidFrame>
+                  <div className="h-full overflow-y-auto bg-arctic">
+                    <SandboxView screen={s.key} viewport="mobile" role={role} />
+                  </div>
+                </AndroidFrame>
+              </div>
+            ))}
+          </div>
+        )}
+      </main>
+    </div>
+  );
+}
+
+function FrameLabel({
+  icon: Icon,
+  title,
+  subtitle,
+  centered = false,
+}: {
+  icon: typeof Monitor;
+  title: string;
+  subtitle: string;
+  centered?: boolean;
+}) {
+  return (
+    <div className={`mb-3 flex items-center gap-2 ${centered ? "justify-center text-center" : ""}`}>
+      <span className="flex size-7 items-center justify-center rounded-lg bg-white text-navy ring-1 ring-lavender">
+        <Icon className="size-4" strokeWidth={2} />
+      </span>
+      <div>
+        <p className="font-heading text-xs font-bold text-navy">{title}</p>
+        <p className="text-[11px] text-graphite/60">{subtitle}</p>
+      </div>
+    </div>
+  );
+}
+
+function AndroidFrame({ children, urlLabel }: { children: React.ReactNode; urlLabel?: string }) {
+  return (
+    <div className="relative flex h-[844px] w-[390px] max-w-full flex-col overflow-hidden rounded-[2.75rem] border-[8px] border-[#0e1033] bg-arctic shadow-[0_24px_60px_-15px_rgba(5,5,69,0.35)] ring-1 ring-navy/20">
+      {/* Android Status Bar */}
+      <div className="relative z-20 flex h-8 shrink-0 items-center justify-between bg-navy px-6 text-[11px] font-semibold text-white">
+        <span>9:41</span>
+        <span className="absolute left-1/2 top-2 size-3 -translate-x-1/2 rounded-full bg-[#02021e] ring-1 ring-white/15" aria-hidden />
+        <span className="flex items-center gap-1.5">
+          {urlLabel && <span className="hidden text-[10px] text-sky/80 sm:inline">{urlLabel}</span>}
+          <Wifi className="size-3.5" strokeWidth={2.2} />
+          <span className="inline-flex h-2.5 w-4 items-center rounded-[2px] border border-white/80 p-[1px]">
+            <span className="h-full w-3 bg-white" />
+          </span>
+        </span>
+      </div>
+
+      {/* Screen Viewport */}
+      <div className="relative flex-1 overflow-hidden">{children}</div>
+
+      {/* Android Gesture Bar */}
+      <div className="flex h-5 shrink-0 items-center justify-center bg-navy/95">
+        <span className="h-1 w-28 rounded-full bg-white/55" aria-hidden />
+      </div>
+    </div>
+  );
+}
+
+/* -------------------------------------------------------------------------- */
+/* Interactive No-Login Sandbox Views (100% Venxr Appendix A Theme)           */
+/* -------------------------------------------------------------------------- */
+
+function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewport: "mobile" | "desktop"; role: RoleKey }) {
+  const [checkedIn, setCheckedIn] = useState(true);
+  const [reqTab, setReqTab] = useState<"leave" | "wfh" | "expense">("expense");
+
+  if (screen === "login") {
+    return (
+      <div className="relative flex min-h-full flex-col justify-center overflow-hidden bg-[linear-gradient(125deg,#fbfcff_0%,#f1f4fe_48%,#e1e8ff_100%)] p-5">
+        <div
+          className="pointer-events-none absolute right-4 top-1/2 hidden size-64 -translate-y-1/2 bg-[#b9c8fb]/55 md:block"
+          style={{
+            WebkitMaskImage: "url('/brand/venxr-mark-lg.png')",
+            maskImage: "url('/brand/venxr-mark-lg.png')",
+            WebkitMaskSize: "contain",
+            maskSize: "contain",
+            WebkitMaskRepeat: "no-repeat",
+            maskRepeat: "no-repeat",
+            WebkitMaskPosition: "center",
+            maskPosition: "center",
+          }}
+        />
+        <svg viewBox="0 0 1440 240" preserveAspectRatio="none" className="pointer-events-none absolute inset-x-0 bottom-0 h-24 w-full">
+          <path d="M0,150 C260,210 640,215 980,120 C1180,64 1330,42 1440,56 L1440,240 L0,240 Z" fill="#cfdafe" fillOpacity="0.6" />
+          <path d="M0,185 C300,245 720,230 1070,138 C1240,94 1365,86 1440,96 L1440,240 L0,240 Z" fill="#8cc9fc" />
+        </svg>
+        <div className="relative z-10 max-w-sm">
+          <div className="flex items-center gap-2">
+            <Image src="/brand/venxr-mark.png" alt="" width={28} height={28} />
+            <span className="font-heading text-2xl font-bold text-navy">venxr</span>
+          </div>
+          <span className="mt-4 inline-flex items-center gap-1.5 rounded-full bg-lavender/85 px-3 py-1 text-[11px] font-semibold text-navy">
+            <Users className="size-3" /> HR Platform
+          </span>
+          <h2 className="mt-3 font-heading text-2xl font-bold text-navy">Sign in</h2>
+          <p className="mt-1 text-xs text-graphite/75">Use your Venxr work email and password.</p>
+          <div className="mt-4 flex flex-col gap-3 rounded-[1.5rem] bg-white p-5 shadow-venxr">
+            <div className="flex flex-col gap-1.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-navy">
+                <Mail className="size-3.5" /> Work email
+              </span>
+              <div className="flex h-10 items-center rounded-full border border-periwinkle bg-[#f2f4fb] px-4 text-xs text-graphite/60">
+                name@venxr.com
+              </div>
+            </div>
+            <div className="flex flex-col gap-1.5">
+              <span className="inline-flex items-center gap-1.5 text-xs font-bold text-navy">
+                <Lock className="size-3.5" /> Password
+              </span>
+              <div className="flex h-10 items-center justify-between rounded-full border border-periwinkle bg-[#f2f4fb] px-4 text-xs text-graphite/60">
+                <span>••••••••</span>
+                <Eye className="size-3.5 text-navy/70" />
+              </div>
+            </div>
+            <button
+              type="button"
+              className="relative flex h-10 w-full items-center justify-center rounded-full bg-navy text-xs font-bold text-white"
+            >
+              Sign in <ArrowRight className="absolute right-4 size-3.5" />
+            </button>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (screen === "sidebar") {
+    const items = [
+      { label: "Badges", icon: Award },
+      { label: "Documents", icon: FileText },
+      { label: "Org chart", icon: Network },
+      { label: "Appraisal", icon: Star },
+      { label: "Chats", icon: MessagesSquare },
+      { label: "Profile", icon: User },
+    ];
+    const more = [
+      { label: "People directory", icon: Search },
+      role !== "employee" && { label: "My team", icon: Users },
+      role !== "employee" && { label: "Approvals", icon: CheckCircle2 },
+      role === "admin" && { label: "Admin", icon: Settings },
+    ].filter(Boolean) as { label: string; icon: typeof Users }[];
+
+    return (
+      <div className="flex h-full bg-navy/25">
+        <div className="flex h-full w-72 flex-col bg-white shadow-2xl">
+          <div className="flex h-14 items-center justify-between px-5">
+            <Logo size={24} />
+            <X className="size-5 text-navy" />
+          </div>
+          <div className="flex-1 px-3 py-2">
+            <ul className="flex flex-col gap-0.5">
+              {items.map((it) => (
+                <li key={it.label} className="flex h-11 items-center gap-3.5 rounded-2xl px-3.5 text-sm text-graphite">
+                  <it.icon className="size-5 text-navy" strokeWidth={1.85} />
+                  <span>{it.label}</span>
+                </li>
+              ))}
+            </ul>
+            <p className="mb-1.5 mt-5 px-3.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-graphite/55">More</p>
+            <ul className="flex flex-col gap-0.5">
+              {more.map((it) => (
+                <li key={it.label} className="flex h-11 items-center gap-3.5 rounded-2xl px-3.5 text-sm text-graphite">
+                  <it.icon className="size-5 text-navy" strokeWidth={1.85} />
+                  <span>{it.label}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div className="border-t border-lavender p-3">
+            <div className="flex h-11 items-center gap-3.5 px-3.5 text-sm text-graphite">
+              <LogOut className="size-5 text-navy" strokeWidth={1.85} />
+              <span>Sign out</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (screen === "requests") {
+    return (
+      <div className="flex min-h-full flex-col justify-between pb-16">
+        <div>
+          <div className="bg-navy px-4 pb-10 pt-3 text-white">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Menu className="size-5" />
+                <Avatar name="Harshal Nimje" size={34} bg="bg-sky" />
+                <span className="font-heading text-lg font-bold">New request</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <span className="flex size-8 items-center justify-center rounded-full bg-white/12">
+                  <Users className="size-4" />
+                </span>
+                <span className="flex size-8 items-center justify-center rounded-full bg-white/12">
+                  <Bell className="size-4" />
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div className="px-4">
+            <div className="-mt-6 grid grid-cols-3 gap-1 rounded-full bg-white p-1.5 shadow-venxr ring-1 ring-lavender">
+              {(["leave", "wfh", "expense"] as const).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  onClick={() => setReqTab(t)}
+                  className={`rounded-full py-2 text-xs font-bold capitalize ${
+                    reqTab === t ? "bg-navy text-white" : "text-navy"
+                  }`}
+                >
+                  {t === "wfh" ? "WFH" : t}
+                </button>
+              ))}
+            </div>
+
+            <Card className="mt-4 p-4">
+              {reqTab === "expense" ? (
+                <div className="flex flex-col gap-3">
+                  <p className="text-xs font-bold text-navy">Category</p>
+                  <div className="flex h-11 items-center justify-between rounded-2xl border border-lavender bg-arctic/60 px-3.5 text-xs">
+                    <span>Travel & cab</span>
+                    <ChevronRight className="size-4 rotate-90 text-navy/60" />
+                  </div>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div>
+                      <p className="mb-1 text-xs font-bold text-navy">Amount</p>
+                      <div className="flex h-11 items-center rounded-2xl border border-lavender bg-arctic/60 px-3.5 text-xs font-bold text-navy">
+                        ₹ 1,250
+                      </div>
+                    </div>
+                    <div>
+                      <p className="mb-1 text-xs font-bold text-navy">Date</p>
+                      <div className="flex h-11 items-center rounded-2xl border border-lavender bg-arctic/60 px-3.5 text-xs">
+                        10 Dec 2026
+                      </div>
+                    </div>
+                  </div>
+                  <p className="text-xs font-bold text-navy">Receipts</p>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <div className="flex flex-col items-center gap-1.5 rounded-2xl bg-lavender/65 py-3 text-[11px] font-bold text-navy">
+                      <span className="flex size-8 items-center justify-center rounded-full bg-navy text-white">
+                        <Camera className="size-3.5" />
+                      </span>
+                      Take photo
+                    </div>
+                    <div className="flex flex-col items-center gap-1.5 rounded-2xl bg-lavender/65 py-3 text-[11px] font-bold text-navy">
+                      <span className="flex size-8 items-center justify-center rounded-full bg-navy text-white">
+                        <ImagePlus className="size-3.5" />
+                      </span>
+                      Upload gallery
+                    </div>
+                  </div>
+                  <button type="button" className="mt-1 h-11 w-full rounded-full bg-navy text-xs font-bold text-white">
+                    Send for approval
+                  </button>
+                </div>
+              ) : (
+                <div className="flex flex-col gap-3">
+                  <p className="text-xs font-bold text-navy">{reqTab === "leave" ? "Casual Leave · 11.5 left" : "WFH · 2 / 4 used"}</p>
+                  <div className="grid grid-cols-3 gap-1 rounded-full bg-arctic p-1 ring-1 ring-lavender">
+                    <span className="rounded-full bg-navy py-1.5 text-center text-[11px] font-bold text-white">Full day</span>
+                    <span className="py-1.5 text-center text-[11px] font-bold text-navy/70">1st half</span>
+                    <span className="py-1.5 text-center text-[11px] font-bold text-navy/70">2nd half</span>
+                  </div>
+                  <div className="flex h-11 items-center rounded-2xl border border-lavender bg-arctic/60 px-3.5 text-xs text-graphite/70">
+                    14 Dec 2026 – 15 Dec 2026
+                  </div>
+                  <button type="button" className="h-11 w-full rounded-full bg-navy text-xs font-bold text-white">
+                    Send for approval
+                  </button>
+                </div>
+              )}
+            </Card>
+          </div>
+        </div>
+        {viewport === "mobile" && <SandboxBottomNav active="requests" />}
+      </div>
+    );
+  }
+
+  if (screen === "attendance") {
+    return (
+      <div className="flex min-h-full flex-col justify-between pb-16">
+        <div>
+          <div className="rounded-b-[2rem] bg-navy px-4 pb-20 pt-3 text-white">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <Menu className="size-5" />
+                <span className="font-heading text-lg font-bold">Attendance</span>
+              </div>
+              <Bell className="size-4" />
+            </div>
+          </div>
+          <div className="relative z-10 -mt-16 flex flex-col gap-3 px-4">
+            <SandboxCheckInCard checkedIn={checkedIn} onToggle={() => setCheckedIn((v) => !v)} />
+            <Card className="p-4">
+              <p className="mb-2 text-sm font-bold text-navy">Last 14 days</p>
+              <div className="divide-y divide-lavender/70 text-xs">
+                {[
+                  { d: "Wed, 9 Dec", h: "8:54", pct: 98 },
+                  { d: "Tue, 8 Dec", h: "9:05", pct: 100 },
+                  { d: "Mon, 7 Dec", h: "0:00", missed: true },
+                ].map((r) => (
+                  <div key={r.d} className="flex items-center justify-between py-2.5">
+                    <div>
+                      <span className="font-medium text-graphite">{r.d}</span>
+                      <div className="mt-1 h-1.5 w-28 overflow-hidden rounded-full bg-lavender">
+                        <div className={`h-full rounded-full ${r.missed ? "w-4 bg-coral" : "bg-navy"}`} style={r.missed ? undefined : { width: `${r.pct}%` }} />
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {r.missed && <Chip tone="danger">Missed</Chip>}
+                      <span className="font-heading font-bold text-navy">{r.h}</span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Card>
+          </div>
+        </div>
+        {viewport === "mobile" && <SandboxBottomNav active="attendance" />}
+      </div>
+    );
+  }
+
+  if (screen === "team") {
+    return (
+      <div className="flex min-h-full flex-col gap-3 p-4">
+        <h2 className="font-heading text-xl font-bold text-navy">My team</h2>
+        <div className="grid grid-cols-5 gap-1.5">
+          {[
+            ["In", 12],
+            ["WFH", 3],
+            ["Leave", 2],
+            ["Not in", 1],
+            ["Out", 4],
+          ].map(([lbl, n]) => (
+            <div key={lbl} className="rounded-2xl bg-white py-2 text-center ring-1 ring-lavender">
+              <p className="font-heading text-lg font-bold text-navy">{n}</p>
+              <p className="text-[10px] text-graphite/65">{lbl}</p>
+            </div>
+          ))}
+        </div>
+        <Card className="p-3.5">
+          <ul className="divide-y divide-lavender/75 text-xs">
+            {[
+              { name: "Priya Deshmukh", time: "9:18 AM – now", status: "In office", tone: "success" as const },
+              { name: "Rohan Sharma", time: "9:42 AM – now", status: "WFH", tone: "badge" as const },
+              { name: "Aarav Kulkarni", time: "Sick leave", status: "Leave", tone: "warning" as const },
+            ].map((p) => (
+              <li key={p.name} className="flex items-center gap-2.5 py-2.5">
+                <Avatar name={p.name} size={32} />
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-semibold text-navy">{p.name}</p>
+                  <p className="text-[11px] text-graphite/60">{p.time}</p>
+                </div>
+                <Chip tone={p.tone} dot>
+                  {p.status}
+                </Chip>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      </div>
+    );
+  }
+
+  // Default: Dashboard Sandbox (exact match to User Reference Screen)
+  return (
+    <div className="flex min-h-full flex-col justify-between pb-16">
+      <div>
+        <div className="rounded-b-[2rem] bg-navy px-4 pb-24 pt-3 text-white">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <Menu className="size-5" />
+              <Image src="/brand/venxr-mark-white.png" alt="" width={22} height={22} />
+              <span className="font-heading text-lg font-bold">venxr</span>
+              <span className="text-xs text-white/80">People</span>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="relative">
+                <Bell className="size-4" />
+                <span className="absolute -right-0.5 -top-0.5 size-2 rounded-full bg-coral" />
+              </span>
+              <span className="flex size-7 items-center justify-center rounded-full bg-white text-navy">
+                <User className="size-3.5" />
+              </span>
+            </div>
+          </div>
+
+          <div className="mt-4 flex items-center gap-3">
+            <Avatar name="Harshal Nimje" size={44} bg="bg-periwinkle" />
+            <div>
+              <p className="font-heading text-lg font-bold text-white">Hi, Harshal</p>
+              <p className="text-xs text-white/80">Product Engineer</p>
+            </div>
+          </div>
+        </div>
+
+        <div className="relative z-10 -mt-20 flex flex-col gap-3 px-4">
+          <SandboxCheckInCard checkedIn={checkedIn} onToggle={() => setCheckedIn((v) => !v)} />
+
+          <div className="flex items-center justify-between rounded-[1.5rem] bg-white px-4 py-3.5 shadow-venxr ring-1 ring-lavender">
+            <span className="font-heading text-sm font-bold text-navy">Leave balance</span>
+            <div className="flex divide-x divide-lavender text-center">
+              {[
+                ["11.5", "Casual"],
+                ["6", "Sick"],
+              ].map(([n, l]) => (
+                <div key={l} className="px-3">
+                  <p className="font-heading text-base font-bold text-navy">{n}</p>
+                  <p className="text-[10px] text-graphite/65">{l}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-4 gap-2">
+            {[
+              { l: "Leave", i: CalendarDays },
+              { l: "WFH", i: Laptop },
+              { l: "Org", i: Network },
+              { l: "Docs", i: FileText },
+            ].map((a) => (
+              <div key={a.l} className="flex flex-col items-center gap-1.5 rounded-2xl bg-white py-2.5 text-center ring-1 ring-lavender">
+                <span className="flex size-8 items-center justify-center rounded-xl bg-lavender/75 text-navy">
+                  <a.i className="size-4" />
+                </span>
+                <span className="text-[10px] font-semibold text-graphite">{a.l}</span>
+              </div>
+            ))}
+          </div>
+
+          <Card className="p-4">
+            <div className="flex items-center justify-between">
+              <span className="font-heading text-sm font-bold text-navy">December 2026</span>
+              <span className="flex gap-2 text-[10px] text-graphite/70">
+                <span className="inline-flex items-center gap-1">
+                  <span className="size-2 rounded-full bg-periwinkle" /> Leave
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="size-2 rounded-full bg-amber" /> Pending
+                </span>
+              </span>
+            </div>
+            <div className="mt-3 grid grid-cols-7 gap-y-1.5 text-center text-xs">
+              {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
+                <span key={i} className="text-[10px] text-graphite/50">
+                  {d}
+                </span>
+              ))}
+              {["", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"].map((d, i) => (
+                <span
+                  key={i}
+                  className={`mx-auto flex size-6 items-center justify-center rounded-full text-[11px] ${
+                    d === "10" ? "bg-navy font-bold text-white" : d === "11" ? "bg-lavender font-bold text-navy" : d === "15" ? "bg-amber/25 font-bold text-navy" : "text-graphite"
+                  }`}
+                >
+                  {d}
+                </span>
+              ))}
+            </div>
+          </Card>
+        </div>
+      </div>
+
+      {viewport === "mobile" && <SandboxBottomNav active="home" />}
+    </div>
+  );
+}
+
+function SandboxCheckInCard({ checkedIn, onToggle }: { checkedIn: boolean; onToggle: () => void }) {
+  const pct = checkedIn ? 50 : 0;
+  const r = 40;
+  const c = 2 * Math.PI * r;
+  return (
+    <div className="rounded-[1.75rem] bg-[linear-gradient(135deg,#252ba3_0%,#4768de_52%,#83c2f8_100%)] p-4 text-white shadow-lg">
+      <div className="flex items-center justify-between text-[11px]">
+        <span className="inline-flex items-center gap-1 rounded-full bg-white/18 px-2.5 py-1 font-semibold">
+          <MapPin className={`size-3 ${checkedIn ? "text-emerald" : "text-amber"}`} />
+          {checkedIn ? "Inside Pune office" : "Not checked in"}
+        </span>
+        <span className="text-white/90">Thu, Dec 10, 2026</span>
+      </div>
+      <div className="mt-4 flex items-center gap-4">
+        <div className="relative size-20 shrink-0">
+          <svg viewBox="0 0 100 100" className="size-full -rotate-90">
+            <circle cx="50" cy="50" r={r} fill="none" stroke="currentColor" strokeWidth="10" className="text-white/25" />
+            <circle
+              cx="50"
+              cy="50"
+              r={r}
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="10"
+              strokeLinecap="round"
+              strokeDasharray={c}
+              strokeDashoffset={c * (1 - pct / 100)}
+              className="text-white"
+            />
+          </svg>
+          <span className="absolute inset-0 flex flex-col items-center justify-center leading-tight">
+            <span className="font-heading text-lg font-bold">{pct}%</span>
+            <span className="text-[9px] text-white/85">of day</span>
+          </span>
+        </div>
+        <div className="h-12 w-px bg-white/25" />
+        <div>
+          <p className="font-heading text-2xl font-bold leading-none">{checkedIn ? "4h 32m" : "0m"}</p>
+          <p className="mt-1 text-xs text-white/90">of 9h working</p>
+          {checkedIn && <p className="text-[11px] text-white/80">Ends by 6:30 PM</p>}
+        </div>
+      </div>
+      <button
+        type="button"
+        onClick={onToggle}
+        className="mt-4 flex h-11 w-full items-center justify-center gap-2 rounded-full bg-white font-heading text-sm font-bold text-navy shadow-sm transition-transform active:scale-[0.98]"
+      >
+        {checkedIn ? (
+          <>
+            <LogOut className="size-4" /> Check Out
+          </>
+        ) : (
+          <>
+            <Clock className="size-4" /> Check In
+          </>
+        )}
+      </button>
+    </div>
+  );
+}
+
+function SandboxBottomNav({ active }: { active: "home" | "attendance" | "requests" }) {
+  const tabs = [
+    { key: "home", label: "Home", icon: Home },
+    { key: "attendance", label: "Attendance", icon: Clock },
+    { key: "requests", label: "Requests", icon: CalendarRange },
+  ] as const;
+
+  return (
+    <div className="sticky bottom-0 z-20 rounded-t-[1.5rem] bg-navy px-3 py-2 text-white">
+      <div className="grid grid-cols-3 gap-1.5">
+        {tabs.map((t) => (
+          <div
+            key={t.key}
+            className={`flex flex-col items-center justify-center gap-0.5 rounded-full py-1.5 text-[11px] ${
+              active === t.key ? "bg-sky font-heading font-bold text-navy" : "text-white/85"
+            }`}
+          >
+            <t.icon className="size-4" strokeWidth={2} />
+            <span>{t.label}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
