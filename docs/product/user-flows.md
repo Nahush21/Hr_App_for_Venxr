@@ -119,12 +119,15 @@ Home or Attendance → **Check out** (works anywhere) → session closes → car
 
 ### F-E5 Request WFH
 Home quick action **Request WFH** (or the link on the "outside the fence" screen) → **S-22** → pick dates (a range, or tap individual days on a calendar) → **Full / Half** → **Reason** → **Submit** → Pending.
-Same overlap rules as leave, and no balance. Once approved, remote check-in works on those dates only (AC-M3-03).
+Same overlap rules as leave, and no balance, but the monthly WFH limit applies. Once approved, remote check-in works on those dates only (AC-M3-03).
 
 ### F-E6 Track a request
 Notification (unread count on Home bell) → **S-04** → tap → **S-23 Request detail**: status timeline *Submitted → Approved/Rejected* with who and when, and the manager's comment.
 - **Pending** → *Cancel request* (asks to confirm) → Cancelled, and the manager's pending item disappears.
 - **Approved** → no cancel in v1. The screen says "Ask your manager or HR to change approved leave."
+
+### F-E7 Find a colleague
+**People (S-40)** → search by name → **Profile (S-42)**: designation, department, manager (tappable), reports. P1: the **Org** toggle switches the same tab to the tree (S-41).
 
 ### F-E8 Regularise a day (missed or late punch)
 HR called this essential in the interview (decision-log #7).
@@ -139,9 +142,6 @@ HR called this essential in the interview (decision-log #7).
 | Check-out is before check-in | "Check-out must be after check-in." |
 | Approved full-day leave that day | "You were on leave on 14 Dec." |
 | A regularisation for that date is already pending | "You already asked to fix 14 Dec. Waiting for your manager." |
-
-### F-E7 Find a colleague
-**People (S-40)** → search by name → **Profile (S-42)**: designation, department, manager (tappable), reports. P1: the **Org** toggle switches the same tab to the tree (S-41).
 
 ---
 
