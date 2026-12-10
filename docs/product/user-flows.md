@@ -1,0 +1,223 @@
+# User flows
+
+How each of the four roles moves through the app, step by step, including what happens when things go wrong.
+Screens have ids (`S-xx`) that match the Figma frame names. Flows reference the [acceptance criteria](acceptance-criteria.md). Scope follows the [PRD](PRD.md): P0 = M0–M3, P1 = M7 (+ M6 if time).
+
+**Tap budget** (design rule, PRD §4): from opening the app, check-in ≤ 2 taps, approving a request ≤ 3 taps, applying leave ≤ 5 fields.
+
+---
+
+## 1. Navigation map
+
+Bottom nav (every role): **Home · Attendance · Requests · People · Me**. This already exists in `src/components/bottom-nav.tsx`.
+Managers also see a **My team** card on Home, and HR/super-admin see an **Admin** card. Roles are checked on the server as well as hidden in the UI.
+
+```mermaid
+flowchart TD
+  Login[S-01 Sign in: email] --> Code[S-02 Enter code] --> Home[S-03 Home]
+  Home --> Att[S-10 Attendance]
+  Home --> Req[S-20 Requests]
+  Home --> People[S-40 People / Org]
+  Home --> Me[S-50 Me / profile]
+  Home -->|manager, HR| Team[S-30 My team]
+  Home -->|HR, super-admin| Admin[S-60 Admin]
+  Home --> Notif[S-04 Notifications]
+  Team --> Approvals[S-31 Approvals]
+  Team --> TeamAtt[S-33 Team attendance]
+  Team --> Cal[S-34 Team leave calendar]
+```
+
+## 2. Screen inventory
+
+| ID | Screen | Who | Status | AC |
+|---|---|---|---|---|
+| S-01 | Sign in: email | all | ✅ built | M0-01, M0-02 |
+| S-02 | Enter code | all | ✅ built | M0-01 |
+| S-03 | Home: today card, quick actions, role cards, pending-approvals card | all | 🟡 shell built, needs live data | M1-01, M2-10 |
+| S-04 | Notifications list | all | new | M2-09, M2-10 |
+| S-10 | Attendance: idle / checked in / done for the day | all | new | M1-01, M1-06, M1-07 |
+| S-11 | Location consent sheet (first time) | all | new | M1-04 |
+| S-12 | Check-in refused: outside fence / low accuracy / permission denied | all | new | M1-02, M1-03, M1-05 |
+| S-13 | My attendance history (last 30 days) | all | new | M1-06, M1-08 |
+| S-20 | Requests: balances + my requests | all | new | M2-02, M2-11 |
+| S-21 | Apply leave form | all | new | M2-03, M2-04, M2-05 |
+| S-22 | Request WFH form | all | new | M3-01 |
+| S-23 | Request detail: status timeline, approver, comment, cancel | all | new | M2-11, M2-12 |
+| S-30 | My team: direct + indirect reports | manager, HR | 🟡 shows direct reports only | M1-10 |
+| S-31 | Approvals list (pending first) | manager, HR | new | M2-06, M2-08 |
+| S-32 | Approval detail: approve / reject with comment | manager, HR | new | M2-06, M3-02 |
+| S-33 | Team attendance: date picker, status list, Export CSV | manager, HR | new | M1-10, M1-11, M3-05 |
+| S-34 | Team leave calendar (month) | manager, HR | new | M2-13 |
+| S-40 | People directory + search | all | ✅ built | M0-04 |
+| S-41 | Org tree (P1) | all | new | M7-01 – M7-03 |
+| S-42 | Profile | all | ✅ built | M0-04 |
+| S-50 | Me: my profile, sign out | all | ✅ built | M0-04 |
+| S-60 | Admin home: headcounts, offices | HR, super-admin | ✅ built (read-only) | — |
+| S-61 | Office geofence editor | super-admin | new | M1-13 |
+| S-62 | Leave types & yearly balances | HR | new | M2-01 |
+| S-63 | Employees: edit manager / role / deactivate | HR | new (CSV import works now) | M0-05, M7-04 |
+| S-64 | Policies (P1, conditional) | all; upload by HR | new | M6-01 – M6-03 |
+
+---
+
+## 3. Employee flows
+
+### F-E1 First day: install and sign in (one time)
+1. Opens the link from the how-to-start guide / WhatsApp on their phone.
+2. **Android:** Chrome shows *Install app* → tap. **iPhone:** Safari → Share → *Add to Home Screen*.
+3. Opens the Venxr icon → **S-01** enters work email → **Send code**.
+4. **S-02** types the 6-digit code from the email → **Home (S-03)**.
+
+| What goes wrong | What the user sees |
+|---|---|
+| Email not in HR list | "This email isn't registered with Venxr People. Ask HR to add you." No code is sent |
+| Wrong or expired code | "That code didn't work. Check the latest email or request a new code." |
+| Code email takes a while | "Didn't get it? Check spam, or resend in 30 s" (resend link) |
+| Opened in an in-app browser (WhatsApp/Gmail) | Guide says: open in Chrome/Safari first, then install |
+
+### F-E2 Daily check-in (the most important flow; 2 taps)
+```mermaid
+flowchart TD
+  A[Open app → Home S-03] --> B[Tap Check in]
+  B --> C{Consent given before?}
+  C -- No --> D[S-11 Consent sheet] -->|Allow| E
+  D -->|Not now| X[Back to Home, nothing saved]
+  C -- Yes --> E{Browser location permission}
+  E -- Denied --> P[S-12 How to enable location<br/>Check-in disabled]
+  E -- Allowed --> F{Accuracy ≤ 100 m?}
+  F -- No --> Q[S-12 Move near a window and retry]
+  F -- Yes --> G{Inside office radius?}
+  G -- Yes --> OK[Session starts, counter 0:00 ticking<br/>chip: In office]
+  G -- No --> H{Approved WFH today?}
+  H -- Yes --> OKW[Session starts, chip: WFH]
+  H -- No --> R[S-12 You're 1.2 km from Venxr Pune office<br/>link: Request WFH]
+```
+- The check-in button is on Home, so the employee doesn't have to open Attendance first.
+- The server repeats the fence and WFH check, so a hacked phone can't get around it (AC-M1-02).
+- The location is read **once**, at the tap, and never in the background.
+
+### F-E3 Check-out (1 tap)
+Home or Attendance → **Check out** (works anywhere) → session closes → card shows today's total, e.g. `7:42`.
+- Back in the office after lunch? **Check in** again starts a new session, and the day total keeps adding (AC-M1-07).
+- Forgot to check out → at 23:59 the session closes as **Missed punch**, worth 0 minutes, and is shown in amber on the employee's history and the manager's view (AC-M1-08). The next morning check-in works normally. There's no regularisation in v1, so the employee tells their manager.
+
+### F-E4 Apply leave (≤ 5 fields)
+1. Home quick action **Apply leave** (or Requests → **+ Leave**) → **S-21**.
+2. Fields: **Type** (shows balance, e.g. "Casual · 6 left") → **From / To** → **Full day / Half day** (half → *First half / Second half*) → **Reason**.
+3. A live summary under the form: "3 working days · Casual balance after approval: 3".
+4. **Submit** → request is **Pending** → manager is notified → back to **S-20** with the new request on top.
+
+| What goes wrong | What the user sees |
+|---|---|
+| More days than the balance | Submit disabled; "You have 1.5 days of Casual left" |
+| Overlaps an existing request | "You already have leave on 14 Dec (pending). Cancel it first or pick other dates." |
+| Range is only weekend days | "These dates are weekends. Nothing to apply for." |
+| Full-day leave on a day with approved WFH | "You have WFH approved on 14 Dec." (half + half is allowed) |
+| Manager is on leave | Nothing changes for the employee; routing goes up the chain (F-M1) |
+| No manager (founder) | Request goes to HR automatically |
+
+### F-E5 Request WFH
+Home quick action **Request WFH** (or the link on the "outside the fence" screen) → **S-22** → pick dates (a range, or tap individual days on a calendar) → **Full / Half** → **Reason** → **Submit** → Pending.
+Same overlap rules as leave, and no balance. Once approved, remote check-in works on those dates only (AC-M3-03).
+
+### F-E6 Track a request
+Notification (unread count on Home bell) → **S-04** → tap → **S-23 Request detail**: status timeline *Submitted → Approved/Rejected* with who and when, and the manager's comment.
+- **Pending** → *Cancel request* (asks to confirm) → Cancelled, and the manager's pending item disappears.
+- **Approved** → no cancel in v1. The screen says "Ask your manager or HR to change approved leave."
+
+### F-E7 Find a colleague
+**People (S-40)** → search by name → **Profile (S-42)**: designation, department, manager (tappable), reports. P1: the **Org** toggle switches the same tab to the tree (S-41).
+
+---
+
+## 4. Manager flows
+
+### F-M1 Approve or reject (≤ 3 taps)
+```mermaid
+flowchart LR
+  H[Home: Pending approvals 3] --> L[S-31 Approvals list]
+  L --> D[S-32 Detail]
+  D -->|Approve| A[Approved → balance deducted → employee notified]
+  D -->|Reject + comment required| R[Rejected → employee notified]
+```
+- **S-32 shows what's needed to decide:** who, type, dates, day count, reason, the employee's remaining balance, and **who else in the team is off or WFH those days**.
+- **Who sees the request:** the direct manager. If the direct manager is on approved leave that day, managers higher up the chain see it too. HR always sees everything as a fallback (decision-log #3).
+- **Already decided:** if someone else in the chain decided first, the detail screen shows "Already approved by Priya at 10:42", and the buttons are gone.
+- A manager's own requests go to *their* manager. They never appear in their own Approvals list.
+
+### F-M2 Who's in today
+Home **My team** → **S-30** → *Today* section: counts **In office · WFH · On leave · Not checked in**. Tap a count to see the names. Includes direct and indirect reports (AC-M3-05).
+
+### F-M3 Team attendance for any date + export
+**S-33** → date picker (defaults to today) → list: name, first check-in, last check-out, minutes, status chip (Missed punch is amber) → **Export CSV** → the file downloads with only this manager's reports (AC-M1-11).
+
+### F-M4 Team leave calendar
+**S-34** → month view. Each day shows avatars or initials of reports on approved leave, plus a lighter mark for WFH. Tap a day to see the list. Used before approving, to avoid everyone being off at once.
+
+---
+
+## 5. HR (admin) flows
+
+### F-H1 Load or update employees
+v1: HR updates the sheet → PE/HR runs `npm run import:employees -- file.csv --dry-run`, then the real import. The whole file is refused on any error, with the row number (AC-M0-05).
+**S-63** (in-app edit) covers one-off changes: change manager, change role (not super-admin), deactivate someone who has left. A reporting loop is refused (AC-M7-04).
+
+### F-H2 Set leave types and balances (one time, before go-live)
+**S-62** → add type (*Casual*, *Sick*, *Earned*, with names and numbers from HR, PRD open question #1) → yearly days → **Save** → every active employee gets the balance for 2026. Changing a number later applies to everyone; per-person overrides are out of scope for v1.
+
+### F-H3 Fallback approvals
+HR's **Approvals** list (S-31) has a filter *Mine / All*. *All* shows every pending request in the company, with how long it has waited. HR acts when a manager is unavailable. Same S-32 rules; HR can't approve their own request.
+
+### F-H4 Company attendance export
+Same as F-M3, but the list covers everyone and has a department filter. Used for month-end payroll.
+
+### F-H5 Publish a policy (P1, only if built)
+**S-64** → **Upload** → PDF + title + category + effective date → appears for everyone. Uploading again for the same title makes the new file current, and the old one moves to *Previous versions*.
+
+---
+
+## 6. Super-admin flows
+
+### F-S1 Set the office geofence (one time, while in the office)
+**Admin → S-61** → **Use my current location** (or drag the pin) → name "Venxr Pune" → radius (default 150 m; slider 25–5000 m) → **Save**. The screen shows the circle on a map so the size makes sense.
+Check: walk to the edge of the building and try check-in on two phones. Make the radius bigger if people at desks are refused.
+
+### F-S2 Assign roles
+**S-63** → person → role. Only a super-admin can grant super-admin (enforced by the `guard_employee_write` trigger).
+
+---
+
+## 7. Request lifecycle (leave and WFH)
+```mermaid
+stateDiagram-v2
+  [*] --> Pending: employee submits
+  Pending --> Approved: manager in chain / HR
+  Pending --> Rejected: manager in chain / HR (comment required)
+  Pending --> Cancelled: employee
+  Approved --> [*]
+  Rejected --> [*]
+  Cancelled --> [*]
+```
+Every arrow sends a notification: to the approver on submit, and to the employee on approve or reject. The balance changes only on **Pending → Approved**.
+
+---
+
+## 8. Tap-count check
+| Daily action | Path | Taps | Budget |
+|---|---|---|---|
+| Check in | Open app → Check in | 1 (2 the first time, with consent) | ≤ 2 ✅ |
+| Check out | Open app → Check out | 1 | ≤ 2 ✅ |
+| Approve | Home pending card → request → Approve | 3 | ≤ 3 ✅ |
+| Apply leave | Quick action → 4–5 fields → Submit | 5 fields | ≤ 5 ✅ |
+| Who's in today | Home → My team | 1 | — |
+
+---
+
+## 9. Gaps found in the current build (for the PE)
+| # | Where | Now | Should be | Ref |
+|---|---|---|---|---|
+| 1 | Home quick actions (`src/app/(app)/page.tsx`) | **Badges** tile links to People | Remove it. Badges are P2 and won't ship Friday, so a tile that leads nowhere breaks trust. Replace with **Attendance history** | PRD §4 |
+| 2 | Home quick actions | **Org chart** tile links to the People list | Fine for now. Point it at S-41 once the tree ships | M7 |
+| 3 | My team (`src/app/(app)/team/page.tsx`) | Direct reports only | Direct **and** indirect reports for attendance and approvals (use `is_in_chain`) | AC-M1-10 |
+| 4 | Home | No notifications entry | Bell with unread count in the header | AC-M2-09 |
+| 5 | Home | No pending-approvals card for managers | "Pending approvals (n)" card above My team | AC-M2-10 |
