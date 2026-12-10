@@ -20,6 +20,16 @@ Rule: **a step is not done until all four layers below pass.** Run the layers ag
 5. Vercel deploys the push. Run the phone checklist for this step **and** the smoke test below.
 6. Write any bug as a test first (unit or SQL), then fix it.
 
+## Signing in as test accounts
+
+Gmail delivers `you+anything@gmail.com` to your normal inbox, and Supabase treats each alias as a separate person. That gives one inbox a test account for every role (see the test rows in the database: `+hr`, `+lead`, `+dev`).
+
+If emailed codes are blocked by rate limits, get a code without email:
+```
+npm run login-code -- kalenahush+dev@gmail.com
+```
+It prints a one-time code for any **registered** employee, then you type it on the sign-in screen as usual. It needs the service-role key from `.env.local`, so it's a laptop-only testing tool and never part of the app. Still test the real email once per release.
+
 ## Smoke test (every deploy, 3 minutes)
 
 - [ ] Open the app from the home-screen icon. It opens without a browser bar.

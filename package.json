@@ -15,7 +15,10 @@
     "test:db": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/run-db-checks.ts",
     "test:db:ci": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/run-db-checks.ts",
     "check": "npm test && npm run typecheck && npm run lint && npm run build",
-    "dev:lan": "next dev -H 0.0.0.0"
+    "dev:lan": "next dev -H 0.0.0.0",
+    "login-code": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/login-code.ts",
+    "db:migrate": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/migrate.ts",
+    "backup": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/backup.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

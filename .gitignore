@@ -46,3 +46,6 @@ next-env.d.ts
 # real employee data is personal — never commit it
 /data/*
 !/data/employees.sample.csv
+
+# database backups contain personal data
+/backups/

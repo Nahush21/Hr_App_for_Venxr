@@ -1,0 +1,70 @@
+// Applies pending supabase/migrations/*.sql to the database in SUPABASE_DB_URL and
+// records each one in ops.schema_migrations, so staging and production are tracked.
+// Usage: npm run db:migrate            (apply pending)
+//        npm run db:migrate -- --status (list only)
+// Each file runs in its own transaction: it applies completely or not at all.
+import { readdirSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import pg from "pg";
+
+const url = process.env.SUPABASE_DB_URL;
+if (!url) {
+  console.error("Set SUPABASE_DB_URL in .env.local");
+  process.exit(1);
+}
+const statusOnly = process.argv.includes("--status");
+const dir = "supabase/migrations";
+const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
+
+const db = new pg.Client({ connectionString: url, ssl: { rejectUnauthorized: false } });
+await db.connect();
+// Pooler URLs share a host; the project ref is in the username (postgres.<ref>).
+const host = new URL(url).username.split(".")[1] ?? new URL(url).hostname;
+
+// ops is not exposed through the API, so this table never reaches the app.
+await db.query(`
+  create schema if not exists ops;
+  revoke all on schema ops from anon, authenticated;
+  create table if not exists ops.schema_migrations (
+    name text primary key,
+    applied_at timestamptz not null default now(),
+    applied_by text not null default current_user
+  );`);
+
+// Databases set up before this runner existed already have 0001 (pasted by hand).
+const { rows: recorded } = await db.query<{ name: string }>("select name from ops.schema_migrations");
+if (recorded.length === 0) {
+  const { rows } = await db.query("select to_regclass('public.employees') is not null as has_core");
+  if (rows[0].has_core) {
+    await db.query("insert into ops.schema_migrations (name) values ('0001_core.sql')");
+    recorded.push({ name: "0001_core.sql" });
+    console.log("Baseline: 0001_core.sql was applied by hand earlier; recorded it.");
+  }
+}
+
+const done = new Set(recorded.map((r) => r.name));
+const pending = files.filter((f) => !done.has(f));
+console.log(`Database (project): ${host}`);
+for (const f of files) console.log(`  ${done.has(f) ? "✓ applied" : "· pending"}  ${f}`);
+if (statusOnly || pending.length === 0) {
+  if (!statusOnly) console.log("Nothing to apply.");
+  await db.end();
+  process.exit(0);
+}
+
+for (const f of pending) {
+  try {
+    await db.query("begin");
+    await db.query(readFileSync(join(dir, f), "utf8"));
+    await db.query("insert into ops.schema_migrations (name) values ($1)", [f]);
+    await db.query("commit");
+    console.log(`Applied ${f}`);
+  } catch (err) {
+    await db.query("rollback");
+    console.error(`Failed on ${f} — rolled back, nothing from this file was kept:\n  ${(err as Error).message}`);
+    await db.end();
+    process.exit(1);
+  }
+}
+await db.end();
+console.log("Done. Now run: npm run test:db");

@@ -30,8 +30,15 @@ export function LoginForm() {
       setError("This email isn't registered with Venxr People. Ask HR to add you.");
     } else {
       const { error: otpError } = await supabase.auth.signInWithOtp({ email: address });
-      if (otpError) setError(otpError.message);
-      else setStep("code");
+      if (!otpError) {
+        setStep("code");
+      } else if (otpError.status === 429) {
+        // Rate-limited: a code sent earlier is still valid, so let them enter it.
+        setStep("code");
+        setError("Too many codes were requested. Use the latest code you received, or try again in a few minutes.");
+      } else {
+        setError(otpError.message);
+      }
     }
     setBusy(false);
   }
@@ -81,6 +88,14 @@ export function LoginForm() {
             <Button type="submit" disabled={busy}>
               {busy ? "Sending…" : "Send code"}
             </Button>
+            <button
+              type="button"
+              disabled={!email.includes("@")}
+              onClick={() => { setStep("code"); setError(null); }}
+              className="text-sm font-medium text-navy underline disabled:text-graphite/40 disabled:no-underline"
+            >
+              I already have a code
+            </button>
           </form>
         ) : (
           <form onSubmit={verify} className="flex flex-col gap-4">
