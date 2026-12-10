@@ -8,6 +8,7 @@ const MATRIX = {
   configureCompany: ["super_admin"],
   manageEmployees: ["super_admin", "admin", "hr_exec"],
   manageLeave: ["super_admin", "admin", "hr_exec"],
+  publishPolicies: ["super_admin", "admin", "hr_exec"],
   approveRequests: ["super_admin", "admin", "hr_exec", "manager"],
   viewTeam: ["super_admin", "admin", "hr_exec", "manager"],
   awardBadges: ["super_admin", "admin", "hr_exec", "manager"],

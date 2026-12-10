@@ -1,7 +1,7 @@
 # User flows
 
 How each of the four roles moves through the app, step by step, including what happens when things go wrong.
-Screens have ids (`S-xx`) that match the Figma frame names. Flows reference the [acceptance criteria](acceptance-criteria.md). Scope follows the [PRD](PRD.md): P0 = M0–M3, P1 = M7 (+ M6 if time).
+Screens have ids (`S-xx`) that match the Figma frame names. Flows reference the [acceptance criteria](acceptance-criteria.md). Scope follows the [PRD](PRD.md): P0 = M0–M3, P1 = M7 + M6 (built, decision-log #19).
 
 **Tap budget** (design rule, PRD §4): from opening the app, check-in ≤ 2 taps, approving a request ≤ 3 taps, applying leave ≤ 5 fields.
 
@@ -33,7 +33,7 @@ flowchart TD
 |---|---|---|---|---|
 | S-01 | Sign in: email | all | ✅ built | M0-01, M0-02 |
 | S-02 | Enter code | all | ✅ built | M0-01 |
-| S-03 | Home: today card, quick actions, role cards, pending-approvals card | all | 🟡 shell built, needs live data | M1-01, M2-10 |
+| S-03 | Home: today card, pending banner per role, leave balance, month calendar (tap a date → day panel in view) | all | ✅ built | M1-01, M2-10, M2-18, M2-19 |
 | S-04 | Notifications list | all | new | M2-09, M2-10 |
 | S-10 | Attendance: idle / checked in / done for the day | all | new | M1-01, M1-06, M1-07 |
 | S-11 | Location consent sheet (first time) | all | new | M1-04 |
@@ -57,7 +57,7 @@ flowchart TD
 | S-61 | Offices: list + geofence editor (several offices) | super-admin | new | M1-13, M1-18 |
 | S-62 | Leave & WFH policy: leave types, yearly quotas, WFH days per month | HR | new | M2-01, M2-14, M3-07 |
 | S-63 | Employees: edit manager / role / deactivate | HR | new (CSV import works now) | M0-05, M7-04 |
-| S-64 | Policies (P1, conditional) | all; upload by HR | new | M6-01 – M6-03 |
+| S-64 | Documents: policy list, search, category filter, reader with previous versions; publish / new version / withdraw by HR | all; publish by HR, HR exec, super-admin | ✅ built | M6-01 – M6-05 |
 
 ---
 

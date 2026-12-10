@@ -5,7 +5,7 @@ This map covers **in what order, how each slice is proved, and when it's cut**. 
 
 ## The rules
 
-1. **We don't build every module.** Only the scope in PRD §4 is built. M4 Badges, M5 Expenses, M8 Appraisal and M9 Goals are **design only** (decision-log #1, #10). M6 Policies is built only if all P0 is green by Fri 10:00.
+1. **We don't build every module.** Only the scope in PRD §4 is built. M4 Badges, M5 Expenses, M8 Appraisal and M9 Goals are **design only** (decision-log #1, #10). M6 Policies is built (decision-log #19).
 2. **One slice at a time, end to end:** database → server rules → screen → tests → phone. The next slice doesn't start until the current slice's **gate** is green.
 3. **A feature that isn't green stays switched off.** Each slice has a feature flag: the default is in `src/lib/features.ts`, and the live value is in the database, where a super-admin can switch it in Admin **without a redeploy**. Its nav entry, cards and pages are hidden until its gate passes. An unfinished slice can be merged safely, but users never see a half-working screen. A broken feature can be switched off in seconds.
 4. **Every change re-runs all earlier tests.** `npm run test:db` runs every SQL check file, old ones included. A slice that breaks an earlier one isn't done.
@@ -278,13 +278,16 @@ S4 builds the **shared request engine** (one `requests` table + `request_days` +
 - **Phone:** the tree matches the HR sheet. Search works. Changing a manager re-routes the next approval.
 - **AC:** M7-01…04. **G8:** all ✓. Flag `org` on (during a deploy window).
 
-## S9: Policy centre (P1, only if G7 was green by Fri 10:00)
-- **DB `0011_policies.sql`:**
+## S9: Policy centre (P1) — built
+- **DB `0023_policies.sql`:**
   - `policies` and `policy_versions`
   - a private Storage bucket `policies`: read for signed-in employees, write for admins
 - **Screens:** list + search + category filter, an in-app PDF viewer, admin upload / new version.
 - **SQL checks:** an employee can't upload, and a new version keeps the old one.
-- **AC:** M6-01…03. **G9:** all ✓. Otherwise it stays design only, and the PRD and decision log say why.
+- **Functions:** `publish_policy` (new policy or new version; checks the PDF is uploaded), `set_policy_active` (withdraw / publish again).
+- **Code:** `src/app/(app)/documents/` (list, `[id]` reader, `new`), `src/lib/policies.ts`, `src/lib/policies-server.ts`.
+- **Starter policies:** `supabase/seed/policies/*.html` → PDF with LibreOffice; `npm run policies:seed` publishes any that are missing.
+- **AC:** M6-01…05 (decision-log #19).
 
 ---
 

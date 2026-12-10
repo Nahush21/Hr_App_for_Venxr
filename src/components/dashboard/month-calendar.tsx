@@ -1,11 +1,11 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Cake, CalendarClock, ChevronRight, Clock, Laptop, Receipt, Users, X } from "lucide-react";
+import { Cake, CalendarClock, ChevronRight, Clock, Laptop, Receipt, Wrench, X } from "lucide-react";
 import { Chip } from "@/components/ui";
 import { formatDuration } from "@/lib/attendance";
-import { monthGrid, monthTitle } from "@/lib/calendar";
+import { dayStatus, monthGrid, monthTitle } from "@/lib/calendar";
 import type { CalendarDayDetail, CalendarRequestItem } from "@/lib/dashboard-server";
 import { CATEGORY_LABEL, EXPENSE_STATUS, formatInr } from "@/lib/expenses";
 import { formatDate, formatTime } from "@/lib/format";
@@ -15,7 +15,7 @@ export type UpcomingLeave = { id: string; start: string; end: string; half: Half
 
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
-/** Interactive month-at-a-glance calendar: tap any date to view hours worked, leave/WFH, expenses, birthdays, and manager meetings. */
+/** Interactive month-at-a-glance calendar: tap any date to see everything on it (status, hours, leave/WFH, attendance fixes, expenses, birthdays); the day panel scrolls into view and takes focus. */
 export function MonthCalendar({
   year,
   month,
@@ -31,6 +31,17 @@ export function MonthCalendar({
 }) {
   const [selected, setSelected] = useState<string | null>(null);
   const detail = selected ? days[selected] : undefined;
+  const status = selected ? dayStatus(selected, today, detail) : null;
+  const panel = useRef<HTMLDivElement>(null);
+  const heading = useRef<HTMLHeadingElement>(null);
+
+  // Bring the chosen day's panel into view and move focus to it (screen readers announce the date).
+  useEffect(() => {
+    if (!selected || !panel.current) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    panel.current.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+    heading.current?.focus({ preventScroll: true });
+  }, [selected]);
 
   return (
     <section className="rounded-[1.75rem] bg-white p-5 shadow-venxr ring-1 ring-lavender/90">
@@ -89,13 +100,20 @@ export function MonthCalendar({
 
       {/* Clicked Day Detail Drawer — only shown after tapping a date */}
       {selected && (
-        <div className="mt-4 rounded-2xl bg-arctic/85 p-4 ring-1 ring-lavender">
+        <div ref={panel} role="region" aria-labelledby="calendar-day-heading" className="mt-4 scroll-mt-24 scroll-mb-28 rounded-2xl bg-arctic/85 p-4 ring-1 ring-lavender animate-fade-up">
           <div className="flex items-center justify-between gap-2 border-b border-lavender/80 pb-2.5">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-navy/55">Day summary</p>
-              <h3 className="text-sm font-bold text-navy">
+              <h3 id="calendar-day-heading" ref={heading} tabIndex={-1} className="text-sm font-bold text-navy outline-none">
                 {formatDate(`${selected}T00:00:00+05:30`, { weekday: "long", day: "numeric", month: "short", year: "numeric" })}
               </h3>
+              {status && (
+                <span className="mt-1 inline-flex">
+                  <Chip tone={status.tone} dot>
+                    {status.label}
+                  </Chip>
+                </span>
+              )}
             </div>
             <div className="flex items-center gap-1.5">
               {selected === today ? (
@@ -221,7 +239,7 @@ export function MonthCalendar({
             )}
           </div>
 
-          {/* 4. Birthdays & Manager Meetings */}
+          {/* 4. Birthdays & attendance fixes */}
           <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
             <div className="rounded-xl bg-white p-3 ring-1 ring-lavender/75">
               <p className="inline-flex items-center gap-1.5 font-bold text-navy">
@@ -243,9 +261,22 @@ export function MonthCalendar({
             </div>
             <div className="rounded-xl bg-white p-3 ring-1 ring-lavender/75">
               <p className="inline-flex items-center gap-1.5 font-bold text-navy">
-                <Users className="size-3.5 text-navy" strokeWidth={2.2} /> Manager meetings
+                <Wrench className="size-3.5 text-navy" strokeWidth={2.2} /> Attendance fix
               </p>
-              <p className="mt-1 text-[11px] text-graphite/55">No meetings scheduled.</p>
+              {detail && detail.fixes.length > 0 ? (
+                <ul className="mt-1.5 space-y-1">
+                  {detail.fixes.map((f) => (
+                    <li key={f.id}>
+                      <Link href={`/requests/${f.id}`} className="flex items-center justify-between gap-2 text-[11px] hover:underline">
+                        <span className="font-semibold text-navy">{f.byHr ? "Corrected by HR" : "Your fix request"}</span>
+                        <Chip tone={STATUS_CHIP[f.status].tone}>{f.status === "approved" ? "Regularised" : STATUS_CHIP[f.status].label}</Chip>
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="mt-1 text-[11px] text-graphite/55">No fix requested for this day.</p>
+              )}
             </div>
           </div>
         </div>

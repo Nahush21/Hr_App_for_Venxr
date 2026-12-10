@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { monthBounds, monthGrid, monthTitle } from "./calendar";
+import { dayStatus, monthBounds, monthGrid, monthTitle } from "./calendar";
 
 describe("monthGrid", () => {
   it("starts on Monday: Dec 2026 begins on a Tuesday", () => {
@@ -26,5 +26,25 @@ describe("monthBounds / monthTitle", () => {
   });
   it("names the month", () => {
     expect(monthTitle(2026, 12)).toBe("December 2026");
+  });
+});
+
+describe("dayStatus", () => {
+  const today = "2026-12-10"; // Thursday
+  const none = { requests: [], sessions: [], totalMinutes: 0 };
+  it("names leave, WFH and attendance", () => {
+    expect(dayStatus("2026-12-09", today, { ...none, requests: [{ kind: "leave", status: "approved", half: null }] }).label).toBe("On leave");
+    expect(dayStatus("2026-12-09", today, { requests: [], sessions: [{ status: "closed" }], totalMinutes: 480 }).label).toBe("Present");
+    expect(dayStatus("2026-12-09", today, { requests: [{ kind: "wfh", status: "approved", half: null }], sessions: [{ status: "closed" }], totalMinutes: 400 }).label).toBe("Worked from home");
+    expect(dayStatus("2026-12-09", today, { ...none, sessions: [{ status: "missed_punch" }] })).toEqual({ label: "Missed punch", tone: "danger" });
+    expect(dayStatus("2026-12-09", today, { ...none, sessions: [{ status: "regularised" }], totalMinutes: 480 }).label).toBe("Regularised");
+    expect(dayStatus("2026-12-14", today, { ...none, requests: [{ kind: "wfh", status: "approved", half: null }] }).label).toBe("WFH planned");
+    expect(dayStatus("2026-12-14", today, { ...none, requests: [{ kind: "leave", status: "pending", half: null }] }).label).toBe("Request pending");
+  });
+  it("falls back to weekend, upcoming, today and no check-in", () => {
+    expect(dayStatus("2026-12-12", today).label).toBe("Weekend");
+    expect(dayStatus("2026-12-15", today).label).toBe("Upcoming");
+    expect(dayStatus(today, today).label).toBe("Not checked in yet");
+    expect(dayStatus("2026-12-08", today)).toEqual({ label: "No check-in", tone: "danger" });
   });
 });

@@ -26,3 +26,35 @@ export function monthBounds(day: string): { year: number; month: number; from: s
 export function monthTitle(year: number, month: number): string {
   return new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "UTC" }).format(new Date(Date.UTC(year, month - 1, 1)));
 }
+
+export type DayStatusTone = "success" | "warning" | "danger" | "neutral" | "badge";
+
+/** One-line summary of a calendar day for the day panel ("On leave", "Present", "Missed punch"…). */
+export function dayStatus(
+  day: string,
+  today: string,
+  detail?: {
+    requests: { kind: "leave" | "wfh"; status: "approved" | "pending"; half: "first" | "second" | null }[];
+    sessions: { status: string }[];
+    totalMinutes: number;
+  },
+): { label: string; tone: DayStatusTone } {
+  const reqs = detail?.requests ?? [];
+  const leave = reqs.find((r) => r.kind === "leave" && r.status === "approved");
+  const wfh = reqs.find((r) => r.kind === "wfh" && r.status === "approved");
+  const weekend = [0, 6].includes(new Date(`${day}T00:00:00Z`).getUTCDay());
+  const sessions = detail?.sessions ?? [];
+
+  if (leave && !leave.half) return { label: "On leave", tone: "badge" };
+  if (sessions.some((s) => s.status === "missed_punch")) return { label: "Missed punch", tone: "danger" };
+  if (sessions.some((s) => s.status === "open")) return { label: "Checked in now", tone: "success" };
+  if (sessions.some((s) => s.status === "regularised")) return { label: "Regularised", tone: "success" };
+  if ((detail?.totalMinutes ?? 0) > 0) return { label: wfh ? "Worked from home" : "Present", tone: "success" };
+  if (leave) return { label: "Half-day leave", tone: "badge" };
+  if (wfh) return { label: day > today ? "WFH planned" : "WFH", tone: "badge" };
+  if (reqs.some((r) => r.status === "pending")) return { label: "Request pending", tone: "warning" };
+  if (weekend) return { label: "Weekend", tone: "neutral" };
+  if (day > today) return { label: "Upcoming", tone: "neutral" };
+  if (day === today) return { label: "Not checked in yet", tone: "warning" };
+  return { label: "No check-in", tone: "danger" };
+}

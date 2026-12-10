@@ -58,7 +58,7 @@ The brief's matrix (§3) is the starting point. Changes are in **bold**, with th
 | Configure company, office geofences, roles | ✅ | — | — | — | Same. **Several offices allowed** (interview: "add new GPS coords") |
 | Add / edit employees and reporting lines | ✅ | ✅ | — | — | Same. Only a super-admin can grant super-admin (stops HR promoting themselves) |
 | **Set leave types, yearly quotas, WFH days per month, regularisations per month** | ✅ | ✅ | — | — | **New row.** HR owns the leave, WFH and attendance policy (interview) |
-| Publish policy documents | ✅ | ✅ | — | — | Same. M6 ships only if must-haves are done by Fri 10:00 |
+| Publish policy documents | ✅ | ✅ (and HR exec) | — | — | Same. **M6 is built** (decision-log #19): HR publishes, versions and withdraws PDFs; everyone reads them |
 | Approve leave / WFH of direct and indirect reports | ✅ | ✅ **all requests, as fallback** | ✅ | — | **The direct manager decides first. Higher managers see the request when the direct manager is on leave that day. HR can act on any request. Nobody approves their own request. The founder's requests go to HR.** Covers "manager on leave" without multi-level approval |
 | **Approve or correct regularisation** | ✅ everyone except their own | HR exec's, managers' and employees' | — | — | **New row** (decision-log #15, #16). By the person's role: HR's → **founder** or super-admin; HR exec's → HR or super-admin; managers' and employees' → HR, **HR exec** or super-admin. Managers aren't involved. Nobody does their own. Corrections keep the old sessions in the audit log |
 | **Give HR exec rights, mark the founder** | ✅ | — | — | — | **New row** (decision-log #16). Same rule as HR admin rights |
@@ -77,7 +77,7 @@ The brief's matrix (§3) is the starting point. Changes are in **bold**, with th
 | P0 | M2 Leave + approval + in-app notifications **+ new-joiner proration** | ✅ must-haves | Part of the definition of done; replaces WhatsApp. Proration is HR policy |
 | P0 | M3 WFH **+ monthly limit** | ✅ must-haves | Part of the definition of done; unlocks remote check-in; reuses M2's request engine. The limit is HR policy |
 | P1 | M7 Org hierarchy | ✅ as a simple reporting tree | The data already exists, so it's cheap, and it makes the approval routing visible |
-| P1 | M6 Policy centre | Only if P0 is green by Fri 10:00 | Low risk; gives the leave/WFH policy a home |
+| P1 | M6 Policy centre | ✅ built, with six starter policies (decision-log #19) | Low risk; gives the leave, attendance, WFH and expense rules a home |
 | P2 | M4 Badges, M5 Expenses, M8 Appraisal, M9 Goals | ❌ Design only: flows and screens specified in [p2-designs.md](p2-designs.md); Figma hero screens to follow | Not daily or not needed Friday. Expenses add receipts, a finance step and a paid workflow, which is too much to test well. HR is interested in badges and KPI ratings, so they're the first phase after go-live |
 
 ### Explicitly out (with reason)
@@ -111,6 +111,7 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 - As HR, I approve or reject a regularisation, and the day's minutes update.
 - As HR, I correct any employee's past day directly when they couldn't or didn't ask, and they're notified.
 - As HR, I set how many regularisations each person can ask for per month.
+- As anyone, I tap a date on the Home calendar and the day panel opens in view with everything on that day: status (present, on leave, WFH, missed punch…), sessions and hours, leave/WFH, attendance fix, expenses and birthdays (decision-log #20).
 
 **M2 Leave**
 - As HR, I set leave types and yearly balances. New joiners automatically get a prorated balance.
@@ -118,6 +119,7 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 - As a manager, I approve or reject with a comment.
 - As an employee, I see the status and history of my requests and get notified when the status changes.
 - As a manager, I see a team leave calendar.
+- As anyone, Home shows a **pending approvals banner** for my role: an employee sees their own open requests; a manager also sees what's waiting for their decision; HR sees what's waiting for HR (including attendance fixes and claims to pay); the super-admin account sees only what's waiting (decision-log #20).
 
 **M3 WFH**
 - As an employee, I request WFH for one or more dates with a reason.
@@ -128,9 +130,11 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 **M7 Org (P1)**
 - As anyone, I browse and search the reporting tree, and tapping a person opens their profile.
 
-**M6 Policies (P1, conditional)**
-- As HR, I upload a PDF with title, category and effective date. A new upload replaces the current version and keeps the old one.
-- As an employee, I browse, search and read policies in the app.
+**M6 Policies (P1, built)**
+- As HR (or HR exec, super-admin), I upload a PDF with title, category, summary and effective date. A new upload replaces the current version and keeps the old one.
+- As an employee, I browse, search and filter policies by category, and read them in the app (or full screen).
+- As HR, I withdraw a policy (hidden from employees, history kept) and can publish it again.
+- Starter policies: Leave, Attendance and regularisation, Work from home, Expense reimbursement, Code of conduct, Employee handbook (`npm run policies:seed`). HR reviews them and uploads new versions as needed.
 
 ## 6. Rules and edge cases
 **Approval routing**

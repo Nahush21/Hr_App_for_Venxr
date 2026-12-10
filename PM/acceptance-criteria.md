@@ -56,7 +56,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M2-07 | employee | Given I'm not in the requester's chain (or I am the requester), when I try to approve, then the server refuses | sql |
 | AC-M2-08 | manager | Given the direct manager is on approved leave today, then the next manager up the chain can approve. HR admin can always approve. The founder's requests go to HR | sql, phone |
 | AC-M2-09 | employee | When my request is approved or rejected, then I get an in-app notification (unread count on Home/bell) with the decision and comment | phone |
-| AC-M2-10 | manager | When a report submits a request, then I get a notification, and Home shows **Pending approvals (n)** | phone |
+| AC-M2-10 | manager | When a report submits a request, then I get a notification, and the Home banner shows it under **Waiting for you** | phone |
 | AC-M2-11 | employee | When I open my history, then I see all my requests with status, approver and comment | phone |
 | AC-M2-12 | employee | Given a pending request, when I **Cancel** it, then status = Cancelled. Approved requests can't be cancelled | sql, phone |
 | AC-M2-13 | manager | When I open the team leave calendar, then I see who among my reports is on approved leave on each day of the month | phone |
@@ -64,6 +64,8 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M2-15 | super_admin | Given I'm signed in as the super-admin account, then Requests isn't in my menu, the leave, WFH and expense pages send me to Approvals (or all claims), and the server refuses any leave, WFH, regularisation or expense from me. I can still approve or reject any of them | sql, phone |
 | AC-M2-16 | employee | Given HR's leave types (default Casual 12, Sick 10), when I open Leave, then I already have this year's balance for each type (prorated if I joined this year), without HR doing anything | sql, phone |
 | AC-M2-17 | admin | When I add or change a leave type, or add, edit, import or reactivate an employee, then everyone's balance (except the super-admin's) updates at once; days used don't change | sql, phone |
+| AC-M2-18 | any | When I open Home, then a pending banner for my role shows: **employee** – my pending leave, WFH, attendance fixes and expense claims (and claims awaiting payment); **manager** – also leave & WFH and expense claims waiting for my decision; **HR / HR exec** – also attendance fixes waiting for HR and approved claims to pay; **super-admin** – only what's waiting. Each line opens the right page; with nothing pending it says so | unit, phone |
+| AC-M2-19 | any | When I tap a date on the Home calendar, then the day panel scrolls into view and takes focus, and shows that day's status, sessions and hours, leave/WFH, attendance fix (Pending / Regularised / Rejected, or Corrected by HR), expenses and birthdays | unit, phone |
 
 ## M3 WFH
 | ID | Role | Given / When / Then | Test |
@@ -84,12 +86,14 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M7-03 | any | When I tap a person, then their profile opens | phone |
 | AC-M7-04 | admin | When I change someone's manager, then the tree and approval routing update. A loop (A→B→A) is refused | sql |
 
-## M6 Policy centre (P1, only if P0 is green by Fri 10:00)
+## M6 Policy centre (P1, built)
 | ID | Role | Given / When / Then | Test |
 |---|---|---|---|
 | AC-M6-01 | admin | When I upload a PDF with title, category and effective date, then it appears in the list. Employees can't upload | sql, phone |
 | AC-M6-02 | admin | When I upload a new version of an existing policy, then it becomes current and the old version stays under "Previous versions" | phone |
 | AC-M6-03 | any | When I search or filter by category and tap a policy, then the PDF opens in the app | phone |
+| AC-M6-04 | admin | When I withdraw a policy, then employees no longer see it, while I still see it marked Withdrawn and can publish it again. Its versions are kept | sql, phone |
+| AC-M6-05 | admin | After `npm run policies:seed`, then Documents lists the six starter policies (Leave, Attendance and regularisation, Work from home, Expense reimbursement, Code of conduct, Employee handbook); running it again adds nothing | phone |
 
 ## Traceability: brief must-haves → AC
 | Brief must-have | AC |
@@ -121,4 +125,4 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | M3 stretch → P0 by HR request: monthly WFH limit | M3-07 |
 | M7 Reporting lines, multi-level | M7-04 |
 | M7 Browsable, searchable; tap opens profile | M7-01, M7-02, M7-03 |
-| M6 Upload, browse/search/read, version history | M6-01, M6-02, M6-03 |
+| M6 Upload, browse/search/read, version history | M6-01, M6-02, M6-03, M6-04, M6-05 |

@@ -1,20 +1,21 @@
 import Link from "next/link";
-import { ChevronRight, ClipboardCheck, Settings, Users } from "lucide-react";
+import { ChevronRight, Settings, Users } from "lucide-react";
 import { CheckInCard } from "@/components/check-in-card";
 import { LeaveBalanceStrip } from "@/components/dashboard/leave-balance-strip";
 import { MonthCalendar } from "@/components/dashboard/month-calendar";
+import { PendingBanner } from "@/components/dashboard/pending-banner";
 import { HomeHero } from "@/components/home-hero";
 import { Card } from "@/components/ui";
 import { getMyAttendance, hasWfhToday } from "@/lib/attendance-server";
 import { monthBounds } from "@/lib/calendar";
-import { getLeaveSummary, getMonthCalendarDetails } from "@/lib/dashboard-server";
+import { getLeaveSummary, getMonthCalendarDetails, getPendingSummary } from "@/lib/dashboard-server";
 import { getFeatureFlags, isVisible } from "@/lib/features";
 import { istDate } from "@/lib/format";
 import { unreadCount } from "@/lib/notifications-server";
+import { bannerItems, type BannerAudience } from "@/lib/pending";
 import { getMyRequests } from "@/lib/requests-server";
 import { can } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
-import { createClient } from "@/lib/supabase/server";
 
 export default async function HomePage() {
   const [me, flags] = await Promise.all([requireEmployee(), getFeatureFlags()]);
@@ -23,13 +24,23 @@ export default async function HomePage() {
   const showWfh = isVisible(flags, "wfh", me.role);
   const showExpenses = isVisible(flags, "expenses", me.role);
   const requestsOn = showLeave || showWfh;
+  const approves = can(me.role, "approveRequests") || me.is_founder;
+  const audience: BannerAudience =
+    me.role === "super_admin" ? "account" : me.role === "admin" || me.role === "hr_exec" ? "hr" : approves ? "manager" : "employee";
 
   const today = istDate();
   const month = monthBounds(today);
 
   const [attendance, pending, wfhToday, unread, myLeave, calendarDays] = await Promise.all([
     showAttendance ? getMyAttendance(me.id, 0) : Promise.resolve({ today: [] }),
-    requestsOn || showExpenses ? pendingApprovals() : Promise.resolve(0),
+    getPendingSummary(me.id, {
+      approves,
+      paysClaims: can(me.role, "manageEmployees"),
+      makesRequests: me.role !== "super_admin",
+      // Regularisations ride on attendance, so the request inbox is read whenever any request module is on.
+      requests: requestsOn || showAttendance,
+      expenses: showExpenses,
+    }),
     showWfh ? hasWfhToday(me.id) : Promise.resolve(false),
     unreadCount(),
     showLeave ? getMyRequests(me.id, "leave") : Promise.resolve([]),
@@ -55,7 +66,7 @@ export default async function HomePage() {
       pending: r.status === "pending",
     }));
 
-  const hasShortcuts = pending > 0 || can(me.role, "viewTeam") || can(me.role, "manageEmployees");
+  const banner = bannerItems(pending.waiting, pending.toPay, pending.mine);
 
   return (
     <div className="flex flex-col gap-4 lg:gap-6 animate-fade-up">
@@ -81,27 +92,20 @@ export default async function HomePage() {
             </div>
           )}
 
+          <PendingBanner
+            audience={audience}
+            waiting={pending.waiting || pending.toPay ? banner.waiting : null}
+            mine={pending.mine ? banner.mine : null}
+          />
+
           {showLeave && (
             <div className="lg:hidden">
               <LeaveBalanceStrip balances={balances} />
             </div>
           )}
 
-          {hasShortcuts && (
-            <div className="flex flex-col gap-3">
-              {pending > 0 && (
-                <ShortcutCard
-                  href="/approvals"
-                  icon={ClipboardCheck}
-                  title={`Pending approvals (${pending})`}
-                  text="Leave, WFH, and expense claims waiting for you"
-                  highlight
-                />
-              )}
-              {can(me.role, "manageEmployees") && (
-                <ShortcutCard href="/admin" icon={Settings} title="Admin console" text="Employees, offices, leave setup, and flags" />
-              )}
-            </div>
+          {can(me.role, "manageEmployees") && (
+            <ShortcutCard href="/admin" icon={Settings} title="Admin console" text="Employees, offices, leave setup, and flags" />
           )}
         </div>
 
@@ -145,10 +149,4 @@ function ShortcutCard({
       </Card>
     </Link>
   );
-}
-
-async function pendingApprovals(): Promise<number> {
-  const supabase = await createClient();
-  const [{ data }, { data: claims }] = await Promise.all([supabase.rpc("pending_approval_count"), supabase.rpc("expense_inbox")]);
-  return (typeof data === "number" ? data : 0) + (Array.isArray(claims) ? claims.length : 0);
 }

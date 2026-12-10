@@ -1,5 +1,6 @@
 import "server-only";
 import type { ExpenseCategory, ExpenseStatus } from "./expenses";
+import type { PendingCounts } from "./pending";
 import type { Half, RequestStatus } from "./requests";
 import type { RequestRow } from "./requests-server";
 import { createClient } from "./supabase/server";
@@ -33,8 +34,12 @@ export type CalendarExpenseItem = {
   status: ExpenseStatus;
 };
 
+export type CalendarFixItem = { id: string; status: RequestStatus; byHr: boolean };
+
 export type CalendarDayDetail = {
   requests: CalendarRequestItem[];
+  /** Regularisation requests for this day (the employee's own, or HR's correction). */
+  fixes: CalendarFixItem[];
   sessions: CalendarSessionItem[];
   totalMinutes: number;
   expenses: CalendarExpenseItem[];
@@ -128,8 +133,9 @@ export async function getMonthCalendarDetails(
     status: ExpenseStatus;
   };
   type BirthdayRow = { id: string; full_name: string; date_of_birth: string };
+  type FixRow = { id: string; start_date: string; status: RequestStatus; requester_id: string; created_by: string | null };
 
-  const [reqRes, attRes, expRes, bdayRes] = await Promise.all([
+  const [reqRes, attRes, expRes, bdayRes, fixRes] = await Promise.all([
     kinds.length > 0
       ? supabase
           .from("request_days")
@@ -167,11 +173,23 @@ export async function getMonthCalendarDetails(
       .eq("active", true)
       .not("date_of_birth", "is", null)
       .returns<BirthdayRow[]>(),
+    opts.attendance
+      ? supabase
+          .from("requests")
+          .select("id,start_date,status,requester_id,created_by")
+          .eq("requester_id", employeeId)
+          .eq("kind", "regularisation")
+          .in("status", ["pending", "approved", "rejected"])
+          .gte("start_date", from)
+          .lte("start_date", to)
+          .order("created_at", { ascending: true })
+          .returns<FixRow[]>()
+      : Promise.resolve({ data: [] as FixRow[] }),
   ]);
 
   const byDay: Record<string, CalendarDayDetail> = {};
   const ensure = (day: string): CalendarDayDetail =>
-    (byDay[day] ??= { requests: [], sessions: [], totalMinutes: 0, expenses: [], birthdays: [] });
+    (byDay[day] ??= { requests: [], fixes: [], sessions: [], totalMinutes: 0, expenses: [], birthdays: [] });
 
   for (const row of reqRes.data ?? []) {
     const req = Array.isArray(row.requests) ? row.requests[0] : row.requests;
@@ -216,6 +234,10 @@ export async function getMonthCalendarDetails(
     });
   }
 
+  for (const f of fixRes.data ?? []) {
+    ensure(f.start_date).fixes.push({ id: f.id, status: f.status, byHr: f.created_by !== null && f.created_by !== f.requester_id });
+  }
+
   // Match active teammates' birthdays falling within the visible [from, to] month window (by MM-DD).
   const monthPrefix = from.slice(0, 7);
   for (const b of bdayRes.data ?? []) {
@@ -227,4 +249,56 @@ export async function getMonthCalendarDetails(
   }
 
   return byDay;
+}
+
+export type PendingSummary = {
+  /** Requests and claims waiting for this person's decision (null when they never approve). */
+  waiting: PendingCounts | null;
+  /** HR only: approved claims waiting to be paid. */
+  toPay: number;
+  /** This person's own requests and claims still waiting (null for the super-admin account). */
+  mine: (PendingCounts & { awaitingPayment: number }) | null;
+};
+
+const emptyCounts = (): PendingCounts => ({ leave: 0, wfh: 0, regularisation: 0, expenses: 0 });
+
+/** Everything pending for the Home banner, split into "waiting for you" and "your requests". */
+export async function getPendingSummary(
+  employeeId: string,
+  opts: { approves: boolean; paysClaims: boolean; makesRequests: boolean; requests: boolean; expenses: boolean },
+): Promise<PendingSummary> {
+  const supabase = await createClient();
+  const none = Promise.resolve({ data: null as unknown[] | null, count: 0 as number | null });
+  const [inbox, claimInbox, toPay, myReqs, myClaims] = await Promise.all([
+    opts.approves && opts.requests ? supabase.rpc("approval_inbox", { p_scope: "mine" }) : none,
+    opts.approves && opts.expenses ? supabase.rpc("expense_inbox") : none,
+    opts.paysClaims && opts.expenses
+      ? supabase.from("expense_claims").select("id", { count: "exact", head: true }).eq("status", "approved")
+      : none,
+    opts.makesRequests
+      ? supabase.from("requests").select("kind").eq("requester_id", employeeId).eq("status", "pending")
+      : none,
+    opts.makesRequests && opts.expenses
+      ? supabase.from("expense_claims").select("status").eq("employee_id", employeeId).in("status", ["submitted", "approved"])
+      : none,
+  ]);
+
+  let waiting: PendingCounts | null = null;
+  if (opts.approves) {
+    waiting = emptyCounts();
+    for (const r of (inbox.data ?? []) as { kind: "leave" | "wfh" | "regularisation" }[]) waiting[r.kind] += 1;
+    waiting.expenses = (claimInbox.data ?? []).length;
+  }
+
+  let mine: PendingSummary["mine"] = null;
+  if (opts.makesRequests) {
+    mine = { ...emptyCounts(), awaitingPayment: 0 };
+    for (const r of (myReqs.data ?? []) as { kind: "leave" | "wfh" | "regularisation" }[]) mine[r.kind] += 1;
+    for (const c of (myClaims.data ?? []) as { status: ExpenseStatus }[]) {
+      if (c.status === "submitted") mine.expenses += 1;
+      else mine.awaitingPayment += 1;
+    }
+  }
+
+  return { waiting, toPay: toPay.count ?? 0, mine };
 }
