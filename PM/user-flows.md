@@ -33,7 +33,7 @@ flowchart TD
 |---|---|---|---|---|
 | S-01 | Sign in: email | all | ✅ built | M0-01, M0-02 |
 | S-02 | Enter code | all | ✅ built | M0-01 |
-| S-03 | Home: today card, pending banner per role, Team today (presence), leave balance, month calendar (tap a date → day panel in view) | all | ✅ built | M1-01, M2-10, M2-18, M2-19, M3-09 |
+| S-03 | Home: today card, pending banner per role, Company today card, leave balance, month calendar (tap a date → day panel in view) | all | ✅ built | M1-01, M2-10, M2-18, M2-19, M3-09 |
 | S-04 | Notifications list | all | new | M2-09, M2-10 |
 | S-10 | Attendance: idle / checked in / done for the day | all | new | M1-01, M1-06, M1-07 |
 | S-11 | Location consent sheet (first time) | all | new | M1-04 |
@@ -52,6 +52,7 @@ flowchart TD
 | S-40 | People directory + search, presence dots + legend | all | ✅ built | M0-04, M3-08 |
 | S-41 | Org tree (P1), presence dots + legend | all | ✅ built | M7-01 – M7-03, M3-08 |
 | S-42 | Profile: today's status, badges (all), direct reports with dots | all | ✅ built | M0-04, M3-08, M4-03 |
+| S-44 | Company today: everyone / my team by status today, with dots and legend | all | ✅ built | M3-08, M3-09 |
 | S-43 | Appraisal: badge evidence for the review year (me; my team / everyone) | all | ✅ built (cycles are P2) | M4-04 |
 | S-50 | Me: my profile, sign out | all | ✅ built | M0-04 |
 | S-60 | Admin home: headcounts, offices | HR, super-admin | ✅ built (read-only) | — |
@@ -166,7 +167,7 @@ flowchart LR
 Since decision-log #15, managers don't see or decide regularisations.
 
 ### F-M2 Who's in today
-**Home → Team today** (S-03) shows counts and faces for everyone below the manager, and every linked person carries a status dot with a "Today:" legend (AC-M3-08, AC-M3-09). For the detail: **Attendance → Team attendance** (S-30) → *Today*: counts **In office · WFH · On leave · Not checked in**. Tap a count to see the names. Includes direct and indirect reports (AC-M3-05).
+**Home → Company today** (S-44) shows counts and faces for everyone, or **My team** (everyone below the manager), and every linked person carries a status dot with a "Today:" legend (AC-M3-08, AC-M3-09). For the detail: **Attendance → Team attendance** (S-30) → *Today*: counts **In office · WFH · On leave · Not checked in**. Tap a count to see the names. Includes direct and indirect reports (AC-M3-05).
 
 ### F-M3 Team attendance for any date + export
 **S-33** → date picker (defaults to today) → list: name, first check-in, last check-out, minutes, status chip (Missed punch is amber) → **Export CSV** → the file downloads with only this manager's reports (AC-M1-11).
@@ -242,7 +243,7 @@ Every arrow sends a notification: to the approver on submit, and to the employee
 | Check out | Open app → Check out | 1 | ≤ 2 ✅ |
 | Approve | Home pending card → request → Approve | 3 | ≤ 3 ✅ |
 | Apply leave | Quick action → 4–5 fields → Submit | 5 fields | ≤ 5 ✅ |
-| Who's in today | Home → Team today | 0 (on Home) | — |
+| Who's in today | Home → Company today | 1 | — |
 | Fix a missed punch | Missed-punch link → 2 times + reason → Submit | 3 fields | ≤ 5 ✅ |
 
 ---

@@ -4,7 +4,6 @@ import { CheckInCard } from "@/components/check-in-card";
 import { LeaveBalanceStrip } from "@/components/dashboard/leave-balance-strip";
 import { MonthCalendar } from "@/components/dashboard/month-calendar";
 import { PendingBanner } from "@/components/dashboard/pending-banner";
-import { TeamToday, type TeamTodayPerson } from "@/components/dashboard/team-today";
 import { HomeHero } from "@/components/home-hero";
 import { Card } from "@/components/ui";
 import { getMyAttendance, hasWfhToday } from "@/lib/attendance-server";
@@ -14,12 +13,11 @@ import { getFeatureFlags, isVisible } from "@/lib/features";
 import { istDate } from "@/lib/format";
 import { unreadCount } from "@/lib/notifications-server";
 import { bannerItems, type BannerAudience } from "@/lib/pending";
-import { teamTodayScope } from "@/lib/presence";
-import { getPresence } from "@/lib/presence-server";
+import { presenceSummary } from "@/lib/presence";
+import { getPresence, getPresencePeople } from "@/lib/presence-server";
 import { getMyRequests } from "@/lib/requests-server";
 import { can } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
-import { createClient } from "@/lib/supabase/server";
 
 export default async function HomePage() {
   const [me, flags] = await Promise.all([requireEmployee(), getFeatureFlags()]);
@@ -55,7 +53,7 @@ export default async function HomePage() {
       expenses: showExpenses,
     }),
     getPresence(),
-    teamPeople(),
+    getPresencePeople(),
   ]);
 
   const balances = showLeave ? await getLeaveSummary(me.id, month.year, myLeave) : [];
@@ -73,9 +71,6 @@ export default async function HomePage() {
     }));
 
   const banner = bannerItems(pending.waiting, pending.toPay, pending.mine);
-  const teamScope = teamTodayScope(me, team);
-  const teamToday = team.filter((p) => teamScope.has(p.id));
-  const wholeCompany = me.role === "admin" || me.role === "hr_exec" || me.role === "super_admin";
 
   return (
     <div className="flex flex-col gap-4 lg:gap-6 animate-fade-up">
@@ -113,6 +108,8 @@ export default async function HomePage() {
             </div>
           )}
 
+          <ShortcutCard href="/today" icon={Users} title="Company today" text={presenceSummary(team, presence)} />
+
           {can(me.role, "manageEmployees") && (
             <ShortcutCard href="/admin" icon={Settings} title="Admin console" text="Employees, offices, leave setup, and flags" />
           )}
@@ -124,12 +121,6 @@ export default async function HomePage() {
               <LeaveBalanceStrip balances={balances} />
             </div>
           )}
-          <TeamToday
-            title={wholeCompany ? "Company today" : "Team today"}
-            people={teamToday}
-            presence={presence}
-            moreHref={can(me.role, "viewTeam") ? "/attendance?team=today#team" : "/people"}
-          />
           <MonthCalendar year={month.year} month={month.month} today={today} days={calendarDays} upcoming={upcoming} presence={presence} />
         </div>
       </div>
@@ -164,16 +155,4 @@ function ShortcutCard({
       </Card>
     </Link>
   );
-}
-
-/** Everyone in the directory (no super-admin account), for the Team today card's scope. */
-async function teamPeople(): Promise<(TeamTodayPerson & { manager_id: string | null })[]> {
-  const supabase = await createClient();
-  const { data } = await supabase
-    .from("employees")
-    .select("id,full_name,photo_url,manager_id")
-    .eq("active", true)
-    .neq("role", "super_admin")
-    .order("full_name");
-  return data ?? [];
 }

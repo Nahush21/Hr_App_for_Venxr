@@ -60,3 +60,14 @@ export function reportsBelow(id: string, people: OrgRow[]): Set<string> {
   }
   return below;
 }
+
+/** Home shortcut line, e.g. "4 in office · 2 WFH · 1 on leave · 3 not checked in". */
+export function presenceSummary(people: { id: string }[], presence: PresenceMap): string {
+  if (people.length === 0) return "See who's in the office, working from home or on leave";
+  const counts: Record<Presence, number> = { office: 0, wfh: 0, leave: 0, out: 0 };
+  for (const p of people) counts[presence[p.id] ?? "out"] += 1;
+  const words: Record<Presence, string> = { office: "in office", wfh: "WFH", leave: "on leave", out: "not checked in" };
+  return PRESENCE_ORDER.filter((s) => counts[s] > 0)
+    .map((s) => `${counts[s]} ${words[s]}`)
+    .join(" · ");
+}

@@ -6,20 +6,20 @@ import { PRESENCE, PRESENCE_ORDER, type Presence, type PresenceMap } from "@/lib
 
 export type TeamTodayPerson = { id: string; full_name: string; photo_url: string | null };
 
-const SHOWN_PER_GROUP = 10;
-
-/** Home card: who in my team is in the office, working from home, on leave or not checked in today. */
+/** Company today page: who is in the office, working from home, on leave or not checked in today. */
 export function TeamToday({
   title,
   people,
   presence,
   moreHref,
+  moreLabel = "See all",
 }: {
   title: string;
   people: TeamTodayPerson[];
   presence: PresenceMap;
-  /** Where "+n more" and "See all" go (team attendance for managers and HR, the directory otherwise). */
-  moreHref: string;
+  /** Optional link in the header, e.g. team attendance for managers and HR. */
+  moreHref?: string;
+  moreLabel?: string;
 }) {
   const groups = Object.fromEntries(PRESENCE_ORDER.map((s) => [s, [] as TeamTodayPerson[]])) as Record<Presence, TeamTodayPerson[]>;
   for (const p of people) groups[presence[p.id] ?? "out"].push(p);
@@ -30,13 +30,15 @@ export function TeamToday({
         <h2 id="team-today-heading" className="flex items-center gap-2 text-base font-bold tracking-tight">
           <Users className="size-4 text-navy" strokeWidth={2} /> {title}
         </h2>
-        <Link href={moreHref} className="text-xs font-bold text-navy/70 hover:text-navy">
-          See all
-        </Link>
+        {moreHref && (
+          <Link href={moreHref} className="text-xs font-bold text-navy/70 hover:text-navy">
+            {moreLabel}
+          </Link>
+        )}
       </div>
 
       {people.length === 0 ? (
-        <p className="mt-3 text-sm text-graphite/60">Nobody to show yet. Your team appears here once HR sets reporting lines.</p>
+        <p className="mt-3 text-sm text-graphite/60">Nobody to show here yet.</p>
       ) : (
         <>
           <ul className="mt-3 grid grid-cols-4 gap-2 text-center">
@@ -58,7 +60,7 @@ export function TeamToday({
                   {PRESENCE[s].label} · {groups[s].length}
                 </p>
                 <ul className="flex flex-wrap gap-1.5">
-                  {groups[s].slice(0, SHOWN_PER_GROUP).map((p) => (
+                  {groups[s].map((p) => (
                     <li key={p.id}>
                       <Link
                         href={`/people/${p.id}`}
@@ -69,13 +71,6 @@ export function TeamToday({
                       </Link>
                     </li>
                   ))}
-                  {groups[s].length > SHOWN_PER_GROUP && (
-                    <li>
-                      <Link href={moreHref} className="flex h-8 items-center rounded-full px-2.5 text-xs font-bold text-navy ring-1 ring-lavender hover:ring-periwinkle">
-                        +{groups[s].length - SHOWN_PER_GROUP} more
-                      </Link>
-                    </li>
-                  )}
                 </ul>
               </div>
             ))}

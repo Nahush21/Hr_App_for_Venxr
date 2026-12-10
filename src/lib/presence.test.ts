@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { teamTodayScope, toPresenceMap } from "./presence";
+import { presenceSummary, teamTodayScope, toPresenceMap } from "./presence";
 
 const people = [
   { id: "ceo", manager_id: null },
@@ -32,5 +32,14 @@ describe("presence", () => {
 
   it("a manager with nobody below falls back to their own team", () => {
     expect([...teamTodayScope({ id: "dev2", role: "manager", manager_id: "lead" }, people)].sort()).toEqual(["dev1", "lead"]);
+  });
+});
+
+describe("presenceSummary", () => {
+  it("counts each status, skipping zeros; people without a status are not checked in", () => {
+    expect(presenceSummary([{ id: "a" }, { id: "b" }, { id: "c" }, { id: "d" }], { a: "office", b: "office", c: "leave" })).toBe(
+      "2 in office · 1 on leave · 1 not checked in",
+    );
+    expect(presenceSummary([], {})).toMatch(/See who/);
   });
 });

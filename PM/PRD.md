@@ -126,7 +126,7 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 - As a manager, I approve or reject it.
 - As HR, I set how many WFH days a month each employee gets.
 - As a manager, I see who is in the office, WFH or on leave today.
-- As anyone, Home shows **Team today** (in office / WFH / on leave / not checked in), and every linked person carries a status dot with a legend (decision-log #21).
+- As anyone, I tap **Company today** on Home to see who is in the office, WFH, on leave or not checked in (everyone, or just my team), and every linked person carries a status dot with a legend (decision-log #21, #23).
 
 **M4 Badges (built after go-live)**
 - As HR, I create badges in Admin → **Create Badges**.
