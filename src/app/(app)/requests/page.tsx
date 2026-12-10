@@ -1,7 +1,7 @@
 import { CalendarDays, House } from "lucide-react";
 import { Card, ComingSoon, PageHeader } from "@/components/ui";
+import { requireFeature } from "@/lib/guards";
 import { formatDays, istYear } from "@/lib/leave";
-import { requireEmployee } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
 type BalanceRow = {
@@ -12,7 +12,7 @@ type BalanceRow = {
 };
 
 export default async function RequestsPage() {
-  const me = await requireEmployee();
+  const { me } = await requireFeature("leave", "wfh");
   const year = istYear();
   const supabase = await createClient();
   const { data, error } = await supabase
@@ -52,10 +52,10 @@ export default async function RequestsPage() {
         )}
       </Card>
 
-      <ComingSoon icon={CalendarDays} title="Apply for leave" step={4}>
+      <ComingSoon icon={CalendarDays} title="Apply for leave" slice="S4">
         Apply for full or half days, see the day count before you submit, and get your manager&apos;s decision in the app.
       </ComingSoon>
-      <ComingSoon icon={House} title="Work from home" step={5}>
+      <ComingSoon icon={House} title="Work from home" slice="S5">
         Request WFH days. Approved days let you check in from anywhere.
       </ComingSoon>
     </div>

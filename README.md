@@ -78,6 +78,16 @@ npm run test:db   # role/RLS checks in supabase/tests against the real database 
 npm run check     # everything above except test:db: run before every commit
 ```
 
+### Database commands
+```bash
+npm run db:migrate -- --status    # which migrations this database has
+npm run db:migrate -- --dry-run   # apply pending + run all checks, then roll back (changes nothing)
+npm run db:migrate                # apply pending migrations for real (each in its own transaction)
+npm run backup                    # export every table to backups/ (git-ignored)
+npm run login-code -- <email>     # testing: sign-in code without email (registered employees only)
+```
+The database in `SUPABASE_DB_URL` is the one affected. Check the project id the command prints before applying.
+
 ## How access is enforced
 
 Roles live in `employees.role`. The database enforces permissions, not just the screens:

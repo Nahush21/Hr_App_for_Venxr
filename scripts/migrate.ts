@@ -1,7 +1,9 @@
 // Applies pending supabase/migrations/*.sql to the database in SUPABASE_DB_URL and
 // records each one in ops.schema_migrations, so staging and production are tracked.
-// Usage: npm run db:migrate            (apply pending)
-//        npm run db:migrate -- --status (list only)
+// Usage: npm run db:migrate             (apply pending)
+//        npm run db:migrate -- --status  (list only)
+//        npm run db:migrate -- --dry-run (apply pending + run every supabase/tests file
+//                                         in ONE transaction, then roll it all back)
 // Each file runs in its own transaction: it applies completely or not at all.
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
@@ -13,6 +15,7 @@ if (!url) {
   process.exit(1);
 }
 const statusOnly = process.argv.includes("--status");
+const dryRun = process.argv.includes("--dry-run");
 const dir = "supabase/migrations";
 const files = readdirSync(dir).filter((f) => f.endsWith(".sql")).sort();
 
@@ -50,6 +53,36 @@ if (statusOnly || pending.length === 0) {
   if (!statusOnly) console.log("Nothing to apply.");
   await db.end();
   process.exit(0);
+}
+
+if (dryRun) {
+  const tests = readdirSync("supabase/tests").filter((f) => f.endsWith(".sql")).sort();
+  const notices: string[] = [];
+  db.on("notice", (n) => notices.push(n.message ?? ""));
+  let failed = false;
+  await db.query("begin");
+  try {
+    for (const f of pending) {
+      await db.query(readFileSync(join(dir, f), "utf8"));
+      console.log(`  dry-run applied ${f}`);
+    }
+    for (const t of tests) {
+      // Test files wrap themselves in begin/rollback; here they share the outer transaction.
+      const sql = readFileSync(join("supabase/tests", t), "utf8").replace(/^\s*(begin|rollback);\s*$/gim, "");
+      notices.length = 0;
+      await db.query(`savepoint t; ${sql}; reset role; rollback to savepoint t;`);
+      console.log(`  ${notices.includes("ALL CHECKS PASSED") ? "✓" : "✗ (no ALL CHECKS PASSED)"} ${t}`);
+      if (!notices.includes("ALL CHECKS PASSED")) failed = true;
+    }
+  } catch (err) {
+    failed = true;
+    console.error(`  ✗ ${(err as Error).message}`);
+  } finally {
+    await db.query("rollback");
+    await db.end();
+  }
+  console.log(failed ? "DRY RUN FAILED — nothing was changed." : "DRY RUN PASSED — nothing was changed. Apply for real with: npm run db:migrate");
+  process.exit(failed ? 1 : 0);
 }
 
 for (const f of pending) {

@@ -1,0 +1,62 @@
+// Location rules shared by screens and tests. The database re-checks everything.
+
+export const RADIUS_MIN_M = 25;
+export const RADIUS_MAX_M = 5000;
+
+export type OfficeInput = { name: string; latitude: number; longitude: number; radius_m: number };
+
+/** Validates the office form. Returns the cleaned office or a list of problems. */
+export function parseOffice(raw: Record<string, unknown>): { office?: OfficeInput; errors: string[] } {
+  const errors: string[] = [];
+  const name = String(raw.name ?? "").trim();
+  const latitude = Number(raw.latitude);
+  const longitude = Number(raw.longitude);
+  const radius = Number(raw.radius_m);
+
+  if (!name) errors.push("Give the office a name.");
+  if (raw.latitude === "" || !Number.isFinite(latitude) || latitude < -90 || latitude > 90) {
+    errors.push("Latitude must be a number between -90 and 90.");
+  }
+  if (raw.longitude === "" || !Number.isFinite(longitude) || longitude < -180 || longitude > 180) {
+    errors.push("Longitude must be a number between -180 and 180.");
+  }
+  if (!Number.isInteger(radius) || radius < RADIUS_MIN_M || radius > RADIUS_MAX_M) {
+    errors.push(`Radius must be a whole number of metres from ${RADIUS_MIN_M} to ${RADIUS_MAX_M}.`);
+  }
+  if (errors.length) return { errors };
+  return { office: { name, latitude, longitude, radius_m: radius }, errors };
+}
+
+/** Great-circle distance in metres. */
+export function distanceMetres(a: { lat: number; lng: number }, b: { lat: number; lng: number }): number {
+  const R = 6371000;
+  const rad = (d: number) => (d * Math.PI) / 180;
+  const dLat = rad(b.lat - a.lat);
+  const dLng = rad(b.lng - a.lng);
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(h));
+}
+
+export function formatDistance(metres: number): string {
+  return metres < 1000 ? `${Math.round(metres)} m` : `${(metres / 1000).toFixed(1)} km`;
+}
+
+export type GeoErrorKind = "denied" | "unavailable" | "timeout" | "unsupported" | "insecure";
+
+/** What to tell the user when the phone can't give a location. */
+export function geoErrorMessage(kind: GeoErrorKind, isIos: boolean): string {
+  switch (kind) {
+    case "denied":
+      return isIos
+        ? "Location is blocked. Open Settings → Privacy & Security → Location Services → Safari Websites → While Using, then try again."
+        : "Location is blocked. Tap the lock icon next to the address (or Settings → Apps → Chrome → Permissions → Location) and allow it, then try again.";
+    case "unavailable":
+      return "Your phone couldn't find its location. Turn on Location (GPS) and try again near a window.";
+    case "timeout":
+      return "Finding your location took too long. Move near a window and try again.";
+    case "insecure":
+      return "Location only works on the secure (https) version of the app.";
+    case "unsupported":
+      return "This browser can't share location. Open the app in Chrome (Android) or Safari (iPhone).";
+  }
+}

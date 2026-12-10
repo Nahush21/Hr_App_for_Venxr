@@ -10,6 +10,7 @@ This map covers **in what order, how each slice is proved, and when it's cut**. 
 3. **A feature that isn't green stays switched off.** Each slice has a feature flag: the default is in `src/lib/features.ts`, and the live value is in the database, where a super-admin can switch it in Admin **without a redeploy**. Its nav entry, cards and pages are hidden until its gate passes. An unfinished slice can be merged safely, but users never see a half-working screen. A broken feature can be switched off in seconds.
 4. **Every change re-runs all earlier tests.** `npm run test:db` runs every SQL check file, old ones included. A slice that breaks an earlier one isn't done.
 5. **Bugs get a test first.** Reproduce it in a unit or SQL test, see it fail, then fix it.
+6. **The super-admin can do almost everything** (PRD §2 #6). Every admin permission also passes for `super_admin`, which additionally owns company setup: offices, roles, feature switches. Every slice's SQL checks include a super-admin "allowed" case. The only exceptions are the integrity rules that bind everyone: nobody approves their own request, and nobody edits audit history.
 
 ## Flow for each slice
 

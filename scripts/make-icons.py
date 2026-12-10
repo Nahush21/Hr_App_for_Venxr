@@ -27,3 +27,5 @@ icon(192, 0.12).save(out / "icon-192.png")
 icon(512, 0.12).save(out / "icon-512.png")
 icon(512, 0.22).save(out / "icon-maskable-512.png")
 icon(180, 0.12).save(out / "apple-touch-icon.png")
+# Browser-tab icon (replaces the Next.js default).
+icon(64, 0.08).convert("RGBA").save(Path("src/app/favicon.ico"), sizes=[(16, 16), (32, 32), (48, 48), (64, 64)])

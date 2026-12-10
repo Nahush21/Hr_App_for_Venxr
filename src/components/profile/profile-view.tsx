@@ -35,11 +35,6 @@ export function ProfileView({ person, manager, reports }: { person: Employee; ma
           <PeopleList people={reports} />
         </Card>
       )}
-
-      <Card>
-        <h2 className="font-bold">Badges</h2>
-        <p className="mt-1 text-sm text-graphite/70">Badges awarded to {person.full_name.split(" ")[0]} will appear here (build step 6).</p>
-      </Card>
     </div>
   );
 }
