@@ -1,36 +1,56 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
+import { Cake, CalendarClock, ChevronRight, Clock, Laptop, Receipt, Users } from "lucide-react";
+import { Chip } from "@/components/ui";
+import { formatDuration } from "@/lib/attendance";
 import { monthGrid, monthTitle } from "@/lib/calendar";
-import type { LeaveDay } from "@/lib/dashboard-server";
-import { describeDates, type Half } from "@/lib/requests";
+import type { CalendarDayDetail, CalendarRequestItem } from "@/lib/dashboard-server";
+import { CATEGORY_LABEL, EXPENSE_STATUS, formatInr } from "@/lib/expenses";
+import { formatDate, formatTime } from "@/lib/format";
+import { describeDates, STATUS_CHIP, type Half } from "@/lib/requests";
 
 export type UpcomingLeave = { id: string; start: string; end: string; half: Half; label: string; pending: boolean };
 
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
-/** Clean month-at-a-glance calendar matching the Venxr dashboard design. */
+/** Interactive month-at-a-glance calendar: tap any date to view hours worked, leave/WFH, expenses, birthdays, and manager meetings. */
 export function MonthCalendar({
   year,
   month,
   today,
-  leave,
+  days,
   upcoming,
 }: {
   year: number;
   month: number;
   today: string;
-  leave: Map<string, LeaveDay>;
+  days: Record<string, CalendarDayDetail>;
   upcoming: UpcomingLeave[];
 }) {
+  const [selected, setSelected] = useState<string>(today);
+  const detail = days[selected];
+
   return (
     <section className="rounded-[1.75rem] bg-white p-5 shadow-venxr ring-1 ring-lavender/90">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-base font-bold tracking-tight">{monthTitle(year, month)}</h2>
-        <div className="flex items-center gap-3.5 text-xs font-medium text-graphite/70">
-          <span className="inline-flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-periwinkle" aria-hidden /> Leave
+        <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-medium text-graphite/70">
+          <span className="inline-flex items-center gap-1">
+            <span className="size-2 rounded-full bg-periwinkle" aria-hidden /> Leave
           </span>
-          <span className="inline-flex items-center gap-1.5">
-            <span className="size-2.5 rounded-full bg-amber" aria-hidden /> Pending
+          <span className="inline-flex items-center gap-1">
+            <span className="size-2 rounded-full bg-lilac" aria-hidden /> WFH
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="size-2 rounded-full bg-amber" aria-hidden /> Pending
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="size-2 rounded-full bg-emerald" aria-hidden /> Worked
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="size-2 rounded-full bg-navy" aria-hidden /> Expense
           </span>
         </div>
       </div>
@@ -49,8 +69,17 @@ export function MonthCalendar({
           {monthGrid(year, month).map((week, w) => (
             <tr key={w}>
               {week.map((day, i) => (
-                <td key={i} className="py-1">
-                  {day && <DayCell day={day} isToday={day === today} weekend={i >= 5} leave={leave.get(day)} />}
+                <td key={i} className="py-0.5">
+                  {day && (
+                    <DayCell
+                      day={day}
+                      isToday={day === today}
+                      isSelected={day === selected}
+                      weekend={i >= 5}
+                      detail={days[day]}
+                      onSelect={() => setSelected(day)}
+                    />
+                  )}
                 </td>
               ))}
             </tr>
@@ -58,8 +87,152 @@ export function MonthCalendar({
         </tbody>
       </table>
 
+      {/* Clicked Day Detail Drawer */}
+      <div className="mt-4 rounded-2xl bg-arctic/85 p-4 ring-1 ring-lavender">
+        <div className="flex items-center justify-between gap-2 border-b border-lavender/80 pb-2.5">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-navy/55">Day summary</p>
+            <h3 className="text-sm font-bold text-navy">
+              {formatDate(`${selected}T00:00:00+05:30`, { weekday: "long", day: "numeric", month: "short", year: "numeric" })}
+            </h3>
+          </div>
+          {selected === today ? (
+            <Chip tone="neutral">Today</Chip>
+          ) : (
+            <button
+              type="button"
+              onClick={() => setSelected(today)}
+              className="rounded-full bg-white px-2.5 py-1 text-[11px] font-bold text-navy ring-1 ring-lavender transition-colors hover:bg-lavender/50"
+            >
+              Jump to today
+            </button>
+          )}
+        </div>
+
+        <div className="mt-3 flex flex-col gap-3 text-xs">
+          {/* 1. Work hours & sessions */}
+          <div className="rounded-xl bg-white p-3 ring-1 ring-lavender/75">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-bold text-navy">
+                <Clock className="size-3.5 text-emerald" strokeWidth={2.2} /> Work logged
+              </span>
+              <span className="font-heading text-sm font-bold text-navy tabular-nums">
+                {detail && detail.totalMinutes > 0 ? formatDuration(detail.totalMinutes) : "0m"}
+              </span>
+            </div>
+            {detail && detail.sessions.length > 0 ? (
+              <ul className="mt-2 space-y-1 border-t border-lavender/60 pt-2">
+                {detail.sessions.map((s) => (
+                  <li key={s.id} className="flex items-center justify-between gap-2 text-[11px] text-graphite/75">
+                    <span>
+                      {formatTime(s.checkInAt)} – {s.status === "open" ? "now" : formatTime(s.checkOutAt)} ·{" "}
+                      {s.mode === "wfh" ? "WFH" : s.officeName ?? "Office"}
+                    </span>
+                    <span className="font-semibold text-navy tabular-nums">
+                      {s.status === "missed_punch" ? (
+                        <Link href={`/attendance?fix=${selected}#fix`} className="text-[#a3202a] underline">
+                          Missed · Fix
+                        </Link>
+                      ) : (
+                        formatDuration(
+                          s.status === "open"
+                            ? Math.max(0, Math.floor((Date.now() - Date.parse(s.checkInAt)) / 60000))
+                            : s.minutes,
+                        )
+                      )}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1 text-[11px] text-graphite/55">No check-in recorded for this date.</p>
+            )}
+          </div>
+
+          {/* 2. Leave & WFH */}
+          {detail && detail.requests.length > 0 && (
+            <div className="rounded-xl bg-white p-3 ring-1 ring-lavender/75">
+              <p className="mb-1.5 inline-flex items-center gap-1.5 font-bold text-navy">
+                <Laptop className="size-3.5 text-lilac" strokeWidth={2.2} /> Leave &amp; WFH
+              </p>
+              <ul className="space-y-1.5">
+                {detail.requests.map((r) => (
+                  <li key={`${r.id}-${r.kind}`}>
+                    <Link
+                      href={`/requests/${r.id}`}
+                      className="flex items-center justify-between gap-2 rounded-lg py-0.5 text-[11px] hover:underline"
+                    >
+                      <span className="font-semibold text-navy">
+                        {r.label}
+                        {r.half ? ` (${r.half} half)` : ""}
+                      </span>
+                      <span className="flex items-center gap-1">
+                        <Chip tone={STATUS_CHIP[r.status].tone}>{STATUS_CHIP[r.status].label}</Chip>
+                        <ChevronRight className="size-3 text-navy/50" />
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+          {/* 3. Expenses on this day */}
+          <div className="rounded-xl bg-white p-3 ring-1 ring-lavender/75">
+            <div className="flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 font-bold text-navy">
+                <Receipt className="size-3.5 text-navy" strokeWidth={2.2} /> Expenses
+              </span>
+              {detail && detail.expenses.length > 0 && (
+                <span className="font-heading text-xs font-bold text-navy tabular-nums">
+                  {formatInr(detail.expenses.reduce((sum, e) => sum + e.amount, 0))}
+                </span>
+              )}
+            </div>
+            {detail && detail.expenses.length > 0 ? (
+              <ul className="mt-2 space-y-1.5 border-t border-lavender/60 pt-2">
+                {detail.expenses.map((ex) => (
+                  <li key={ex.id}>
+                    <Link href={`/expenses/${ex.id}`} className="flex items-center justify-between gap-2 text-[11px] hover:underline">
+                      <span className="min-w-0 truncate text-graphite/80">
+                        <strong className="text-navy">{CATEGORY_LABEL[ex.category]}</strong> · {ex.description}
+                      </span>
+                      <span className="flex shrink-0 items-center gap-1.5">
+                        <Chip tone={EXPENSE_STATUS[ex.status].tone}>{EXPENSE_STATUS[ex.status].label}</Chip>
+                        <span className="font-bold text-navy tabular-nums">{formatInr(ex.amount)}</span>
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <p className="mt-1 text-[11px] text-graphite/55">No expenses claimed on this day.</p>
+            )}
+          </div>
+
+          {/* 4. Birthdays & Manager Meetings */}
+          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+            <div className="rounded-xl bg-white p-3 ring-1 ring-lavender/75">
+              <p className="inline-flex items-center gap-1.5 font-bold text-navy">
+                <Cake className="size-3.5 text-coral" strokeWidth={2.2} /> Birthdays
+              </p>
+              <p className="mt-1 text-[11px] text-graphite/55">No team birthdays recorded.</p>
+            </div>
+            <div className="rounded-xl bg-white p-3 ring-1 ring-lavender/75">
+              <p className="inline-flex items-center gap-1.5 font-bold text-navy">
+                <Users className="size-3.5 text-navy" strokeWidth={2.2} /> Manager meetings
+              </p>
+              <p className="mt-1 text-[11px] text-graphite/55">No meetings scheduled.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
       {upcoming.length > 0 && (
         <ul className="mt-4 flex flex-col gap-2 border-t border-lavender/80 pt-3.5 text-xs">
+          <li className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-navy/55">
+            <CalendarClock className="size-3.5" strokeWidth={2} /> Upcoming requests
+          </li>
           {upcoming.map((u) => (
             <li key={u.id}>
               <Link href={`/requests/${u.id}`} className="flex items-center gap-2.5 rounded-xl px-1 py-1 transition-colors hover:bg-arctic">
@@ -78,25 +251,59 @@ export function MonthCalendar({
   );
 }
 
-function DayCell({ day, isToday, weekend, leave }: { day: string; isToday: boolean; weekend: boolean; leave?: LeaveDay }) {
+function DayCell({
+  day,
+  isToday,
+  isSelected,
+  weekend,
+  detail,
+  onSelect,
+}: {
+  day: string;
+  isToday: boolean;
+  isSelected: boolean;
+  weekend: boolean;
+  detail?: CalendarDayDetail;
+  onSelect: () => void;
+}) {
   const n = Number(day.slice(8));
-  const style = isToday
+  const reqs: CalendarRequestItem[] = detail?.requests ?? [];
+  const hasApprovedLeave = reqs.some((r) => r.kind === "leave" && r.status === "approved");
+  const hasApprovedWfh = reqs.some((r) => r.kind === "wfh" && r.status === "approved");
+  const hasPending = reqs.some((r) => r.status === "pending");
+  const worked = (detail?.totalMinutes ?? 0) > 0;
+  const hasExpense = (detail?.expenses.length ?? 0) > 0;
+
+  const pillStyle = isToday
     ? "bg-navy font-bold text-white"
-    : leave?.status === "approved"
+    : hasApprovedLeave
       ? "bg-lavender font-bold text-navy"
-      : leave?.status === "pending"
-        ? "bg-amber/25 font-bold text-navy"
-        : weekend
-          ? "text-graphite/40"
-          : "font-medium text-graphite";
-  const label = [isToday && "today", leave && `${leave.status} leave${leave.half ? ` (${leave.half} half)` : ""}`].filter(Boolean).join(", ");
+      : hasApprovedWfh
+        ? "bg-lilac/35 font-bold text-navy"
+        : hasPending
+          ? "bg-amber/25 font-bold text-navy"
+          : weekend
+            ? "text-graphite/40"
+            : "font-medium text-graphite hover:bg-arctic";
+
+  const selectedRing = isSelected && !isToday ? "ring-2 ring-navy" : isSelected && isToday ? "ring-2 ring-sky ring-offset-1" : "";
+
   return (
-    <span
-      className={`mx-auto flex size-8 items-center justify-center rounded-full tabular-nums ${style}`}
-      aria-label={label ? `${n}, ${label}` : undefined}
+    <button
+      type="button"
+      onClick={onSelect}
+      aria-pressed={isSelected}
       aria-current={isToday ? "date" : undefined}
+      className="group mx-auto flex flex-col items-center py-0.5 focus:outline-none"
     >
-      {n}
-    </span>
+      <span className={`flex size-8 items-center justify-center rounded-full tabular-nums transition-all ${pillStyle} ${selectedRing}`}>
+        {n}
+      </span>
+      <span className="mt-0.5 flex h-1.5 items-center gap-0.5" aria-hidden>
+        {worked && <span className="size-1 rounded-full bg-emerald" />}
+        {hasExpense && <span className="size-1 rounded-full bg-navy" />}
+        {hasApprovedWfh && hasApprovedLeave && <span className="size-1 rounded-full bg-lilac" />}
+      </span>
+    </button>
   );
 }

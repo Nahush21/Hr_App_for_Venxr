@@ -49,13 +49,13 @@ export function LoginForm() {
 
   return (
     <main className="relative flex min-h-dvh items-center overflow-hidden bg-[linear-gradient(125deg,#fbfcff_0%,#f1f4fe_48%,#e1e8ff_100%)] px-6 py-10 sm:px-10">
-      {/* Large soft Venxr symbol watermark on the right */}
+      {/* Large soft Venxr symbol watermark behind & beyond the sign-in card */}
       <div
-        className="pointer-events-none absolute right-[4%] top-1/2 hidden -translate-y-1/2 select-none md:block lg:right-[8%]"
+        className="pointer-events-none absolute -right-14 top-[44%] z-0 -translate-y-1/2 select-none sm:right-[4%] sm:top-1/2 lg:right-[8%]"
         aria-hidden
       >
         <div
-          className="size-[340px] bg-[#b9c8fb]/55 lg:size-[430px]"
+          className="size-[300px] bg-[#b9c8fb]/55 sm:size-[380px] lg:size-[460px]"
           style={{
             WebkitMaskImage: "url('/brand/venxr-mark-lg.png')",
             maskImage: "url('/brand/venxr-mark-lg.png')",

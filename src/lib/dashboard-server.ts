@@ -1,10 +1,44 @@
 import "server-only";
+import type { ExpenseCategory, ExpenseStatus } from "./expenses";
 import type { Half, RequestStatus } from "./requests";
 import type { RequestRow } from "./requests-server";
 import { createClient } from "./supabase/server";
 
 export type BalanceSummary = { typeId: string; name: string; available: number };
 export type LeaveDay = { status: Extract<RequestStatus, "approved" | "pending">; half: Half };
+
+export type CalendarRequestItem = {
+  id: string;
+  kind: "leave" | "wfh";
+  status: Extract<RequestStatus, "approved" | "pending">;
+  half: Half;
+  label: string;
+};
+
+export type CalendarSessionItem = {
+  id: string;
+  mode: "office" | "wfh";
+  status: string;
+  minutes: number;
+  checkInAt: string;
+  checkOutAt: string | null;
+  officeName: string | null;
+};
+
+export type CalendarExpenseItem = {
+  id: string;
+  category: ExpenseCategory;
+  amount: number;
+  description: string;
+  status: ExpenseStatus;
+};
+
+export type CalendarDayDetail = {
+  requests: CalendarRequestItem[];
+  sessions: CalendarSessionItem[];
+  totalMinutes: number;
+  expenses: CalendarExpenseItem[];
+};
 
 type BalanceRow = {
   leave_type_id: string;
@@ -55,4 +89,124 @@ export async function getMyLeaveDays(employeeId: string, from: string, to: strin
     days.set(row.day, { status, half: row.half });
   }
   return days;
+}
+
+/** Per-day attendance sessions, leave, WFH, and expenses for the visible month (plain serializable map). */
+export async function getMonthCalendarDetails(
+  employeeId: string,
+  from: string,
+  to: string,
+  opts: { attendance: boolean; leave: boolean; wfh: boolean; expenses: boolean },
+): Promise<Record<string, CalendarDayDetail>> {
+  const supabase = await createClient();
+  const kinds: ("leave" | "wfh")[] = [opts.leave && "leave", opts.wfh && "wfh"].filter(Boolean) as ("leave" | "wfh")[];
+
+  type ReqDayRow = {
+    day: string;
+    half: Half;
+    requests:
+      | { id: string; kind: "leave" | "wfh"; status: "approved" | "pending"; leave_types: { name: string } | { name: string }[] | null }
+      | { id: string; kind: "leave" | "wfh"; status: "approved" | "pending"; leave_types: { name: string } | { name: string }[] | null }[];
+  };
+  type SessionRow = {
+    id: string;
+    work_date: string;
+    mode: "office" | "wfh";
+    status: string;
+    minutes: number;
+    check_in_at: string;
+    check_out_at: string | null;
+    offices: { name: string } | { name: string }[] | null;
+  };
+  type ClaimRow = {
+    id: string;
+    category: ExpenseCategory;
+    amount: number;
+    expense_date: string;
+    description: string;
+    status: ExpenseStatus;
+  };
+
+  const [reqRes, attRes, expRes] = await Promise.all([
+    kinds.length > 0
+      ? supabase
+          .from("request_days")
+          .select("day,half,requests!inner(id,kind,status,requester_id,leave_types(name))")
+          .eq("requests.requester_id", employeeId)
+          .in("requests.kind", kinds)
+          .in("requests.status", ["approved", "pending"])
+          .gte("day", from)
+          .lte("day", to)
+          .returns<ReqDayRow[]>()
+      : Promise.resolve({ data: [] as ReqDayRow[] }),
+    opts.attendance
+      ? supabase
+          .from("attendance_sessions")
+          .select("id,work_date,mode,status,minutes,check_in_at,check_out_at,offices(name)")
+          .eq("employee_id", employeeId)
+          .gte("work_date", from)
+          .lte("work_date", to)
+          .order("check_in_at", { ascending: true })
+          .returns<SessionRow[]>()
+      : Promise.resolve({ data: [] as SessionRow[] }),
+    opts.expenses
+      ? supabase
+          .from("expense_claims")
+          .select("id,category,amount,expense_date,description,status")
+          .eq("employee_id", employeeId)
+          .gte("expense_date", from)
+          .lte("expense_date", to)
+          .order("created_at", { ascending: true })
+          .returns<ClaimRow[]>()
+      : Promise.resolve({ data: [] as ClaimRow[] }),
+  ]);
+
+  const byDay: Record<string, CalendarDayDetail> = {};
+  const ensure = (day: string): CalendarDayDetail =>
+    (byDay[day] ??= { requests: [], sessions: [], totalMinutes: 0, expenses: [] });
+
+  for (const row of reqRes.data ?? []) {
+    const req = Array.isArray(row.requests) ? row.requests[0] : row.requests;
+    if (!req) continue;
+    const lt = Array.isArray(req.leave_types) ? req.leave_types[0] : req.leave_types;
+    const label = req.kind === "wfh" ? "Work from home" : `${lt?.name ?? "Leave"} leave`;
+    ensure(row.day).requests.push({
+      id: req.id,
+      kind: req.kind,
+      status: req.status,
+      half: row.half,
+      label,
+    });
+  }
+
+  for (const s of attRes.data ?? []) {
+    const office = Array.isArray(s.offices) ? s.offices[0] : s.offices;
+    const entry = ensure(s.work_date);
+    entry.sessions.push({
+      id: s.id,
+      mode: s.mode,
+      status: s.status,
+      minutes: s.minutes,
+      checkInAt: s.check_in_at,
+      checkOutAt: s.check_out_at,
+      officeName: office?.name ?? null,
+    });
+    if (s.status === "closed" || s.status === "regularised") {
+      entry.totalMinutes += s.minutes;
+    } else if (s.status === "open") {
+      entry.totalMinutes += Math.max(0, Math.floor((Date.now() - Date.parse(s.check_in_at)) / 60000));
+    }
+  }
+
+  for (const c of expRes.data ?? []) {
+    ensure(c.expense_date).expenses.push({
+      id: c.id,
+      category: c.category,
+      amount: Number(c.amount),
+      description: c.description,
+      status: c.status,
+    });
+  }
+
+  return byDay;
 }

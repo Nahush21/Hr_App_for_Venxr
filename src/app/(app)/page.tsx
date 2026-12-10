@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, ChevronRight, ClipboardCheck, FileText, Laptop, Network, Settings, Users } from "lucide-react";
+import { ChevronRight, ClipboardCheck, Settings, Users } from "lucide-react";
 import { CheckInCard } from "@/components/check-in-card";
 import { LeaveBalanceStrip } from "@/components/dashboard/leave-balance-strip";
 import { MonthCalendar } from "@/components/dashboard/month-calendar";
@@ -7,8 +7,8 @@ import { HomeHero } from "@/components/home-hero";
 import { Card } from "@/components/ui";
 import { getMyAttendance, hasWfhToday } from "@/lib/attendance-server";
 import { monthBounds } from "@/lib/calendar";
-import { getLeaveSummary, getMyLeaveDays } from "@/lib/dashboard-server";
-import { getFeatureFlags, isVisible, type Feature } from "@/lib/features";
+import { getLeaveSummary, getMonthCalendarDetails } from "@/lib/dashboard-server";
+import { getFeatureFlags, isVisible } from "@/lib/features";
 import { istDate } from "@/lib/format";
 import { unreadCount } from "@/lib/notifications-server";
 import { getMyRequests } from "@/lib/requests-server";
@@ -16,29 +16,31 @@ import { can } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
 
-const QUICK_ACTIONS: { href: string; label: string; icon: typeof Users; feature?: Feature }[] = [
-  { href: "/leave", label: "Apply leave", icon: CalendarDays, feature: "leave" },
-  { href: "/wfh", label: "Request WFH", icon: Laptop, feature: "wfh" },
-  { href: "/org", label: "Org chart", icon: Network },
-  { href: "/documents", label: "Documents", icon: FileText },
-];
-
 export default async function HomePage() {
   const [me, flags] = await Promise.all([requireEmployee(), getFeatureFlags()]);
-  const requestsOn = isVisible(flags, "leave", me.role) || isVisible(flags, "wfh", me.role);
-  const [attendance, pending] = await Promise.all([
-    isVisible(flags, "attendance", me.role) ? getMyAttendance(me.id, 0) : Promise.resolve({ today: [] }),
-    requestsOn || isVisible(flags, "expenses", me.role) ? pendingApprovals() : Promise.resolve(0),
-  ]);
+  const showAttendance = isVisible(flags, "attendance", me.role);
   const showLeave = isVisible(flags, "leave", me.role);
+  const showWfh = isVisible(flags, "wfh", me.role);
+  const showExpenses = isVisible(flags, "expenses", me.role);
+  const requestsOn = showLeave || showWfh;
+
   const today = istDate();
   const month = monthBounds(today);
-  const [wfhToday, unread, myLeave, leaveDays] = await Promise.all([
-    isVisible(flags, "wfh", me.role) ? hasWfhToday(me.id) : Promise.resolve(false),
+
+  const [attendance, pending, wfhToday, unread, myLeave, calendarDays] = await Promise.all([
+    showAttendance ? getMyAttendance(me.id, 0) : Promise.resolve({ today: [] }),
+    requestsOn || showExpenses ? pendingApprovals() : Promise.resolve(0),
+    showWfh ? hasWfhToday(me.id) : Promise.resolve(false),
     unreadCount(),
     showLeave ? getMyRequests(me.id, "leave") : Promise.resolve([]),
-    showLeave ? getMyLeaveDays(me.id, month.from, month.to) : Promise.resolve(new Map()),
+    getMonthCalendarDetails(me.id, month.from, month.to, {
+      attendance: showAttendance,
+      leave: showLeave,
+      wfh: showWfh,
+      expenses: showExpenses,
+    }),
   ]);
+
   const balances = showLeave ? await getLeaveSummary(me.id, month.year, myLeave) : [];
   const upcoming = myLeave
     .filter((r) => (r.status === "approved" || r.status === "pending") && r.end_date >= today)
@@ -52,8 +54,7 @@ export default async function HomePage() {
       label: `${r.leave_type?.name ?? "Leave"} leave`,
       pending: r.status === "pending",
     }));
-  const actions = QUICK_ACTIONS.filter((a) => !a.feature || isVisible(flags, a.feature, me.role));
-  const showCheckIn = isVisible(flags, "attendance", me.role);
+
   const hasShortcuts = pending > 0 || can(me.role, "viewTeam") || can(me.role, "manageEmployees");
 
   return (
@@ -63,7 +64,7 @@ export default async function HomePage() {
         designation={me.designation}
         photoUrl={me.photo_url}
         unread={unread}
-        roomForCard={showCheckIn}
+        roomForCard={showAttendance}
         extras={{
           team: can(me.role, "viewTeam"),
           approvals: requestsOn && can(me.role, "approveRequests"),
@@ -74,7 +75,7 @@ export default async function HomePage() {
 
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6">
         <div className="flex flex-col gap-4 lg:col-span-7">
-          {showCheckIn && (
+          {showAttendance && (
             <div className="relative z-[1] -mt-24 lg:mt-0">
               <CheckInCard sessions={attendance.today} consentAt={me.location_consent_at} wfhToday={wfhToday} />
             </div>
@@ -85,21 +86,6 @@ export default async function HomePage() {
               <LeaveBalanceStrip balances={balances} />
             </div>
           )}
-
-          <div className="grid grid-cols-4 gap-2.5">
-            {actions.map(({ href, label, icon: Icon }) => (
-              <Link
-                key={label}
-                href={href}
-                className="group flex flex-col items-center gap-2 rounded-3xl bg-white p-3 text-center shadow-venxr ring-1 ring-lavender/90 transition-all hover:-translate-y-0.5 hover:ring-periwinkle"
-              >
-                <span className="flex size-11 items-center justify-center rounded-2xl bg-lavender/75 text-navy transition-colors group-hover:bg-navy group-hover:text-white">
-                  <Icon className="size-5" strokeWidth={1.9} />
-                </span>
-                <span className="text-[11px] font-semibold leading-tight text-graphite">{label}</span>
-              </Link>
-            ))}
-          </div>
 
           {hasShortcuts && (
             <div className="flex flex-col gap-3">
@@ -122,14 +108,14 @@ export default async function HomePage() {
           )}
         </div>
 
-        {showLeave && (
-          <div className="flex flex-col gap-4 lg:col-span-5">
+        <div className="flex flex-col gap-4 lg:col-span-5">
+          {showLeave && (
             <div className="hidden lg:block">
               <LeaveBalanceStrip balances={balances} />
             </div>
-            <MonthCalendar year={month.year} month={month.month} today={today} leave={leaveDays} upcoming={upcoming} />
-          </div>
-        )}
+          )}
+          <MonthCalendar year={month.year} month={month.month} today={today} days={calendarDays} upcoming={upcoming} />
+        </div>
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CalendarRange, Clock, Home } from "lucide-react";
@@ -15,13 +16,40 @@ const ITEMS = [
   },
 ];
 
-/** Deep Navy mobile bottom bar with Sky Blue active pill; hidden on desktop (`lg+`). */
+/** Deep Navy mobile bottom bar that hides on scroll down and reappears on scroll up; hidden on desktop (`lg+`). */
 export function BottomNav({ hidden = [] }: { hidden?: string[] }) {
   const pathname = usePathname();
+  const [visible, setVisible] = useState(true);
+  const lastY = useRef(0);
+
+  useEffect(() => {
+    setVisible(true);
+    lastY.current = Math.max(window.scrollY, 0);
+
+    const onScroll = () => {
+      const y = Math.max(window.scrollY, 0);
+      if (y < 24) {
+        setVisible(true);
+        lastY.current = y;
+        return;
+      }
+      const delta = y - lastY.current;
+      if (Math.abs(delta) < 8) return;
+      setVisible(delta < 0);
+      lastY.current = y;
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [pathname]);
+
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-20 rounded-t-[1.75rem] bg-navy px-4 pb-[calc(env(safe-area-inset-bottom)+0.65rem)] pt-2.5 shadow-[0_-8px_30px_rgba(5,5,69,0.18)] lg:hidden"
+      aria-hidden={!visible}
+      className={`fixed inset-x-0 bottom-0 z-20 rounded-t-[1.75rem] bg-navy px-4 pb-[calc(env(safe-area-inset-bottom)+0.65rem)] pt-2.5 shadow-[0_-8px_30px_rgba(5,5,69,0.18)] transition-transform duration-300 ease-out lg:hidden ${
+        visible ? "translate-y-0" : "pointer-events-none translate-y-[calc(100%+1.5rem)]"
+      }`}
     >
       <ul className="mx-auto grid max-w-md grid-cols-3 items-center gap-2">
         {ITEMS.filter((item) => !hidden.includes(item.href)).map(({ href, label, icon: Icon, match }) => {
@@ -30,6 +58,7 @@ export function BottomNav({ hidden = [] }: { hidden?: string[] }) {
             <li key={href}>
               <Link
                 href={href}
+                tabIndex={visible ? undefined : -1}
                 aria-current={active ? "page" : undefined}
                 className={`flex flex-col items-center justify-center gap-0.5 rounded-full py-2 text-xs transition-all duration-150 ${
                   active

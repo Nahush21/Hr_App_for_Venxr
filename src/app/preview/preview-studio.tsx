@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
   ArrowRight,
   Award,
   Bell,
-  CalendarDays,
+  Cake,
   CalendarRange,
   Camera,
   CheckCircle2,
@@ -18,7 +18,6 @@ import {
   FileText,
   Home,
   ImagePlus,
-  Laptop,
   Lock,
   LogOut,
   Mail,
@@ -27,6 +26,7 @@ import {
   MessagesSquare,
   Monitor,
   Network,
+  Receipt,
   RefreshCw,
   Search,
   Settings,
@@ -38,11 +38,12 @@ import {
   X,
 } from "lucide-react";
 import { Logo } from "@/components/logo";
+import { OrgTree, type OrgPerson } from "@/components/org-tree";
 import { Avatar, Card, Chip } from "@/components/ui";
 
 type Mode = "live" | "sandbox";
 type LayoutMode = "parallel" | "android-grid";
-type SandboxScreen = "dashboard" | "login" | "attendance" | "requests" | "sidebar" | "team";
+type SandboxScreen = "dashboard" | "login" | "attendance" | "requests" | "org" | "sidebar" | "team";
 type RoleKey = "employee" | "manager" | "admin";
 
 const LIVE_ROUTES = [
@@ -65,8 +66,18 @@ const SANDBOX_SCREENS: { key: SandboxScreen; label: string }[] = [
   { key: "login", label: "Login" },
   { key: "attendance", label: "Attendance" },
   { key: "requests", label: "Requests" },
+  { key: "org", label: "Org Chart" },
   { key: "sidebar", label: "Sidebar Drawer" },
   { key: "team", label: "Team & Approvals" },
+];
+
+const SAMPLE_ORG: OrgPerson[] = [
+  { id: "1", full_name: "Nahush Kale", designation: "Founder & CEO", department: "Leadership", email: "nahush@venxr.com", phone: "+91 98220 10001", photo_url: null, manager_id: null },
+  { id: "2", full_name: "Neha Joshi", designation: "Engineering Lead", department: "Engineering", email: "neha@venxr.com", phone: "+91 98220 10002", photo_url: null, manager_id: "1" },
+  { id: "3", full_name: "Priya Deshmukh", designation: "People & HR", department: "Operations", email: "priya@venxr.com", phone: "+91 98220 10003", photo_url: null, manager_id: "1" },
+  { id: "4", full_name: "Harshal Nimje", designation: "Product Engineer", department: "Engineering", email: "harshal@venxr.com", phone: "+91 98220 10004", photo_url: null, manager_id: "2" },
+  { id: "5", full_name: "Rohan Sharma", designation: "Frontend Engineer", department: "Engineering", email: "rohan@venxr.com", phone: "+91 98220 10005", photo_url: null, manager_id: "2" },
+  { id: "6", full_name: "Aarav Kulkarni", designation: "HR Coordinator", department: "Operations", email: "aarav@venxr.com", phone: "+91 98220 10006", photo_url: null, manager_id: "3" },
 ];
 
 export function PreviewStudio() {
@@ -376,12 +387,13 @@ function AndroidFrame({ children, urlLabel }: { children: React.ReactNode; urlLa
 function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewport: "mobile" | "desktop"; role: RoleKey }) {
   const [checkedIn, setCheckedIn] = useState(true);
   const [reqTab, setReqTab] = useState<"leave" | "wfh" | "expense">("expense");
+  const [selectedDay, setSelectedDay] = useState("10");
 
   if (screen === "login") {
     return (
       <div className="relative flex min-h-full flex-col justify-center overflow-hidden bg-[linear-gradient(125deg,#fbfcff_0%,#f1f4fe_48%,#e1e8ff_100%)] p-5">
         <div
-          className="pointer-events-none absolute right-4 top-1/2 hidden size-64 -translate-y-1/2 bg-[#b9c8fb]/55 md:block"
+          className="pointer-events-none absolute -right-12 top-[45%] z-0 size-60 -translate-y-1/2 bg-[#b9c8fb]/55 sm:right-4 sm:top-1/2 sm:size-72"
           style={{
             WebkitMaskImage: "url('/brand/venxr-mark-lg.png')",
             maskImage: "url('/brand/venxr-mark-lg.png')",
@@ -638,6 +650,15 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
     );
   }
 
+  if (screen === "org") {
+    return (
+      <div className="flex min-h-full flex-col gap-3 p-4">
+        <h2 className="font-heading text-xl font-bold text-navy">Org chart</h2>
+        <OrgTree people={SAMPLE_ORG} meId="4" />
+      </div>
+    );
+  }
+
   if (screen === "team") {
     return (
       <div className="flex min-h-full flex-col gap-3 p-4">
@@ -730,57 +751,106 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
             </div>
           </div>
 
-          <div className="grid grid-cols-4 gap-2">
-            {[
-              { l: "Leave", i: CalendarDays },
-              { l: "WFH", i: Laptop },
-              { l: "Org", i: Network },
-              { l: "Docs", i: FileText },
-            ].map((a) => (
-              <div key={a.l} className="flex flex-col items-center gap-1.5 rounded-2xl bg-white py-2.5 text-center ring-1 ring-lavender">
-                <span className="flex size-8 items-center justify-center rounded-xl bg-lavender/75 text-navy">
-                  <a.i className="size-4" />
-                </span>
-                <span className="text-[10px] font-semibold text-graphite">{a.l}</span>
-              </div>
-            ))}
-          </div>
-
-          <Card className="p-4">
-            <div className="flex items-center justify-between">
-              <span className="font-heading text-sm font-bold text-navy">December 2026</span>
-              <span className="flex gap-2 text-[10px] text-graphite/70">
-                <span className="inline-flex items-center gap-1">
-                  <span className="size-2 rounded-full bg-periwinkle" /> Leave
-                </span>
-                <span className="inline-flex items-center gap-1">
-                  <span className="size-2 rounded-full bg-amber" /> Pending
-                </span>
-              </span>
-            </div>
-            <div className="mt-3 grid grid-cols-7 gap-y-1.5 text-center text-xs">
-              {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
-                <span key={i} className="text-[10px] text-graphite/50">
-                  {d}
-                </span>
-              ))}
-              {["", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"].map((d, i) => (
-                <span
-                  key={i}
-                  className={`mx-auto flex size-6 items-center justify-center rounded-full text-[11px] ${
-                    d === "10" ? "bg-navy font-bold text-white" : d === "11" ? "bg-lavender font-bold text-navy" : d === "15" ? "bg-amber/25 font-bold text-navy" : "text-graphite"
-                  }`}
-                >
-                  {d}
-                </span>
-              ))}
-            </div>
-          </Card>
+          <SandboxCalendarCard selectedDay={selectedDay} onSelect={setSelectedDay} />
         </div>
       </div>
 
       {viewport === "mobile" && <SandboxBottomNav active="home" />}
     </div>
+  );
+}
+
+const SANDBOX_DAYS: Record<string, { hours: string; session: string; status?: string; wfh?: boolean; leave?: string; expense?: string; birthday?: string; meeting?: string }> = {
+  "9": { hours: "8h 54m", session: "9:15 AM – 6:09 PM · Pune office", expense: "Meals · ₹480 (Approved)" },
+  "10": { hours: "4h 32m", session: "9:18 AM – now · Pune office", expense: "Travel & cab · ₹1,250 (Submitted)", birthday: "Priya Deshmukh", meeting: "1:1 Sync with Neha · 4:00 PM" },
+  "11": { hours: "0m", session: "Approved leave", leave: "Sick leave (Approved)" },
+  "14": { hours: "8h 10m", session: "9:30 AM – 5:40 PM · WFH", wfh: true, meeting: "Sprint Planning · 11:00 AM" },
+  "15": { hours: "0m", session: "Requested half day", leave: "Casual leave · 1st half (Pending)" },
+};
+
+function SandboxCalendarCard({ selectedDay, onSelect }: { selectedDay: string; onSelect: (d: string) => void }) {
+  const info = SANDBOX_DAYS[selectedDay];
+  return (
+    <Card className="p-4">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <span className="font-heading text-sm font-bold text-navy">December 2026</span>
+        <span className="flex flex-wrap gap-2 text-[10px] text-graphite/70">
+          <span className="inline-flex items-center gap-1">
+            <span className="size-2 rounded-full bg-periwinkle" /> Leave
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="size-2 rounded-full bg-lilac" /> WFH
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="size-2 rounded-full bg-amber" /> Pending
+          </span>
+        </span>
+      </div>
+      <div className="mt-3 grid grid-cols-7 gap-y-1 text-center text-xs">
+        {["M", "T", "W", "T", "F", "S", "S"].map((d, i) => (
+          <span key={i} className="text-[10px] text-graphite/50">
+            {d}
+          </span>
+        ))}
+        {["", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"].map((d, i) => {
+          if (!d) return <span key={i} />;
+          const s = SANDBOX_DAYS[d];
+          const isToday = d === "10";
+          const isSel = d === selectedDay;
+          return (
+            <button
+              key={i}
+              type="button"
+              onClick={() => onSelect(d)}
+              className="flex flex-col items-center py-0.5"
+            >
+              <span
+                className={`flex size-6 items-center justify-center rounded-full text-[11px] transition-all ${
+                  isToday
+                    ? "bg-navy font-bold text-white"
+                    : d === "11"
+                      ? "bg-lavender font-bold text-navy"
+                      : d === "14"
+                        ? "bg-lilac/35 font-bold text-navy"
+                        : d === "15"
+                          ? "bg-amber/25 font-bold text-navy"
+                          : "text-graphite hover:bg-arctic"
+                } ${isSel ? "ring-2 ring-navy" : ""}`}
+              >
+                {d}
+              </span>
+              <span className="mt-0.5 flex h-1 gap-0.5">
+                {s && s.hours !== "0m" && <span className="size-1 rounded-full bg-emerald" />}
+                {s?.expense && <span className="size-1 rounded-full bg-navy" />}
+              </span>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-3 rounded-2xl bg-arctic/85 p-3 ring-1 ring-lavender text-[11px]">
+        <div className="flex items-center justify-between border-b border-lavender/75 pb-2">
+          <span className="font-heading font-bold text-navy">{selectedDay} Dec 2026</span>
+          <span className="font-bold text-navy tabular-nums">{info?.hours ?? "0m"}</span>
+        </div>
+        <div className="mt-2 space-y-1.5 text-graphite/80">
+          <p className="flex items-center gap-1.5">
+            <Clock className="size-3 text-emerald" /> {info?.session ?? "No check-in recorded"}
+          </p>
+          {info?.leave && <p className="font-semibold text-navy">• {info.leave}</p>}
+          {info?.wfh && <p className="font-semibold text-navy">• Approved WFH</p>}
+          <p className="flex items-center gap-1.5">
+            <Receipt className="size-3 text-navy" /> {info?.expense ?? "No expenses claimed"}
+          </p>
+          <p className="flex items-center gap-1.5">
+            <Cake className="size-3 text-coral" /> {info?.birthday ? `${info.birthday}'s birthday` : "No birthdays"}
+          </p>
+          <p className="flex items-center gap-1.5">
+            <Users className="size-3 text-navy" /> {info?.meeting ?? "No manager meetings"}
+          </p>
+        </div>
+      </div>
+    </Card>
   );
 }
 
@@ -846,6 +916,30 @@ function SandboxCheckInCard({ checkedIn, onToggle }: { checkedIn: boolean; onTog
 }
 
 function SandboxBottomNav({ active }: { active: "home" | "attendance" | "requests" }) {
+  const navRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(true);
+  const lastY = useRef(0);
+
+  useEffect(() => {
+    const scroller = navRef.current?.closest(".overflow-y-auto");
+    if (!scroller) return;
+    lastY.current = scroller.scrollTop;
+    const onScroll = () => {
+      const y = scroller.scrollTop;
+      if (y < 16) {
+        setVisible(true);
+        lastY.current = y;
+        return;
+      }
+      const delta = y - lastY.current;
+      if (Math.abs(delta) < 6) return;
+      setVisible(delta < 0);
+      lastY.current = y;
+    };
+    scroller.addEventListener("scroll", onScroll, { passive: true });
+    return () => scroller.removeEventListener("scroll", onScroll);
+  }, []);
+
   const tabs = [
     { key: "home", label: "Home", icon: Home },
     { key: "attendance", label: "Attendance", icon: Clock },
@@ -853,7 +947,12 @@ function SandboxBottomNav({ active }: { active: "home" | "attendance" | "request
   ] as const;
 
   return (
-    <div className="sticky bottom-0 z-20 rounded-t-[1.5rem] bg-navy px-3 py-2 text-white">
+    <div
+      ref={navRef}
+      className={`sticky bottom-0 z-20 rounded-t-[1.5rem] bg-navy px-3 py-2 text-white transition-transform duration-300 ease-out ${
+        visible ? "translate-y-0" : "pointer-events-none translate-y-[120%]"
+      }`}
+    >
       <div className="grid grid-cols-3 gap-1.5">
         {tabs.map((t) => (
           <div
