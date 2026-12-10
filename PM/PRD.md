@@ -11,7 +11,7 @@
 | Status | Draft v1, Thu 10 Dec 2026 |
 | Go-live | Fri 11 Dec 2026, 2:00 PM IST |
 | Designs | [Hi-fi screens](https://www.figma.com/design/Uxzq11TVw9sYSZu8OS0g3g) · [User-flow diagrams (FigJam)](https://www.figma.com/board/K7NAMveK1hyhiH35R4WcL0) · [PRD as Figma spec](https://www.figma.com/spec/hnPzCBkF1QMcEMId169YvF) |
-| Related | [Acceptance criteria](acceptance-criteria.md) · [Decision log](decision-log.md) · [Testing](../TESTING.md) |
+| Related | [Acceptance criteria](acceptance-criteria.md) · [Decision log](decision-log.md) · [Testing](../docs/TESTING.md) |
 
 ## 1. Problem
 Venxr runs HR on spreadsheets, WhatsApp messages and memory. Attendance isn't recorded in one place. Leave and WFH requests get lost in chats, and nobody can see balances. Managers can't tell at a glance who is in the office. HR rebuilds the same answers by hand every month.

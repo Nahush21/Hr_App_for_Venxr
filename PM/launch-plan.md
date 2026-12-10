@@ -1,7 +1,7 @@
 # Launch plan: Venxr People
 
 **Go-live:** Fri 11 Dec 2026, 2:00 PM IST · **Owner:** Nahush (PM), with the PE on technical support
-**Related:** [PRD](PRD.md) · [How to start](how-to-start.md) · [Acceptance criteria](acceptance-criteria.md) · [Testing](../TESTING.md)
+**Related:** [PRD](PRD.md) · [How to start](how-to-start.md) · [Acceptance criteria](acceptance-criteria.md) · [Testing](../docs/TESTING.md)
 
 ## Definition of done (from the brief)
 | # | Requirement | Target | How we check it |

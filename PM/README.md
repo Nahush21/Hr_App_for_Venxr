@@ -1,0 +1,42 @@
+# PM: product management for Venxr People
+
+Everything the Product Manager owns for the Venxr People HR app: what we're building and why, how each role uses it, how we launch it, and how we'll present it. Start with the **[PM checklist](pm-checklist.md)**: it lists every PM task from the brief with its status and score.
+
+**Owner:** Nahush Kale (PM) · **Repo:** [hnimje14/venxr_pune](https://github.com/hnimje14/venxr_pune) · **Go-live:** Fri 11 Dec 2026, 2:00 PM IST
+
+## In this folder
+
+| File | What it is |
+|---|---|
+| [pm-checklist.md](pm-checklist.md) | Every PM task from the brief, with scope, status, a 1–5 score and the next action. Kept up to date |
+| [PRD.md](PRD.md) | Problem, interview findings, users, access matrix, scope (P0/P1/P2) with reasons, user stories, rules and edge cases, success metrics, open questions |
+| [acceptance-criteria.md](acceptance-criteria.md) | Numbered Given/When/Then criteria (`AC-M1-02`…), each with how it's tested, plus a table mapping the brief's must-haves to criteria |
+| [user-flows.md](user-flows.md) | Screen list (S-01…S-64) and step-by-step flows for employee, manager, HR and super-admin, with error messages and tap counts |
+| [decision-log.md](decision-log.md) | Every product decision: when, options, choice, why |
+| [p2-designs.md](p2-designs.md) | Flows, screens and rules for the cut modules: badges, goals/KPIs, appraisal, expenses |
+| [launch-plan.md](launch-plan.md) | HR inputs, Friday go/no-go, dry-run test script, onboarding waves, support, feedback, first-month follow-up |
+| [how-to-start.md](how-to-start.md) | One-page guide for employees: install, sign in, check in, leave/WFH, fix a day |
+| [demo-and-retro.md](demo-and-retro.md) | 15-minute demo script, Q&A answers (product and engineering), retro template |
+| [demo-slides.pptx](demo-slides.pptx) | 8 demo slides in the Venxr theme |
+| [ai-use-and-walkthrough.md](ai-use-and-walkthrough.md) | How we used AI, and a 20-minute walkthrough so the PM can explain every line |
+
+The PE's build plan, which follows these docs slice by slice, is in [docs/IMPLEMENTATION_MAP.md](../docs/IMPLEMENTATION_MAP.md). The test process is in [docs/TESTING.md](../docs/TESTING.md).
+
+## Outside the repo
+
+**Figma**
+- [User-flow diagrams (FigJam)](https://www.figma.com/board/K7NAMveK1hyhiH35R4WcL0): check-in, approvals, request lifecycle, regularisation, navigation map
+- [PRD as a Figma spec](https://www.figma.com/spec/hnPzCBkF1QMcEMId169YvF)
+- [Hi-fi screens](https://www.figma.com/design/Uxzq11TVw9sYSZu8OS0g3g): Venxr components on "Foundations", 19 P0 screens on "P0 screens"
+
+**Google Drive** ([PM docs folder](https://drive.google.com/drive/folders/1Dli6Hqd1EmaaOxP1o2VNT557UkeGYB3t)), for the mentor to read and comment on
+- Docs (copies of the files above): [PRD](https://docs.google.com/document/d/1CtkMnABZPxilCJALQqnNFOK-UR-aIF9rlh7V6mABW2c/edit) · [Acceptance criteria](https://docs.google.com/document/d/1fbnICgGxeh9bkO6icpp7Xsb7gyluQhmg53JPQtE36cQ/edit) · [User flows](https://docs.google.com/document/d/1nwfEtFLPrBtu5_9WHbAat_DYjGCeuDHSiGaJzC0Zyuk/edit) · [Decision log](https://docs.google.com/document/d/1xfHVNdQDXyhbGcX7hF9X553-xQw6y4u2jWoZJx27zDU/edit) · [Launch plan](https://docs.google.com/document/d/1d5Po9-4rL8FSrTIeq-_My6nVQ2MUiMTS-kMuTCjiGzQ/edit) · [How to start](https://docs.google.com/document/d/1AcbNgZPTC_x0JyOiBO6i4LEnT_M90r-htUCNZQ_AJ2I/edit) · [Demo & retro](https://docs.google.com/document/d/1sj4bmd2lBZVxNJURAIk1g9I9Wkk7qsyl5l7RhRgxHWI/edit) · [P2 designs](https://docs.google.com/document/d/1n2mp4N-wo15mBU2lz8vSwlzU2Vnkw1DlaCHtDoRSHc0/edit) · [AI use & walkthrough](https://docs.google.com/document/d/1UDFchGlQRARROMTKrSGcXbxyRYGEiV1YyeWNr4W1tgc/edit)
+- Working sheets (these live only in Drive): [UAT results](https://docs.google.com/spreadsheets/d/1GuBQL7rkCg406MYhhL2aiZ5oWDAILf-jgluaqSdKf0Y/edit) · [Onboarding & feedback tracker](https://docs.google.com/spreadsheets/d/1P2xBV32u2D9O49By2xAd1FS--dbjYTPObIurPgFrX4E/edit)
+
+The files in this folder are the source. The Drive docs are copies, re-uploaded after changes, so if the two disagree, this folder wins.
+
+## How PM changes get here
+
+1. Edit on the `nahush1_pm` branch.
+2. Merge into `main` (only files under `PM/` change, so it never touches the PE's code).
+3. Update the [PM checklist](pm-checklist.md) and its changelog.

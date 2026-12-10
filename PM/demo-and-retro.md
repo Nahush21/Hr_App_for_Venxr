@@ -7,7 +7,7 @@
 - **Two phones signed in:** an *employee* account and their *manager* account. A laptop logged in as HR/super-admin for the admin screens.
 - Prepare data beforehand: one pending leave request from the employee, so the approval is ready to show.
 - **Backup:** a 2-minute screen recording of the full flow, in case Wi-Fi or GPS fails. Screenshots of every P0 screen in the Figma file.
-- **Slides:** `docs/product/demo-slides.pptx`, 8 slides in the Venxr theme (problem, scope, scope changes, demo route, launch results, what's next, Q&A). Upload it to the Drive folder; Drive opens it as Google Slides. Fill in the names and the launch numbers on Friday.
+- **Slides:** `PM/demo-slides.pptx`, 8 slides in the Venxr theme (problem, scope, scope changes, demo route, launch results, what's next, Q&A). Upload it to the Drive folder; Drive opens it as Google Slides. Fill in the names and the launch numbers on Friday.
 - Adoption numbers (launch plan §6) refreshed and pasted into a slide.
 
 ## Demo script (15 min)

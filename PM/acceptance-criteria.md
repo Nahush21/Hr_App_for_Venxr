@@ -1,6 +1,6 @@
 # Acceptance criteria
 
-Format: `AC-<module>-<nn>` · role · Given / When / Then · **Test** = where it's proved: `unit` (`npm test`), `sql` (`npm run test:db`), `phone` (checklist in [TESTING.md](../TESTING.md)).
+Format: `AC-<module>-<nn>` · role · Given / When / Then · **Test** = where it's proved: `unit` (`npm test`), `sql` (`npm run test:db`), `phone` (checklist in [TESTING.md](../docs/TESTING.md)).
 Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geofence (AC-M1-01, AC-M1-02)`).
 
 ## M0 Login & profiles (built, accept only)

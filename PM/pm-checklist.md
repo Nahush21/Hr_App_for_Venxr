@@ -2,7 +2,7 @@
 
 The living list of everything the brief asks of the Product Manager, with where each item stands and how well it's done. Update it whenever something moves, and add a line to the changelog at the bottom.
 
-**Last updated:** Thu 10 Dec 2026, 21:45 IST · **Repo:** `hnimje14/venxr_pune` · **Go-live:** Fri 11 Dec, 2:00 PM
+**Last updated:** Thu 10 Dec 2026, 22:00 IST · **Repo:** `hnimje14/venxr_pune`, folder `PM/` · **Go-live:** Fri 11 Dec, 2:00 PM
 
 ## How to read it
 
@@ -101,7 +101,7 @@ The living list of everything the brief asks of the Product Manager, with where 
 
 | # | Task | Scope | Status | Score | Evidence / what's missing | Next action | Owner |
 |---|---|---|---|---|---|---|---|
-| 7.1 | One repo, one current copy of each doc | Should | 🟡 | 3 | Moved to `venxr_pune` ✅. Drive still has a duplicate old "Decision log"; Drive and Figma link to the old repo | Delete the old Drive decision log; Claude re-points links | PM + Claude |
+| 7.1 | One repo, one current copy of each doc | Should | 🟡 | 3 | All PM work in `venxr_pune/PM/` with an index ([README](README.md)) ✅. Drive still has a duplicate old "Decision log"; some Drive docs and the Figma spec link to the old repo | Delete the old Drive decision log; Claude re-points links | PM + Claude |
 | 7.2 | One working folder per person | Should | ⚠️ | 2 | The build continues in `~/Venxr_App` while `~/venxr_pune` is the new clone. Both push to the same repo | Pick one folder each; work on branches | PM + PE |
 
 ---
@@ -122,3 +122,4 @@ The living list of everything the brief asks of the Product Manager, with where 
 | Thu 10 Dec, 15:00 | Access matrix, P2 specs, UAT sheet, slides, AI-use note, 7 more P0 screens | ≈ 3.9 |
 | Thu 10 Dec, 15:20 | PE's implementation map confirmed to follow the specs | ≈ 3.95 |
 | Thu 10 Dec, 21:45 | Re-rated after moving to `venxr_pune`: build added password sign-in, auto check-out, 3-tab nav, org chart; PM docs now out of date in those places | ≈ 3.4 |
+| Thu 10 Dec, 22:00 | All PM files moved from `docs/product/` to `PM/`, with a README index of repo, Drive and Figma items | ≈ 3.4 |

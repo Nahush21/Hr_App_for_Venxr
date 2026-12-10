@@ -25,7 +25,7 @@ git branch -u origin/main main     # make sure main pushes to venxr_pune
 
 ## Build steps
 
-Scope comes from the [PRD](docs/product/PRD.md). Build order, gates and cut rules are in the **[implementation map](docs/IMPLEMENTATION_MAP.md)**. A slice is switched on only after its tests and phone checks pass.
+Scope comes from the [PRD](PM/PRD.md). Build order, gates and cut rules are in the **[implementation map](docs/IMPLEMENTATION_MAP.md)**. A slice is switched on only after its tests and phone checks pass.
 
 | Slice | Module | Status |
 |---|---|---|
