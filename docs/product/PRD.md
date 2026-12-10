@@ -126,6 +126,8 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 - Check-in is allowed only if distance to the office is ≤ radius **and** GPS accuracy is ≤ 100 m, or if there's approved WFH for today. The server checks this too, not only the phone.
 - Check-out works from anywhere. You can have several sessions a day; the day's total is the sum of them.
 - A session still open at 23:59 is closed as a **missed punch** worth 0 minutes and flagged for the manager. The employee fixes it with a regularisation.
+- If location permission is denied, the app shows how to turn it on, and check-in stays disabled.
+- Location (lat, long, accuracy) is stored only at check-in and check-out. Consent is recorded in `employees.location_consent_at`.
 
 **Regularisation**
 - The employee picks a past date (up to 7 days back), enters the actual check-in and check-out times and a reason, and submits it. It follows the same approval routing as leave.
@@ -139,8 +141,6 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 
 **WFH limit**
 - HR sets the number of WFH days per employee per calendar month (one company-wide number). Pending and approved days count toward it. A request that goes over is blocked: "You have 1 WFH day left in December". A half day counts as 0.5.
-- If location permission is denied, the app shows how to turn it on, and check-in stays disabled.
-- Location (lat, long, accuracy) is stored only at check-in and check-out. Consent is recorded in `employees.location_consent_at`.
 
 ## 7. Success metrics
 **Friday (definition of done):** ≥10 employees from ≥2 teams installed; each has checked in by GPS; ≥1 leave or WFH request raised and approved end to end; real office location and reporting lines loaded.
