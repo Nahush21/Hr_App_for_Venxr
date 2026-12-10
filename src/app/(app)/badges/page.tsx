@@ -1,0 +1,146 @@
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Trophy } from "lucide-react";
+import { BadgeMark } from "@/components/badge-chip";
+import { Avatar, Button, Card, Chip, PageHeader } from "@/components/ui";
+import { awardLine, timeAgo, type BadgeIcon, type FeedAward } from "@/lib/badges";
+import { getFeatureFlags, isVisible } from "@/lib/features";
+import { can } from "@/lib/roles";
+import { requireEmployee } from "@/lib/session";
+import { createClient } from "@/lib/supabase/server";
+import { declineNomination } from "./actions";
+import { GiveBadgeForm, type BadgeOption, type PersonOption } from "./give-badge-form";
+
+type Nomination = { id: string; citation: string; created_at: string; badges: { id: string; name: string; icon: BadgeIcon } | null; recipient: { id: string; full_name: string } | null; nominator: { full_name: string } | null };
+type WallRow = { recipient_id: string; recipient_name: string; recipient_photo: string | null; awards: number };
+
+export default async function BadgesPage({ searchParams }: { searchParams: Promise<{ give?: string }> }) {
+  const [me, flags, { give }] = await Promise.all([requireEmployee(), getFeatureFlags(), searchParams]);
+  if (!isVisible(flags, "badges", me.role)) redirect("/");
+  const canAward = can(me.role, "awardBadges");
+
+  const supabase = await createClient();
+  const [{ data: feed }, { data: badges }, { data: people }, { data: wall }, { data: nominations }] = await Promise.all([
+    supabase.rpc("badge_feed", { p_limit: 30 }),
+    supabase.from("badges").select("id,name,icon,description").eq("active", true).order("name"),
+    supabase.from("employees").select("id,full_name,designation").eq("active", true).neq("role", "super_admin").neq("id", me.id).order("full_name"),
+    supabase.rpc("badge_wall"),
+    canAward
+      ? supabase
+          .from("badge_nominations")
+          .select("id,citation,created_at,badges(id,name,icon),recipient:employees!badge_nominations_recipient_id_fkey(id,full_name),nominator:employees!badge_nominations_nominated_by_fkey(full_name)")
+          .eq("status", "pending")
+          .order("created_at")
+          .returns<Nomination[]>()
+      : Promise.resolve({ data: [] as Nomination[] }),
+  ]);
+  const awards = (feed ?? []) as FeedAward[];
+  // "Give this badge" on a nomination pre-fills the form with its badge, person and words.
+  const chosen = (nominations ?? []).find((n) => n.id === give);
+  const preset =
+    chosen && chosen.badges && chosen.recipient
+      ? { badgeId: chosen.badges.id, recipientId: chosen.recipient.id, citation: chosen.citation, nominationId: chosen.id }
+      : undefined;
+  const month = (wall ?? []) as WallRow[];
+
+  return (
+    <div className="flex flex-col gap-4">
+      <PageHeader title="Badges" subtitle={canAward ? "Recognise someone who did something well" : "Nominate a colleague who did something well"} />
+
+      {month.length > 0 && (
+        <Card>
+          <h2 className="mb-2 flex items-center gap-2 font-bold">
+            <Trophy className="size-5 text-navy" strokeWidth={2} /> This month
+          </h2>
+          <ul className="flex flex-wrap gap-2">
+            {month.map((w) => (
+              <li key={w.recipient_id}>
+                <Link href={`/people/${w.recipient_id}`} className="flex items-center gap-2 rounded-full bg-arctic px-2 py-1 ring-1 ring-lavender">
+                  <Avatar name={w.recipient_name} src={w.recipient_photo} size={24} />
+                  <span className="text-xs font-medium text-graphite">{w.recipient_name.split(" ")[0]}</span>
+                  <span className="text-xs font-bold text-navy">×{w.awards}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      {(nominations ?? []).length > 0 && (
+        <Card>
+          <h2 className="mb-2 font-bold">Nominations from colleagues</h2>
+          <ul className="flex flex-col gap-4">
+            {(nominations ?? []).map((n) => (
+              <li key={n.id} className="rounded-2xl bg-arctic p-3">
+                <div className="flex items-center gap-2">
+                  {n.badges && <BadgeMark icon={n.badges.icon} size={32} />}
+                  <p className="min-w-0 flex-1 text-sm">
+                    <span className="font-medium text-graphite">{n.nominator?.full_name.split(" ")[0] ?? "Someone"}</span> nominated{" "}
+                    <span className="font-medium text-graphite">{n.recipient?.full_name ?? "someone"}</span> for{" "}
+                    <span className="font-bold text-navy">{n.badges?.name}</span>
+                  </p>
+                </div>
+                <p className="mt-2 text-sm text-graphite/80">“{n.citation}”</p>
+                <div className="mt-2 grid grid-cols-2 gap-2">
+                  <Link
+                    href={`/badges?give=${n.id}`}
+                    className="inline-flex min-h-11 items-center justify-center rounded-full bg-navy px-4 text-sm font-bold text-white"
+                  >
+                    Give this badge
+                  </Link>
+                  <form action={declineNomination}>
+                    <input type="hidden" name="id" value={n.id} />
+                    <Button variant="secondary" className="w-full">
+                      Decline
+                    </Button>
+                  </form>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
+
+      <Card>
+        <h2 className="mb-3 font-bold">
+          {preset ? `Give ${chosen?.recipient?.full_name.split(" ")[0]} this badge` : canAward ? "Give a badge" : "Nominate a colleague"}
+        </h2>
+        <GiveBadgeForm
+          key={preset?.nominationId ?? "new"}
+          badges={(badges ?? []) as BadgeOption[]}
+          people={(people ?? []) as PersonOption[]}
+          canAward={canAward}
+          preset={preset}
+        />
+        {!canAward && <p className="mt-2 text-xs text-graphite/60">Their manager or HR turns nominations into badges.</p>}
+      </Card>
+
+      <Card>
+        <h2 className="mb-1 font-bold">Recently</h2>
+        {awards.length === 0 ? (
+          <p className="py-6 text-center text-sm text-graphite/70">No badges yet. Be the first to recognise someone.</p>
+        ) : (
+          <ul className="flex flex-col gap-4 py-2">
+            {awards.map((a) => (
+              <li key={a.id} className="flex gap-3">
+                <BadgeMark icon={a.icon} />
+                <div className="min-w-0 flex-1">
+                  <p className="text-sm text-graphite">
+                    <Link href={`/people/${a.recipient_id}`} className="font-medium text-navy">
+                      {a.recipient_name}
+                    </Link>{" "}
+                    · <Chip tone="badge">{a.badge_name}</Chip>
+                  </p>
+                  <p className="mt-1 text-sm text-graphite/80">“{a.citation}”</p>
+                  <p className="mt-1 text-xs text-graphite/60">
+                    {awardLine(a)} · {timeAgo(a.created_at)}
+                  </p>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
+    </div>
+  );
+}

@@ -64,6 +64,11 @@ const NOTIFICATION_TEXT: Record<string, (who: string, what: string) => string> =
 };
 
 /** One line for the notification list. */
+const BADGE_TEXT: Record<string, (who: string, badge: string) => string> = {
+  badge_awarded: (who, badge) => `${who} gave you the ${badge} badge`,
+  badge_nominated: (who, badge) => `${who} nominated a colleague for the ${badge} badge`,
+};
+
 const EXPENSE_TEXT: Record<string, (who: string, what: string) => string> = {
   expense_submitted: (who, what) => `${who} claimed ${what}`,
   expense_approved: (who, what) => `${who} approved your ${what} claim`,
@@ -80,7 +85,9 @@ export function notificationText(n: {
   end_date: string | null;
   half: Half;
   expense_amount?: number | null;
+  badge_name?: string | null;
 }): string {
+  if (n.kind in BADGE_TEXT) return BADGE_TEXT[n.kind](n.actor_name ?? "Someone", n.badge_name ?? "new");
   if (n.kind in EXPENSE_TEXT) {
     const amount = n.expense_amount != null
       ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2, minimumFractionDigits: Number(n.expense_amount) % 1 ? 2 : 0 }).format(Number(n.expense_amount))

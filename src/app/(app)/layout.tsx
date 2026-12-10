@@ -32,6 +32,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
                 team: can(me.role, "viewTeam"),
                 approvals: requestsOn && can(me.role, "approveRequests"),
                 admin: can(me.role, "manageEmployees"),
+                badges: isVisible(flags, "badges", me.role),
               }}
             />
             <Logo />

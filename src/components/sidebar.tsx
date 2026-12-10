@@ -4,10 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardCheck, FileText, LogOut, Menu, MessagesSquare, Network, Search, Settings, Star, User, Users, X, type LucideIcon } from "lucide-react";
+import { Award, ClipboardCheck, FileText, LogOut, Menu, MessagesSquare, Network, Search, Settings, Star, User, Users, X, type LucideIcon } from "lucide-react";
 import { Logo } from "./logo";
 
-export type SidebarExtras = { team: boolean; approvals: boolean; admin: boolean };
+export type SidebarExtras = { team: boolean; approvals: boolean; admin: boolean; badges: boolean };
 
 const MAIN: { href: string; label: string; icon: LucideIcon }[] = [
   { href: "/documents", label: "Documents", icon: FileText },
@@ -35,6 +35,8 @@ export function Sidebar({ extras }: { extras: SidebarExtras }) {
       document.body.style.overflow = "";
     };
   }, [open]);
+
+  const main = [extras.badges && { href: "/badges", label: "Badges", icon: Award }, ...MAIN].filter(Boolean) as { href: string; label: string; icon: LucideIcon }[];
 
   const more = [
     extras.team && { href: "/team", label: "My team", icon: Users },
@@ -85,7 +87,7 @@ export function Sidebar({ extras }: { extras: SidebarExtras }) {
               </button>
             </div>
             <nav className="flex-1 overflow-y-auto px-3">
-              <ul className="flex flex-col gap-1">{MAIN.map(item)}</ul>
+              <ul className="flex flex-col gap-1">{main.map(item)}</ul>
               {more.length > 0 && (
                 <>
                   <p className="mt-4 px-3 pb-1 text-xs font-medium uppercase tracking-wide text-graphite/60">More</p>

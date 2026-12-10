@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { CalendarCog, ChevronRight, MapPin, Users } from "lucide-react";
+import { Award, CalendarCog, ChevronRight, MapPin, Users } from "lucide-react";
 import { Card, Chip, Field, PageHeader } from "@/components/ui";
 import { FEATURE_DEFAULTS, getFeatureFlags, type Feature } from "@/lib/features";
 import { can, ROLE_LABEL, type Role } from "@/lib/roles";
@@ -17,6 +17,7 @@ const FEATURE_LABEL: Record<Feature, string> = {
   org: "Org chart",
   policies: "Policy centre",
   expenses: "Expense claims",
+  badges: "Badges and recognition",
 };
 
 export default async function AdminPage() {
@@ -112,6 +113,19 @@ export default async function AdminPage() {
           </ul>
         </Card>
       )}
+
+      <Link href="/admin/badges">
+        <Card className="flex items-center gap-3">
+          <span className="flex size-10 items-center justify-center rounded-full bg-lavender">
+            <Award className="size-5 text-navy" strokeWidth={2} />
+          </span>
+          <span className="flex-1">
+            <span className="block font-heading font-bold text-navy">Badges</span>
+            <span className="block text-sm text-graphite/70">Define what managers can recognise people for</span>
+          </span>
+          <ChevronRight className="size-5 text-navy" strokeWidth={2} />
+        </Card>
+      </Link>
 
       <Link href="/admin/employees">
         <Card className="flex items-center gap-3">

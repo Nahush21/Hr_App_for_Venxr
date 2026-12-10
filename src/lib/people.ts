@@ -1,3 +1,4 @@
+import type { FeedAward } from "./badges";
 import { createClient } from "./supabase/server";
 import { EMPLOYEE_COLUMNS, type Employee } from "./types";
 
@@ -15,5 +16,11 @@ export async function getProfile(id: string) {
       : Promise.resolve({ data: null }),
     supabase.from("employees").select(PERSON_COLUMNS).eq("manager_id", id).eq("active", true).order("full_name"),
   ]);
-  return { person, manager: manager.data, reports: reports.data ?? [] };
+  const { data: badges } = await supabase.rpc("badge_feed", { p_limit: 100 });
+  return {
+    person,
+    manager: manager.data,
+    reports: reports.data ?? [],
+    badges: ((badges ?? []) as FeedAward[]).filter((b) => b.recipient_id === id),
+  };
 }
