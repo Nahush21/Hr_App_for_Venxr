@@ -40,6 +40,23 @@ export function formatHm(minutes: number): string {
   return `${Math.floor(m / 60)}:${String(m % 60).padStart(2, "0")}`;
 }
 
+/** A full working day, for the progress ring and "Out by" time on the check-in card. */
+export const WORKDAY_MINUTES = 9 * 60;
+
+/** "4h 32m", "9h", "22m". */
+export function formatDuration(minutes: number): string {
+  const m = Math.max(0, Math.floor(minutes));
+  const h = Math.floor(m / 60);
+  const rest = m % 60;
+  if (h === 0) return `${rest}m`;
+  return rest === 0 ? `${h}h` : `${h}h ${rest}m`;
+}
+
+/** Share of the working day done, 0–1 (capped at a full day). */
+export function dayProgress(minutes: number): number {
+  return Math.min(Math.max(minutes, 0) / WORKDAY_MINUTES, 1);
+}
+
 /** What to tell the user after a check-in or check-out attempt. */
 export function checkResultMessage(r: CheckResult): string {
   switch (r.code) {

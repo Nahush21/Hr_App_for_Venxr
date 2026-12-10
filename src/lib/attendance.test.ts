@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkResultMessage, formatHm, workedMinutes, type Session } from "./attendance";
+import { checkResultMessage, dayProgress, formatDuration, formatHm, WORKDAY_MINUTES, workedMinutes, type Session } from "./attendance";
 
 const base: Omit<Session, "id" | "status" | "minutes" | "check_in_at"> = {
   work_date: "2026-12-10",
@@ -38,6 +38,25 @@ describe("formatHm", () => {
     expect(formatHm(5)).toBe("0:05");
     expect(formatHm(125)).toBe("2:05");
     expect(formatHm(600)).toBe("10:00");
+  });
+});
+
+describe("formatDuration", () => {
+  it("reads like the card: 4h 32m", () => {
+    expect(formatDuration(0)).toBe("0m");
+    expect(formatDuration(22)).toBe("22m");
+    expect(formatDuration(272)).toBe("4h 32m");
+    expect(formatDuration(540)).toBe("9h");
+    expect(formatDuration(-5)).toBe("0m");
+  });
+});
+
+describe("dayProgress", () => {
+  it("is the share of a 9-hour day, capped at 1", () => {
+    expect(dayProgress(0)).toBe(0);
+    expect(dayProgress(270)).toBe(0.5);
+    expect(dayProgress(WORKDAY_MINUTES)).toBe(1);
+    expect(dayProgress(700)).toBe(1);
   });
 });
 

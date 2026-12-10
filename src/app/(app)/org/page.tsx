@@ -20,20 +20,21 @@ export default async function OrgChartPage() {
   const ids = new Set(people.map((p) => p.id));
   const children = new Map<string | null, Person[]>();
   for (const p of people) {
-    // Someone whose manager isn't listed is shown at the top level.
     const parent = p.manager_id && ids.has(p.manager_id) ? p.manager_id : null;
     children.set(parent, [...(children.get(parent) ?? []), p]);
   }
-  // People on the path to me start expanded.
   const managerOf = new Map(people.map((p) => [p.id, p.manager_id]));
   const myPath = new Set<string>();
   for (let id = managerOf.get(me.id) ?? null; id; id = managerOf.get(id) ?? null) myPath.add(id);
 
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="Org chart" subtitle="Who reports to whom. Tap a person to open their profile." />
-      <Link href="/people" className="flex items-center gap-2 rounded-full bg-white px-4 py-3 text-sm text-graphite/70 ring-1 ring-lavender">
-        <Search className="size-5 text-navy" strokeWidth={2} /> Search people
+    <div className="flex flex-col gap-5 animate-fade-up">
+      <PageHeader eyebrow="Structure" title="Org chart" subtitle="Reporting lines across Venxr. Tap anyone to open their profile." />
+      <Link
+        href="/people"
+        className="flex items-center gap-2.5 rounded-full bg-white px-4 py-3 text-sm text-graphite/60 shadow-venxr ring-1 ring-lavender transition-colors hover:ring-periwinkle"
+      >
+        <Search className="size-4 text-navy/60" strokeWidth={2} /> Search people directory
       </Link>
       <Card>
         <Tree nodes={children.get(null) ?? []} childrenOf={children} expanded={myPath} meId={me.id} depth={0} />
@@ -42,20 +43,38 @@ export default async function OrgChartPage() {
   );
 }
 
-function Tree({ nodes, childrenOf, expanded, meId, depth }: { nodes: Person[]; childrenOf: Map<string | null, Person[]>; expanded: Set<string>; meId: string; depth: number }) {
+function Tree({
+  nodes,
+  childrenOf,
+  expanded,
+  meId,
+  depth,
+}: {
+  nodes: Person[];
+  childrenOf: Map<string | null, Person[]>;
+  expanded: Set<string>;
+  meId: string;
+  depth: number;
+}) {
   return (
-    <ul className={depth > 0 ? "ml-4 border-l border-lavender pl-3" : ""}>
+    <ul className={depth > 0 ? "ml-4 border-l border-periwinkle/60 pl-3.5" : "flex flex-col gap-1"}>
       {nodes.map((p) => {
         const kids = childrenOf.get(p.id) ?? [];
+        const isMe = p.id === meId;
         const row = (
-          <Link href={`/people/${p.id}`} className={`flex flex-1 items-center gap-3 rounded-2xl py-2 ${p.id === meId ? "bg-lavender px-2" : ""}`}>
+          <Link
+            href={`/people/${p.id}`}
+            className={`flex flex-1 items-center gap-3 rounded-2xl px-2.5 py-2 transition-colors ${
+              isMe ? "bg-lavender/75 ring-1 ring-periwinkle" : "hover:bg-arctic"
+            }`}
+          >
             <Avatar name={p.full_name} src={p.photo_url} size={36} />
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-medium text-graphite">
-                {p.full_name}
-                {p.id === meId ? " (you)" : ""}
+              <span className="flex items-center gap-1.5 text-sm font-semibold text-navy">
+                <span className="truncate">{p.full_name}</span>
+                {isMe && <span className="rounded-full bg-navy px-2 py-0.5 text-[10px] font-bold text-white">You</span>}
               </span>
-              <span className="block truncate text-xs text-graphite/70">
+              <span className="block truncate text-xs text-graphite/65">
                 {p.designation ?? "—"}
                 {kids.length > 0 ? ` · ${kids.length} report${kids.length > 1 ? "s" : ""}` : ""}
               </span>
@@ -69,7 +88,11 @@ function Tree({ nodes, childrenOf, expanded, meId, depth }: { nodes: Person[]; c
             ) : (
               <details open={depth === 0 || expanded.has(p.id)} className="group">
                 <summary className="flex cursor-pointer list-none items-center gap-1 [&::-webkit-details-marker]:hidden">
-                  <ChevronRight className="size-5 shrink-0 text-navy transition-transform group-open:rotate-90" strokeWidth={2} aria-hidden />
+                  <ChevronRight
+                    className="size-4 shrink-0 text-navy/60 transition-transform group-open:rotate-90 group-open:text-navy"
+                    strokeWidth={2.2}
+                    aria-hidden
+                  />
                   {row}
                 </summary>
                 <Tree nodes={kids} childrenOf={childrenOf} expanded={expanded} meId={meId} depth={depth + 1} />

@@ -9,7 +9,7 @@ import { createClient } from "@/lib/supabase/server";
 import { addLeaveType, recalculateBalances, saveWfhLimit, updateLeaveType } from "./actions";
 
 const INPUT =
-  "h-12 rounded-2xl border border-periwinkle bg-white px-4 text-base text-graphite outline-none focus:border-navy";
+  "h-11 rounded-2xl border border-periwinkle/80 bg-arctic/70 px-3.5 text-sm text-graphite outline-none transition-all focus:border-navy focus:bg-white focus:ring-4 focus:ring-lavender/70";
 
 type LeaveType = { id: string; name: string; yearly_quota: number; active: boolean };
 
@@ -27,21 +27,24 @@ export default async function LeaveSetupPage({ searchParams }: { searchParams: P
   ]);
 
   const header = (
-    <>
-      <Link href="/admin" className="mb-2 inline-flex items-center gap-1 text-sm text-navy">
-        <ChevronLeft className="size-4" strokeWidth={2} /> Admin
+    <div className="flex flex-col gap-3">
+      <Link
+        href="/admin"
+        className="inline-flex w-fit items-center gap-1.5 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-navy ring-1 ring-lavender transition-colors hover:bg-lavender/50"
+      >
+        <ChevronLeft className="size-3.5" strokeWidth={2.2} /> Admin
       </Link>
-      <PageHeader title="Leave setup" subtitle="Leave types, yearly balances and the WFH limit" />
-    </>
+      <PageHeader eyebrow="Policy Setup" title="Leave & WFH setup" subtitle="Configure leave types, yearly quotas, and monthly WFH limits." />
+    </div>
   );
 
   if (types.error || settings.error) {
     return (
-      <div className="flex flex-col gap-4">
+      <div className="flex flex-col gap-5 animate-fade-up">
         {header}
         <Card>
           <h2 className="font-bold">Leave tables aren&apos;t set up yet</h2>
-          <p className="mt-2 text-sm text-graphite/80">
+          <p className="mt-2 text-sm text-graphite/75">
             Apply the database migration <code>0005_leave_setup.sql</code> (run <code>npm run db:migrate</code>), then reload this page.
           </p>
         </Card>
@@ -53,89 +56,96 @@ export default async function LeaveSetupPage({ searchParams }: { searchParams: P
   const wfhLimit = settings.data?.wfh_days_per_month ?? null;
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-5 animate-fade-up">
       {header}
 
-      {ok && <p role="status" className="rounded-2xl bg-emerald/15 px-4 py-3 text-sm text-[#02664b]">{ok}</p>}
-      {error && <p role="alert" className="rounded-2xl bg-coral/20 px-4 py-3 text-sm text-[#a3202a]">{error}</p>}
+      {ok && <p role="status" className="rounded-2xl bg-emerald/15 px-4 py-3 text-xs font-semibold text-[#02664b]">{ok}</p>}
+      {error && <p role="alert" className="rounded-2xl bg-coral/20 px-4 py-3 text-xs font-semibold text-[#a3202a]">{error}</p>}
 
-      <Card>
-        <h2 className="font-bold">Leave types</h2>
-        <p className="mt-1 text-sm text-graphite/70">Days each person gets per calendar year. New joiners get a share based on their joining date.</p>
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6">
+        <Card className="lg:col-span-7">
+          <h2 className="text-base font-bold">Leave types</h2>
+          <p className="mt-1 text-xs leading-relaxed text-graphite/65">
+            Yearly days per employee. New joiners automatically receive a prorated share based on joining date.
+          </p>
 
-        {leaveTypes.length === 0 ? (
-          <p className="py-6 text-center text-sm text-graphite/70">No leave types yet. Add Casual, Sick or Earned below.</p>
-        ) : (
-          <ul className="mt-2 divide-y divide-lavender">
-            {leaveTypes.map((t) => (
-              <li key={t.id} className="py-3">
-                <form action={updateLeaveType} className="flex flex-wrap items-center gap-3">
-                  <input type="hidden" name="id" value={t.id} />
-                  <span className="min-w-24 flex-1 font-medium text-graphite">
-                    {t.name} {!t.active && <Chip tone="warning">Off</Chip>}
-                  </span>
-                  <label className="flex items-center gap-2 text-sm text-graphite/70">
-                    <input
-                      name="quota"
-                      inputMode="decimal"
-                      defaultValue={Number(t.yearly_quota)}
-                      aria-label={`${t.name} days per year`}
-                      className={`${INPUT} w-20 text-center`}
-                    />
-                    days
-                  </label>
-                  <label className="flex items-center gap-2 text-sm text-graphite/70">
-                    <input type="checkbox" name="active" defaultChecked={t.active} className="size-5 accent-navy" />
-                    In use
-                  </label>
-                  <Button variant="secondary" className="min-h-10 px-4">Save</Button>
-                </form>
-              </li>
-            ))}
-          </ul>
-        )}
+          {leaveTypes.length === 0 ? (
+            <p className="py-6 text-center text-sm text-graphite/65">No leave types yet. Add Casual, Sick or Earned below.</p>
+          ) : (
+            <ul className="mt-3 divide-y divide-lavender/75">
+              {leaveTypes.map((t) => (
+                <li key={t.id} className="py-3">
+                  <form action={updateLeaveType} className="flex flex-wrap items-center gap-3">
+                    <input type="hidden" name="id" value={t.id} />
+                    <span className="min-w-24 flex-1 text-sm font-semibold text-navy">
+                      {t.name} {!t.active && <Chip tone="warning">Off</Chip>}
+                    </span>
+                    <label className="flex items-center gap-1.5 text-xs text-graphite/65">
+                      <input
+                        name="quota"
+                        inputMode="decimal"
+                        defaultValue={Number(t.yearly_quota)}
+                        aria-label={`${t.name} days per year`}
+                        className={`${INPUT} w-20 text-center`}
+                      />
+                      days
+                    </label>
+                    <label className="flex items-center gap-1.5 text-xs font-medium text-graphite/70">
+                      <input type="checkbox" name="active" defaultChecked={t.active} className="size-4 accent-navy" />
+                      Active
+                    </label>
+                    <Button variant="secondary" className="min-h-9 px-4 text-xs">
+                      Save
+                    </Button>
+                  </form>
+                </li>
+              ))}
+            </ul>
+          )}
 
-        <form action={addLeaveType} className="mt-4 flex flex-wrap items-end gap-3 border-t border-lavender pt-4">
-          <label className="flex min-w-40 flex-1 flex-col gap-2 text-sm font-medium text-navy">
-            New leave type
-            <input name="name" required maxLength={40} placeholder="e.g. Casual" className={INPUT} />
-          </label>
-          <label className="flex w-28 flex-col gap-2 text-sm font-medium text-navy">
-            Days / year
-            <input name="quota" required inputMode="decimal" placeholder="12" aria-describedby="quota-hint" className={INPUT} />
-          </label>
-          <Button>Add</Button>
-          <p id="quota-hint" className="w-full text-xs text-graphite/60">Whole or half days, 0–{MAX_QUOTA}.</p>
-        </form>
-      </Card>
+          <form action={addLeaveType} className="mt-4 flex flex-wrap items-end gap-3 border-t border-lavender/80 pt-4">
+            <label className="flex min-w-40 flex-1 flex-col gap-1.5 text-xs font-semibold uppercase tracking-wider text-navy/70">
+              New leave type
+              <input name="name" required maxLength={40} placeholder="e.g. Casual" className={INPUT} />
+            </label>
+            <label className="flex w-28 flex-col gap-1.5 text-xs font-semibold uppercase tracking-wider text-navy/70">
+              Days / yr
+              <input name="quota" required inputMode="decimal" placeholder="12" aria-describedby="quota-hint" className={INPUT} />
+            </label>
+            <Button className="min-h-11">Add</Button>
+            <p id="quota-hint" className="w-full text-[11px] text-graphite/55">Whole or half days, 0–{MAX_QUOTA}.</p>
+          </form>
+        </Card>
 
-      <Card>
-        <h2 className="font-bold">Balances for {year}</h2>
-        <p className="mt-1 text-sm text-graphite/70">
-          {balances.count ?? 0} balances exist. Recalculate after adding a type, changing a quota or importing new employees. It gives every
-          active employee their {year} days (prorated by joining date) and never changes days already used.
-        </p>
-        <form action={recalculateBalances} className="mt-4">
-          <input type="hidden" name="year" value={year} />
-          <Button className="w-full" disabled={leaveTypes.every((t) => !t.active)}>
-            <RefreshCw className="size-5" strokeWidth={2} /> Recalculate {year} balances
-          </Button>
-        </form>
-      </Card>
+        <div className="flex flex-col gap-5 lg:col-span-5">
+          <Card>
+            <h2 className="text-base font-bold">Balances for {year}</h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-graphite/65">
+              {balances.count ?? 0} balances exist. Recalculate after adding a type, changing quotas, or importing new employees. Days already used are never altered.
+            </p>
+            <form action={recalculateBalances} className="mt-4">
+              <input type="hidden" name="year" value={year} />
+              <Button className="w-full" disabled={leaveTypes.every((t) => !t.active)}>
+                <RefreshCw className="size-4" strokeWidth={2} /> Recalculate {year} balances
+              </Button>
+            </form>
+          </Card>
 
-      <Card>
-        <h2 className="font-bold">Work from home</h2>
-        <p className="mt-1 text-sm text-graphite/70">
-          {wfhLimit === null ? "No monthly limit." : `Up to ${formatDays(wfhLimit)} a month per person.`} Pending and approved WFH both count toward it.
-        </p>
-        <form action={saveWfhLimit} className="mt-4 flex flex-wrap items-end gap-3">
-          <label className="flex flex-1 flex-col gap-2 text-sm font-medium text-navy">
-            WFH days per month
-            <input name="limit" inputMode="numeric" defaultValue={wfhLimit ?? ""} placeholder="Blank = no limit" className={INPUT} />
-          </label>
-          <Button variant="secondary">Save</Button>
-        </form>
-      </Card>
+          <Card>
+            <h2 className="text-base font-bold">Work from home limit</h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-graphite/65">
+              {wfhLimit === null ? "No monthly limit." : `Up to ${formatDays(wfhLimit)} a month per person.`} Pending and approved WFH both count toward it.
+            </p>
+            <form action={saveWfhLimit} className="mt-4 flex flex-wrap items-end gap-2.5">
+              <label className="flex flex-1 flex-col gap-1.5 text-xs font-semibold uppercase tracking-wider text-navy/70">
+                WFH days / month
+                <input name="limit" inputMode="numeric" defaultValue={wfhLimit ?? ""} placeholder="Blank = no limit" className={INPUT} />
+              </label>
+              <Button variant="secondary" className="min-h-11">Save</Button>
+            </form>
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }

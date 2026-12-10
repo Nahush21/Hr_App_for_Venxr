@@ -9,11 +9,11 @@ type Props = {
   requestId: string;
   firstName: string;
   role: "requester" | "approver";
-  /** Requester only: someone asked a question, so a reply box is shown. */
   hasQuestion: boolean;
 };
 
-const TEXTAREA = "w-full rounded-2xl border border-periwinkle bg-white px-4 py-3 text-base text-graphite outline-none focus:border-navy";
+const TEXTAREA =
+  "w-full rounded-2xl border border-periwinkle/80 bg-arctic/70 px-3.5 py-2.5 text-sm text-graphite outline-none transition-all focus:border-navy focus:bg-white focus:ring-4 focus:ring-lavender/70";
 
 export function RequestActions({ requestId, firstName, role, hasQuestion }: Props) {
   const router = useRouter();
@@ -37,20 +37,20 @@ export function RequestActions({ requestId, firstName, role, hasQuestion }: Prop
   return (
     <div className="flex flex-col gap-3">
       {(role === "approver" || hasQuestion) && (
-        <label className="flex flex-col gap-1 text-sm font-medium text-navy">
+        <label className="flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wider text-navy/70">
           {role === "approver" ? `Comment or question for ${firstName}` : "Your reply"}
           <textarea rows={2} maxLength={500} value={text} onChange={(e) => setText(e.target.value)} className={TEXTAREA} />
         </label>
       )}
       {error && (
-        <p role="alert" className="rounded-2xl bg-coral/20 px-4 py-3 text-sm text-[#a3202a]">
+        <p role="alert" className="rounded-2xl bg-coral/20 px-4 py-3 text-xs font-medium text-[#a3202a]">
           {error}
         </p>
       )}
 
       {role === "approver" ? (
         <>
-          <div className="grid grid-cols-2 gap-2">
+          <div className="grid grid-cols-2 gap-2.5">
             <Button
               disabled={busy !== null}
               onClick={() => call("approve", "decide_request", { p_request_id: requestId, p_approve: true, p_comment: comment || null })}

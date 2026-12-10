@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronLeft, ChevronRight, Download } from "lucide-react";
-import { Avatar, Card, Chip, PageHeader } from "@/components/ui";
+import { CalendarDays, ChevronLeft, ChevronRight, Download, Users } from "lucide-react";
+import { Avatar, Card, Chip, EmptyState, PageHeader } from "@/components/ui";
 import { formatHm } from "@/lib/attendance";
 import { getFeatureFlags, isVisible } from "@/lib/features";
 import { formatDate, formatTime, istDate } from "@/lib/format";
@@ -32,20 +32,27 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   const isHr = can(me.role, "manageEmployees");
 
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="My team" subtitle={isHr ? "Everyone at Venxr" : "Your reporting line"} />
-      <nav className="grid grid-cols-3 gap-1 rounded-full bg-white p-1 ring-1 ring-lavender">
+    <div className="flex flex-col gap-5 animate-fade-up">
+      <PageHeader eyebrow="Overview" title="My team" subtitle={isHr ? "Everyone at Venxr" : "Your reporting line"} />
+
+      <nav
+        aria-label="Team views"
+        className="grid max-w-md grid-cols-3 gap-1 rounded-full bg-white p-1.5 shadow-venxr ring-1 ring-lavender/90"
+      >
         {VIEWS.map((v) => (
           <Link
             key={v.key}
             href={`/team?view=${v.key}`}
             aria-current={view === v.key ? "page" : undefined}
-            className={`rounded-full py-2 text-center text-xs font-bold ${view === v.key ? "bg-navy text-white" : "text-navy"}`}
+            className={`rounded-full py-2 text-center text-xs font-bold tracking-tight transition-all sm:text-sm ${
+              view === v.key ? "bg-navy text-white shadow-sm" : "text-navy/70 hover:bg-arctic hover:text-navy"
+            }`}
           >
             {v.label}
           </Link>
         ))}
       </nav>
+
       {view === "calendar" ? (
         <LeaveCalendar month={/^\d{4}-\d{2}$/.test(params.month ?? "") ? params.month! : today.slice(0, 7)} />
       ) : (
@@ -64,55 +71,66 @@ async function DayView({ date, showPicker, isToday }: { date: string; showPicker
   return (
     <>
       {showPicker && (
-        <Card>
-          <form className="flex items-end gap-2">
+        <Card className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <form className="flex flex-1 items-end gap-2.5">
             <input type="hidden" name="view" value="attendance" />
-            <label className="flex flex-1 flex-col gap-1 text-sm font-medium text-navy">
+            <label className="flex flex-1 flex-col gap-1.5 text-xs font-semibold uppercase tracking-wider text-navy/70">
               Date
-              <input type="date" name="date" defaultValue={date} max={istDate()} className="h-12 rounded-2xl border border-periwinkle px-2 text-base text-graphite outline-none focus:border-navy" />
+              <input
+                type="date"
+                name="date"
+                defaultValue={date}
+                max={istDate()}
+                className="h-11 rounded-2xl border border-periwinkle/80 bg-arctic/70 px-3 text-sm text-graphite outline-none focus:border-navy focus:bg-white"
+              />
             </label>
-            <button className="h-12 rounded-full bg-navy px-5 text-sm font-bold text-white">Show</button>
+            <button className="h-11 rounded-full bg-navy px-5 text-sm font-bold text-white transition-colors hover:bg-navy/90">Show</button>
           </form>
           <a
             href={`/team/attendance.csv?date=${date}`}
-            className="mt-3 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-full border border-navy/30 bg-white px-6 text-sm font-bold text-navy"
+            className="inline-flex h-11 items-center justify-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-navy ring-1 ring-periwinkle transition-colors hover:bg-arctic"
           >
-            <Download className="size-5" strokeWidth={2} /> Export CSV · {dayLabel(date)}
+            <Download className="size-4" strokeWidth={2} /> Export CSV · {dayLabel(date)}
           </a>
         </Card>
       )}
 
-      <div className="grid grid-cols-5 gap-1">
+      <div className="grid grid-cols-5 gap-2">
         {STATUS_ORDER.map((s) => (
-          <div key={s} className="flex flex-col items-center rounded-2xl bg-white px-1 py-2 text-center ring-1 ring-lavender">
-            <span className="font-heading text-xl font-bold text-navy">{counts[s]}</span>
-            <span className="text-[10px] leading-tight text-graphite/70">{TEAM_STATUS[s].label}</span>
+          <div key={s} className="flex flex-col items-center rounded-2xl bg-white px-2 py-3 text-center shadow-venxr ring-1 ring-lavender/90">
+            <span className="font-heading text-2xl font-bold text-navy tabular-nums">{counts[s]}</span>
+            <span className="mt-1 text-[10px] font-medium leading-tight text-graphite/65 sm:text-[11px]">{TEAM_STATUS[s].label}</span>
           </div>
         ))}
       </div>
 
       <Card>
-        <h2 className="mb-1 font-bold">{isToday ? "Today" : dayLabel(date, { weekday: "long", day: "numeric", month: "long" })}</h2>
+        <h2 className="mb-2 text-base font-bold">{isToday ? "Today" : dayLabel(date, { weekday: "long", day: "numeric", month: "long" })}</h2>
         {error ? (
           <p className="py-4 text-sm text-[#a3202a]">Couldn&apos;t load the team: {error.message}</p>
         ) : rows.length === 0 ? (
-          <p className="py-6 text-center text-sm text-graphite/70">No one in your reporting line yet.</p>
+          <EmptyState icon={Users} title="No team members yet" subtitle="Employees in your reporting line will show up here." />
         ) : (
-          <ul className="divide-y divide-lavender">
+          <ul className="divide-y divide-lavender/75">
             {rows.map((r) => (
               <li key={r.employee_id}>
-                <Link href={`/people/${r.employee_id}`} className="flex items-center gap-3 py-3">
-                  <Avatar name={r.full_name} src={r.photo_url} size={36} />
+                <Link
+                  href={`/people/${r.employee_id}`}
+                  className="-mx-2 flex items-center gap-3 rounded-2xl px-2 py-3 transition-colors hover:bg-arctic"
+                >
+                  <Avatar name={r.full_name} src={r.photo_url} size={38} />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-sm font-medium text-graphite">{r.full_name}</span>
-                    <span className="block truncate text-xs text-graphite/70">
+                    <span className="block truncate text-sm font-semibold text-navy">{r.full_name}</span>
+                    <span className="mt-0.5 block truncate text-xs text-graphite/65">
                       {r.first_in ? `${formatTime(r.first_in)} – ${r.checked_in ? "now" : formatTime(r.last_out)}` : (r.designation ?? r.department ?? "—")}
                       {r.leave_portion === 0.5 ? " · half-day leave" : ""}
                       {r.wfh_approved && r.status === "not_checked_in" ? " · WFH approved" : ""}
                     </span>
                   </span>
-                  {r.minutes > 0 && <span className="text-sm font-medium tabular-nums text-navy">{formatHm(r.minutes)}</span>}
-                  <Chip tone={TEAM_STATUS[r.status].tone}>{TEAM_STATUS[r.status].label}</Chip>
+                  {r.minutes > 0 && <span className="font-heading text-sm font-bold tabular-nums text-navy">{formatHm(r.minutes)}</span>}
+                  <Chip tone={TEAM_STATUS[r.status].tone} dot>
+                    {TEAM_STATUS[r.status].label}
+                  </Chip>
                 </Link>
               </li>
             ))}
@@ -132,28 +150,36 @@ async function LeaveCalendar({ month }: { month: string }) {
 
   return (
     <Card>
-      <div className="mb-2 flex items-center justify-between">
-        <Link href={`/team?view=calendar&month=${shiftMonth(month, -1)}`} aria-label="Previous month" className="flex size-10 items-center justify-center rounded-full text-navy">
+      <div className="mb-3 flex items-center justify-between">
+        <Link
+          href={`/team?view=calendar&month=${shiftMonth(month, -1)}`}
+          aria-label="Previous month"
+          className="flex size-10 items-center justify-center rounded-full text-navy transition-colors hover:bg-arctic"
+        >
           <ChevronLeft className="size-5" strokeWidth={2} />
         </Link>
-        <h2 className="font-bold">
+        <h2 className="text-base font-bold">
           {monthName(month)} {month.slice(0, 4)}
         </h2>
-        <Link href={`/team?view=calendar&month=${shiftMonth(month, 1)}`} aria-label="Next month" className="flex size-10 items-center justify-center rounded-full text-navy">
+        <Link
+          href={`/team?view=calendar&month=${shiftMonth(month, 1)}`}
+          aria-label="Next month"
+          className="flex size-10 items-center justify-center rounded-full text-navy transition-colors hover:bg-arctic"
+        >
           <ChevronRight className="size-5" strokeWidth={2} />
         </Link>
       </div>
       {byDay.size === 0 ? (
-        <p className="py-6 text-center text-sm text-graphite/70">No approved leave or WFH this month.</p>
+        <EmptyState icon={CalendarDays} title="Full house this month" subtitle="No approved leave or WFH scheduled." />
       ) : (
-        <ul className="divide-y divide-lavender">
+        <ul className="divide-y divide-lavender/75">
           {[...byDay].map(([day, people]) => (
-            <li key={day} className="py-3">
-              <p className="text-sm font-bold text-navy">{dayLabel(day)}</p>
-              <ul className="mt-1 flex flex-wrap gap-1">
+            <li key={day} className="py-3.5">
+              <p className="text-xs font-bold uppercase tracking-wider text-navy/70">{dayLabel(day)}</p>
+              <ul className="mt-2 flex flex-wrap gap-1.5">
                 {people.map((p) => (
                   <li key={`${p.employee_id}-${p.kind}`}>
-                    <Chip tone={p.kind === "leave" ? "warning" : "badge"}>
+                    <Chip tone={p.kind === "leave" ? "warning" : "badge"} dot>
                       {p.full_name.split(" ")[0]} · {p.kind === "leave" ? "Leave" : "WFH"}
                       {p.half ? ` (${p.half} half)` : ""}
                     </Chip>

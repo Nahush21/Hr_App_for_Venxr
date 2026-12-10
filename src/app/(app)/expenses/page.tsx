@@ -1,48 +1,77 @@
 import Link from "next/link";
-import { redirect } from "next/navigation";
+import { ChevronRight, Receipt } from "lucide-react";
 import { ExpenseList } from "@/components/expense-list";
 import { RequestsTabs } from "@/components/requests-tabs";
-import { Card, PageHeader } from "@/components/ui";
+import { SectionHero } from "@/components/section-hero";
+import { Card, EmptyState } from "@/components/ui";
 import { getMyExpenses } from "@/lib/expenses-server";
 import { formatInr } from "@/lib/expenses";
 import { getFeatureFlags, isVisible } from "@/lib/features";
+import { unreadCount } from "@/lib/notifications-server";
 import { can } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
+import { redirect } from "next/navigation";
 import { ExpenseForm } from "./expense-form";
 
 export default async function ExpensesPage() {
-  const [me, flags] = await Promise.all([requireEmployee(), getFeatureFlags()]);
-  const header = (
-    <>
-      <PageHeader title="Requests" subtitle="Leave, work from home and expenses" />
-      <RequestsTabs current="expenses" flags={flags} role={me.role} />
-    </>
-  );
-
+  const [me, flags, unread] = await Promise.all([requireEmployee(), getFeatureFlags(), unreadCount()]);
   if (!isVisible(flags, "expenses", me.role)) redirect("/requests");
+
+  const requestsOn = isVisible(flags, "leave", me.role) || isVisible(flags, "wfh", me.role);
+  const extras = {
+    team: can(me.role, "viewTeam"),
+    approvals: requestsOn && can(me.role, "approveRequests"),
+    admin: can(me.role, "manageEmployees"),
+    badges: isVisible(flags, "badges", me.role),
+  };
 
   const claims = await getMyExpenses(me.id);
   const owed = claims.filter((c) => c.status === "submitted" || c.status === "approved").reduce((t, c) => t + Number(c.amount), 0);
 
   return (
-    <div className="flex flex-col gap-4">
-      <div>{header}</div>
+    <div className="flex flex-col gap-5 animate-fade-up">
+      <SectionHero
+        eyebrow="Reimbursements"
+        title="New request"
+        subtitle="Leave, work from home, and expense claims."
+        user={{ name: me.full_name, photoUrl: me.photo_url }}
+        unread={unread}
+        extras={extras}
+      />
+      <RequestsTabs current="expenses" flags={flags} role={me.role} />
+
       {can(me.role, "manageEmployees") && (
-        <Link href="/expenses/all" className="rounded-2xl bg-lavender px-4 py-3 text-sm font-bold text-navy">
-          HR: all claims, payments and CSV export →
+        <Link
+          href="/expenses/all"
+          className="flex items-center justify-between rounded-2xl bg-lavender/80 px-4 py-3 text-xs font-bold text-navy ring-1 ring-periwinkle/60 transition-colors hover:bg-lavender sm:text-sm"
+        >
+          <span>HR: all claims, payments and CSV export</span>
+          <ChevronRight className="size-4" strokeWidth={2} />
         </Link>
       )}
-      <Card>
-        <h2 className="mb-3 font-bold">New claim</h2>
-        <ExpenseForm employeeId={me.id} />
-      </Card>
-      <Card>
-        <div className="mb-1 flex items-baseline justify-between">
-          <h2 className="font-bold">My claims</h2>
-          {owed > 0 && <span className="text-xs text-graphite/70">{formatInr(owed)} waiting to be paid</span>}
+
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6">
+        <div className="lg:col-span-7">
+          <Card className="p-5 sm:p-6">
+            <h2 className="mb-4 text-base font-bold">New claim</h2>
+            <ExpenseForm employeeId={me.id} />
+          </Card>
         </div>
-        {claims.length === 0 ? <p className="py-4 text-sm text-graphite/70">No claims yet.</p> : <ExpenseList claims={claims} />}
-      </Card>
+
+        <div className="lg:col-span-5">
+          <Card>
+            <div className="mb-2 flex items-baseline justify-between gap-2">
+              <h2 className="text-base font-bold">My claims</h2>
+              {owed > 0 && <span className="text-xs font-semibold text-navy/70">{formatInr(owed)} waiting</span>}
+            </div>
+            {claims.length === 0 ? (
+              <EmptyState icon={Receipt} title="No claims yet" subtitle="Submitted expense claims will appear here." />
+            ) : (
+              <ExpenseList claims={claims} />
+            )}
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }

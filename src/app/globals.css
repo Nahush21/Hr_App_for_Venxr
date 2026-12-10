@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Venxr brand tokens (assignment Appendix A) */
+/* Venxr brand tokens */
 @theme {
   --color-navy: #050545;
   --color-arctic: #f8f9fd;
@@ -17,15 +17,110 @@
   --font-sans: var(--font-poppins), system-ui, sans-serif;
 }
 
+html {
+  scroll-behavior: smooth;
+  -webkit-tap-highlight-color: transparent;
+}
+
 html,
 body {
   background: var(--color-arctic);
   color: var(--color-graphite);
 }
 
-h1,
-h2,
-h3 {
-  font-family: var(--font-heading);
+::selection {
+  background: color-mix(in srgb, var(--color-sky) 35%, transparent);
   color: var(--color-navy);
+}
+
+/* Base layer so explicit colour classes on headings (e.g. white on navy) always win. */
+@layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-heading);
+    color: var(--color-navy);
+    letter-spacing: -0.02em;
+  }
+
+  button:not(:disabled),
+  a[href] {
+    cursor: pointer;
+  }
+}
+
+/* Subtle architectural canvas grid for hero & auth backdrops */
+.bg-architectural-grid {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-navy) 10%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.bg-architectural-grid-dark {
+  background-image: radial-gradient(color-mix(in srgb, var(--color-sky) 16%, transparent) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+/* Elevated minimal card shadow */
+.shadow-venxr {
+  box-shadow:
+    0 1px 2px rgba(5, 5, 69, 0.03),
+    0 10px 28px -14px rgba(5, 5, 69, 0.08);
+}
+
+.shadow-venxr-lg {
+  box-shadow:
+    0 4px 12px rgba(5, 5, 69, 0.08),
+    0 24px 48px -18px rgba(5, 5, 69, 0.24);
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-fade-up {
+  animation: fade-up 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes pulse-ring {
+  0% {
+    transform: scale(0.95);
+    opacity: 0.7;
+  }
+  70% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.45);
+    opacity: 0;
+  }
+}
+
+.animate-pulse-ring {
+  animation: pulse-ring 2.2s cubic-bezier(0.24, 0, 0.38, 1) infinite;
+}
+
+/* Minimal scrollbar on desktop */
+@media (min-width: 1024px) {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background: color-mix(in srgb, var(--color-navy) 16%, transparent);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in srgb, var(--color-navy) 28%, transparent);
+  }
 }

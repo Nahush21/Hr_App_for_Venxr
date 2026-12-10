@@ -1,48 +1,80 @@
+import { Laptop } from "lucide-react";
 import { RequestList } from "@/components/request-list";
 import { RequestsTabs } from "@/components/requests-tabs";
-import { Card, PageHeader } from "@/components/ui";
+import { SectionHero } from "@/components/section-hero";
+import { Card, EmptyState } from "@/components/ui";
+import { isVisible } from "@/lib/features";
 import { requireFeature } from "@/lib/guards";
 import { formatDays } from "@/lib/leave";
+import { unreadCount } from "@/lib/notifications-server";
 import { monthName } from "@/lib/requests";
 import { getMyRequests } from "@/lib/requests-server";
+import { can } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
 import { RequestWfhForm } from "./request-wfh-form";
 
 export default async function WfhPage() {
   const { me, flags } = await requireFeature("wfh");
-  const [wfh, requests] = await Promise.all([getWfhUsage(me.id), getMyRequests(me.id, "wfh")]);
+  const [wfh, requests, unread] = await Promise.all([getWfhUsage(me.id), getMyRequests(me.id, "wfh"), unreadCount()]);
   const thisMonth = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit" }).format(new Date());
   const used = wfh.used[thisMonth] ?? 0;
+  const pct = wfh.limit ? Math.min(100, Math.round((used / wfh.limit) * 100)) : 0;
+  const requestsOn = isVisible(flags, "leave", me.role) || isVisible(flags, "wfh", me.role);
+  const extras = {
+    team: can(me.role, "viewTeam"),
+    approvals: requestsOn && can(me.role, "approveRequests"),
+    admin: can(me.role, "manageEmployees"),
+    badges: isVisible(flags, "badges", me.role),
+  };
 
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="Requests" subtitle="Leave, work from home and expenses" />
+    <div className="flex flex-col gap-5 animate-fade-up">
+      <SectionHero
+        eyebrow="Remote work"
+        title="New request"
+        subtitle="Approved WFH days let you check in from anywhere."
+        user={{ name: me.full_name, photoUrl: me.photo_url }}
+        unread={unread}
+        extras={extras}
+      />
       <RequestsTabs current="wfh" flags={flags} role={me.role} />
-      <p className="-mt-2 text-sm text-graphite/70">Approved WFH days let you check in from anywhere.</p>
 
-      <Card>
-        <h2 className="font-bold">{monthName(thisMonth)}</h2>
-        <p className="mt-1 flex items-baseline justify-between gap-4">
-          <span className="text-sm text-graphite/70">Requested or approved</span>
-          <span className="font-heading text-lg font-bold text-navy">
-            {formatDays(used)}
-            {wfh.limit !== null && <span className="text-sm font-medium text-graphite/60"> of {wfh.limit}</span>}
-          </span>
-        </p>
-        <p className="mt-1 text-xs text-graphite/60">
-          {wfh.limit === null ? "No monthly WFH limit is set." : `Limit: ${wfh.limit} WFH days a month, counting pending requests.`}
-        </p>
-      </Card>
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6">
+        <div className="lg:col-span-7">
+          <Card className="p-5 sm:p-6">
+            <RequestWfhForm limit={wfh.limit} used={wfh.used} />
+          </Card>
+        </div>
 
-      <Card>
-        <h2 className="mb-3 font-bold">Request WFH</h2>
-        <RequestWfhForm limit={wfh.limit} used={wfh.used} />
-      </Card>
+        <div className="flex flex-col gap-5 lg:col-span-5">
+          <Card>
+            <div className="flex items-baseline justify-between gap-4">
+              <h2 className="text-base font-bold">{monthName(thisMonth)} quota</h2>
+              <span className="font-heading text-xl font-bold text-navy tabular-nums">
+                {formatDays(used)}
+                {wfh.limit !== null && <span className="text-sm font-medium text-graphite/55"> / {wfh.limit}</span>}
+              </span>
+            </div>
+            {wfh.limit !== null && (
+              <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-lavender">
+                <div className="h-full rounded-full bg-lilac transition-all" style={{ width: `${pct}%` }} />
+              </div>
+            )}
+            <p className="mt-2.5 text-xs text-graphite/60">
+              {wfh.limit === null ? "No monthly WFH limit is set." : `Limit: ${wfh.limit} WFH days a month, counting pending requests.`}
+            </p>
+          </Card>
 
-      <Card>
-        <h2 className="mb-1 font-bold">My WFH requests</h2>
-        {requests.length === 0 ? <p className="py-4 text-sm text-graphite/70">Nothing yet.</p> : <RequestList requests={requests} />}
-      </Card>
+          <Card>
+            <h2 className="mb-2 text-base font-bold">My WFH requests</h2>
+            {requests.length === 0 ? (
+              <EmptyState icon={Laptop} title="No WFH requests" subtitle="Your remote work requests will appear here." />
+            ) : (
+              <RequestList requests={requests} />
+            )}
+          </Card>
+        </div>
+      </div>
     </div>
   );
 }

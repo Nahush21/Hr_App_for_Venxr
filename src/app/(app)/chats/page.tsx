@@ -5,21 +5,21 @@ import { Card, PageHeader } from "@/components/ui";
 
 export default function ChatsPage() {
   return (
-    <>
-      <PageHeader title="Chats" subtitle="Talk to colleagues and HR" />
-      <Card className="mb-4 text-sm text-graphite/80">
-        Questions about a leave or WFH request already happen in the app: open the request and use its conversation.{" "}
-        <Link href="/requests" className="font-medium text-navy underline">
+    <div className="flex flex-col gap-5 animate-fade-up">
+      <PageHeader eyebrow="Communication" title="Chats" subtitle="Talk to colleagues and HR in one place." />
+      <Card className="flex flex-wrap items-center justify-between gap-3 bg-lavender/40 py-4 text-sm text-graphite/80">
+        <span>Need to clarify a leave or WFH request? Open the request and reply directly in its thread.</span>
+        <Link href="/requests" className="rounded-full bg-navy px-4 py-2 text-xs font-bold text-white transition-colors hover:bg-navy/90">
           Go to Requests
         </Link>
       </Card>
       <NotBuilt
         icon={MessagesSquare}
         title="Chats"
-        module="New"
-        points={["One-to-one messages between colleagues", "A channel to ask HR questions"]}
-        note="Not part of the brief's nine modules. Needs a product decision (scope, moderation, data retention) before it's built."
+        module="Future"
+        points={["One-to-one messages between colleagues", "Dedicated channel for HR questions"]}
+        note="Planned after core HR workflows and policy centre."
       />
-    </>
+    </div>
   );
 }

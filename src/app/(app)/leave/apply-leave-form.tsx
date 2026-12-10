@@ -9,10 +9,10 @@ import { createClient } from "@/lib/supabase/client";
 
 export type LeaveOption = { id: string; name: string; remaining: number; pending: number };
 
-const FIELD = "h-12 w-full rounded-2xl border border-periwinkle bg-white px-4 text-base text-graphite outline-none focus:border-navy";
-const LABEL = "flex flex-col gap-1 text-sm font-medium text-navy";
-// Date inputs get less side padding so "12/10/2026" fits two-up on a phone.
-const DATE = FIELD.replace("px-4", "px-2");
+const FIELD =
+  "h-12 w-full rounded-2xl border border-lavender bg-arctic/60 px-4 text-sm text-graphite outline-none transition-all focus:border-navy focus:bg-white focus:ring-4 focus:ring-lavender/70";
+const LABEL = "flex flex-col gap-2 text-sm font-bold text-navy";
+const DATE = FIELD.replace("px-4", "px-3");
 
 export function ApplyLeaveForm({ options }: { options: LeaveOption[] }) {
   const router = useRouter();
@@ -53,11 +53,11 @@ export function ApplyLeaveForm({ options }: { options: LeaveOption[] }) {
   }
 
   if (options.length === 0) {
-    return <p className="text-sm text-graphite/70">HR hasn&apos;t set up your leave balance yet, so you can&apos;t apply.</p>;
+    return <p className="text-sm text-graphite/65">HR hasn&apos;t set up your leave balance yet, so you can&apos;t apply.</p>;
   }
 
   return (
-    <form onSubmit={submit} className="flex flex-col gap-3">
+    <form onSubmit={submit} className="flex flex-col gap-4">
       <label className={LABEL}>
         Leave type
         <select value={typeId} onChange={(e) => setTypeId(e.target.value)} className={FIELD}>
@@ -69,16 +69,18 @@ export function ApplyLeaveForm({ options }: { options: LeaveOption[] }) {
         </select>
       </label>
 
-      <fieldset className="flex flex-col gap-1">
-        <legend className="mb-1 text-sm font-medium text-navy">Length</legend>
-        <div className="grid grid-cols-3 gap-2">
+      <fieldset className="flex flex-col gap-2">
+        <legend className="mb-1 text-sm font-bold text-navy">Length</legend>
+        <div className="grid grid-cols-3 gap-1.5 rounded-full bg-arctic p-1 ring-1 ring-lavender">
           {([[null, "Full day(s)"], ["first", "First half"], ["second", "Second half"]] as const).map(([value, label]) => (
             <button
               key={label}
               type="button"
               aria-pressed={half === value}
               onClick={() => setHalf(value)}
-              className={`min-h-11 rounded-full border px-2 text-xs font-bold ${half === value ? "border-navy bg-navy text-white" : "border-navy/30 bg-white text-navy"}`}
+              className={`min-h-10 rounded-full px-2 text-xs font-bold transition-all ${
+                half === value ? "bg-navy text-white shadow-sm" : "text-navy/75 hover:bg-white hover:text-navy"
+              }`}
             >
               {label}
             </button>
@@ -109,7 +111,7 @@ export function ApplyLeaveForm({ options }: { options: LeaveOption[] }) {
       </div>
 
       <label className={LABEL}>
-        Reason for your manager
+        Note
         <textarea
           required
           maxLength={500}
@@ -117,22 +119,30 @@ export function ApplyLeaveForm({ options }: { options: LeaveOption[] }) {
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           placeholder="e.g. Family function in Nashik"
-          className="w-full rounded-2xl border border-periwinkle bg-white px-4 py-3 text-base text-graphite outline-none focus:border-navy"
+          className="w-full rounded-2xl border border-lavender bg-arctic/60 px-4 py-3 text-sm text-graphite outline-none transition-all placeholder:text-graphite/40 focus:border-navy focus:bg-white focus:ring-4 focus:ring-lavender/70"
         />
       </label>
 
-      <p className={`rounded-2xl px-4 py-3 text-sm ${problem ? "bg-amber/25 text-[#7a5a00]" : "bg-lavender text-navy"}`} aria-live="polite">
+      <p
+        className={`rounded-2xl px-4 py-3 text-xs font-semibold ${
+          problem ? "bg-amber/20 text-[#7a5a00]" : "bg-lavender/75 text-navy"
+        }`}
+        aria-live="polite"
+      >
         {problem ?? `${formatDays(days)} of ${type!.name} · ${formatDays(available - days)} left after this.`}
       </p>
 
       {message && (
-        <p role={message.ok ? "status" : "alert"} className={`rounded-2xl px-4 py-3 text-sm ${message.ok ? "bg-emerald/15 text-[#02664b]" : "bg-coral/20 text-[#a3202a]"}`}>
+        <p
+          role={message.ok ? "status" : "alert"}
+          className={`rounded-2xl px-4 py-3 text-xs font-semibold ${message.ok ? "bg-emerald/15 text-[#02664b]" : "bg-coral/20 text-[#a3202a]"}`}
+        >
           {message.text}
         </p>
       )}
 
-      <Button type="submit" disabled={busy || Boolean(problem) || !reason.trim()}>
-        {busy ? "Sending…" : "Apply"}
+      <Button type="submit" disabled={busy || Boolean(problem) || !reason.trim()} className="h-12 w-full">
+        {busy ? "Sending…" : "Send for approval"}
       </Button>
     </form>
   );

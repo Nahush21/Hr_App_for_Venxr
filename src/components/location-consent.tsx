@@ -30,29 +30,29 @@ export function LocationConsentSheet({ onAllowed, onClose }: { onAllowed: (at: s
   }
 
   return (
-    <div className="fixed inset-0 z-30 flex items-end justify-center bg-navy/40" role="dialog" aria-modal="true" aria-labelledby="consent-title">
-      <div className="w-full max-w-lg rounded-t-3xl bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
-        <span className="mb-3 flex size-12 items-center justify-center rounded-full bg-lavender">
-          <MapPin className="size-6 text-navy" strokeWidth={2} />
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-navy/45 backdrop-blur-[2px] sm:items-center sm:p-4" role="dialog" aria-modal="true" aria-labelledby="consent-title">
+      <div className="w-full max-w-lg rounded-t-[2rem] bg-white p-6 pb-[calc(1.5rem+env(safe-area-inset-bottom))] shadow-2xl sm:rounded-[2rem] sm:pb-6">
+        <span className="mb-3 flex size-12 items-center justify-center rounded-2xl bg-lavender/80 text-navy">
+          <MapPin className="size-6" strokeWidth={2} />
         </span>
         <h2 id="consent-title" className="text-xl font-bold">
           Use your location for attendance?
         </h2>
-        <ul className="mt-3 flex flex-col gap-2 text-sm text-graphite/90">
+        <ul className="mt-3.5 flex flex-col gap-2.5 text-sm leading-relaxed text-graphite/85">
           {POINTS.map((p) => (
-            <li key={p} className="flex gap-2">
+            <li key={p} className="flex gap-2.5">
               <ShieldCheck className="mt-0.5 size-4 shrink-0 text-navy" strokeWidth={2} />
-              {p}
+              <span>{p}</span>
             </li>
           ))}
         </ul>
-        {error && <p role="alert" className="mt-3 rounded-2xl bg-coral/20 px-4 py-3 text-sm text-[#a3202a]">{error}</p>}
-        <div className="mt-5 grid gap-2">
-          <Button onClick={allow} disabled={busy}>
-            {busy ? "Saving…" : "Allow"}
-          </Button>
-          <Button variant="secondary" onClick={onClose} disabled={busy}>
+        {error && <p role="alert" className="mt-3 rounded-2xl bg-coral/20 px-4 py-3 text-xs font-medium text-[#a3202a]">{error}</p>}
+        <div className="mt-5 grid gap-2.5 sm:grid-cols-2">
+          <Button variant="secondary" onClick={onClose} disabled={busy} className="order-2 sm:order-1">
             Not now
+          </Button>
+          <Button onClick={allow} disabled={busy} className="order-1 sm:order-2">
+            {busy ? "Saving…" : "Allow location"}
           </Button>
         </div>
       </div>
@@ -77,15 +77,17 @@ export function LocationConsentCard({ consentAt }: { consentAt: string | null })
   return (
     <Card>
       <div className="flex items-center justify-between gap-3">
-        <h2 className="font-bold">Location for attendance</h2>
-        <Chip tone={consentAt ? "success" : "neutral"}>{consentAt ? "Allowed" : "Not allowed"}</Chip>
+        <h2 className="text-sm font-bold">Location privacy</h2>
+        <Chip tone={consentAt ? "success" : "neutral"} dot>
+          {consentAt ? "Allowed" : "Not allowed"}
+        </Chip>
       </div>
-      <p className="mt-1 text-sm text-graphite/70">
+      <p className="mt-2 text-xs leading-relaxed text-graphite/65">
         {consentAt
-          ? `You allowed this on ${formatDate(consentAt)}. Location is read only when you check in or out.`
-          : "You'll be asked the first time you check in."}
+          ? `Allowed on ${formatDate(consentAt)}. Location is read only when you check in or out.`
+          : "You'll be asked for location permission the first time you check in."}
       </p>
-      <div className="mt-3">
+      <div className="mt-4">
         {consentAt ? (
           <Button variant="secondary" className="w-full" onClick={withdraw} disabled={busy}>
             {busy ? "Withdrawing…" : "Withdraw consent"}

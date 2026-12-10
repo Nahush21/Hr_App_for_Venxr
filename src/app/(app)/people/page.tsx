@@ -1,6 +1,7 @@
-import { Search } from "lucide-react";
+import Link from "next/link";
+import { Search, Users } from "lucide-react";
 import { PeopleList } from "@/components/profile/profile-view";
-import { Card, PageHeader } from "@/components/ui";
+import { Card, EmptyState, PageHeader } from "@/components/ui";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function PeoplePage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -12,25 +13,32 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
   const { data: people } = await query;
 
   return (
-    <>
-      <PageHeader title="People" subtitle="Everyone at Venxr" />
-      <form className="mb-4 flex items-center gap-2 rounded-full bg-white px-4 ring-1 ring-lavender focus-within:ring-navy">
-        <Search className="size-5 text-navy" strokeWidth={2} />
+    <div className="flex flex-col gap-5 animate-fade-up">
+      <PageHeader eyebrow="Directory" title="People" subtitle="Everyone at Venxr. Tap any teammate to view their profile." />
+
+      <form className="flex items-center gap-2.5 rounded-full bg-white px-4 shadow-venxr ring-1 ring-lavender transition-all focus-within:ring-navy">
+        <Search className="size-4 shrink-0 text-navy/60" strokeWidth={2} />
         <input
           name="q"
           defaultValue={q}
-          placeholder="Search name, role or team"
+          placeholder="Search name, role, or department…"
           aria-label="Search people"
-          className="h-12 flex-1 bg-transparent text-sm outline-none"
+          className="h-12 flex-1 bg-transparent text-sm text-graphite outline-none placeholder:text-graphite/45"
         />
+        {q && (
+          <Link href="/people" className="text-xs font-semibold text-navy/60 hover:text-navy">
+            Clear
+          </Link>
+        )}
       </form>
+
       <Card>
         {people && people.length > 0 ? (
-          <PeopleList people={people} />
+          <PeopleList people={people} grid />
         ) : (
-          <p className="py-6 text-center text-sm text-graphite/70">No one matches “{q}”.</p>
+          <EmptyState icon={Users} title={q ? `No one matches “${q}”` : "No employees yet"} subtitle="Try another name, role, or department." />
         )}
       </Card>
-    </>
+    </div>
   );
 }

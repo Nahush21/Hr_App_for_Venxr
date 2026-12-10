@@ -4,19 +4,19 @@ import { PageHeader } from "@/components/ui";
 
 export default function AppraisalPage() {
   return (
-    <>
-      <PageHeader title="Appraisal" subtitle="Goals, check-ins and the review cycle" />
+    <div className="flex flex-col gap-5 animate-fade-up">
+      <PageHeader eyebrow="Growth" title="Appraisal" subtitle="Goals, KPIs, and performance review cycles." />
       <NotBuilt
         icon={Star}
         title="Appraisal and goals"
         module="M8 + M9"
         points={[
-          "Employee and manager agree goals / KPIs with weightage, and update progress",
-          "HR runs a cycle: self-review → manager review and rating → HR closes it",
-          "Each person sees only their own appraisal; managers see their reports'",
+          "Employee and manager align on weighted KPIs and update progress over the cycle",
+          "HR opens a cycle: self-review → manager review & rating → HR finalises",
+          "Private visibility: each person sees their own review; managers see their reports'",
         ]}
-        note="Designed only for Friday (decision log #10): first phase after go-live."
+        note="Designed for Phase 2 — right alongside recognition badges."
       />
-    </>
+    </div>
   );
 }

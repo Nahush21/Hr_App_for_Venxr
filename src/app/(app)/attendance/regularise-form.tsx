@@ -7,8 +7,9 @@ import { createClient } from "@/lib/supabase/client";
 
 export type FixableDay = { date: string; label: string };
 
-const FIELD = "h-12 w-full rounded-2xl border border-periwinkle bg-white px-4 text-base text-graphite outline-none focus:border-navy";
-const LABEL = "flex flex-col gap-1 text-sm font-medium text-navy";
+const FIELD =
+  "h-12 w-full rounded-2xl border border-lavender bg-arctic/60 px-4 text-sm text-graphite outline-none transition-all focus:border-navy focus:bg-white focus:ring-4 focus:ring-lavender/70";
+const LABEL = "flex flex-col gap-2 text-sm font-bold text-navy";
 
 /** Ask the manager to correct a past day's attendance (missed or late punch). */
 export function RegulariseForm({ days, initialDate }: { days: FixableDay[]; initialDate?: string }) {
@@ -41,7 +42,7 @@ export function RegulariseForm({ days, initialDate }: { days: FixableDay[]; init
   }
 
   return (
-    <form id="fix" onSubmit={submit} className="flex flex-col gap-3">
+    <form id="fix" onSubmit={submit} className="flex flex-col gap-4">
       <label className={LABEL}>
         Day
         <select value={date} onChange={(e) => setDate(e.target.value)} className={FIELD}>
@@ -71,17 +72,20 @@ export function RegulariseForm({ days, initialDate }: { days: FixableDay[]; init
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           placeholder="e.g. Forgot to check out"
-          className="w-full rounded-2xl border border-periwinkle bg-white px-4 py-3 text-base text-graphite outline-none focus:border-navy"
+          className="w-full rounded-2xl border border-lavender bg-arctic/60 px-4 py-3 text-sm text-graphite outline-none transition-all placeholder:text-graphite/40 focus:border-navy focus:bg-white focus:ring-4 focus:ring-lavender/70"
         />
       </label>
-      {problem && <p className="rounded-2xl bg-amber/25 px-4 py-3 text-sm text-[#7a5a00]">{problem}</p>}
+      {problem && <p className="rounded-2xl bg-amber/20 px-4 py-3 text-xs font-semibold text-[#7a5a00]">{problem}</p>}
       {message && (
-        <p role={message.ok ? "status" : "alert"} className={`rounded-2xl px-4 py-3 text-sm ${message.ok ? "bg-emerald/15 text-[#02664b]" : "bg-coral/20 text-[#a3202a]"}`}>
+        <p
+          role={message.ok ? "status" : "alert"}
+          className={`rounded-2xl px-4 py-3 text-xs font-semibold ${message.ok ? "bg-emerald/15 text-[#02664b]" : "bg-coral/20 text-[#a3202a]"}`}
+        >
           {message.text}
         </p>
       )}
-      <Button type="submit" disabled={busy || Boolean(problem) || !reason.trim()}>
-        {busy ? "Sending…" : "Ask to fix this day"}
+      <Button type="submit" disabled={busy || Boolean(problem) || !reason.trim()} className="h-12 w-full">
+        {busy ? "Sending…" : "Send for approval"}
       </Button>
     </form>
   );

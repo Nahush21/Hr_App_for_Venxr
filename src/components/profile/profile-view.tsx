@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { ChevronRight } from "lucide-react";
 import { BadgeMark } from "@/components/badge-chip";
 import { Avatar, Card, Chip, Field } from "@/components/ui";
 import { awardLine, timeAgo, type FeedAward } from "@/lib/badges";
@@ -10,21 +11,35 @@ type Person = Pick<Employee, "id" | "full_name" | "photo_url" | "designation">;
 
 export function ProfileView({ person, manager, reports, badges = [] }: { person: Employee; manager: Person | null; reports: Person[]; badges?: FeedAward[] }) {
   return (
-    <div className="flex flex-col gap-4">
-      <Card className="flex flex-col items-center gap-2 py-6 text-center">
-        <Avatar name={person.full_name} src={person.photo_url} size={88} />
-        <h1 className="mt-2 text-xl font-bold">{person.full_name}</h1>
-        <p className="text-sm text-graphite/70">{person.designation ?? "—"}</p>
-        <Chip>{ROLE_LABEL[person.role]}</Chip>
+    <div className="flex flex-col gap-5">
+      <Card className="relative overflow-hidden p-0">
+        <div className="h-20 bg-navy bg-architectural-grid-dark" aria-hidden />
+        <div className="-mt-11 flex flex-col items-center px-6 pb-6 text-center">
+          <div className="rounded-full bg-white p-1.5 shadow-sm">
+            <Avatar name={person.full_name} src={person.photo_url} size={84} bg="bg-lavender" />
+          </div>
+          <h1 className="mt-3 text-xl font-bold tracking-tight">{person.full_name}</h1>
+          <p className="mt-0.5 text-sm text-graphite/65">{person.designation ?? "Team member"}</p>
+          <div className="mt-3">
+            <Chip>{ROLE_LABEL[person.role]}</Chip>
+          </div>
+        </div>
       </Card>
 
       <Card>
+        <h2 className="mb-1 text-sm font-bold">Details</h2>
         <dl>
           <Field label="Email" value={person.email} />
           <Field label="Department" value={person.department} />
           <Field
             label="Manager"
-            value={manager ? <Link className="text-navy underline" href={`/people/${manager.id}`}>{manager.full_name}</Link> : null}
+            value={
+              manager ? (
+                <Link className="font-semibold text-navy underline decoration-periwinkle underline-offset-4 hover:decoration-navy" href={`/people/${manager.id}`}>
+                  {manager.full_name}
+                </Link>
+              ) : null
+            }
           />
           <Field label="Joined" value={formatDate(person.joining_date)} />
           {person.phone && <Field label="Phone" value={person.phone} />}
@@ -33,15 +48,15 @@ export function ProfileView({ person, manager, reports, badges = [] }: { person:
 
       {badges.length > 0 && (
         <Card>
-          <h2 className="mb-2 font-bold">Badges ({badges.length})</h2>
+          <h2 className="mb-3 text-sm font-bold">Badges ({badges.length})</h2>
           <ul className="flex flex-col gap-3">
             {badges.map((a) => (
-              <li key={a.id} className="flex gap-3">
+              <li key={a.id} className="flex gap-3 rounded-2xl bg-arctic/80 p-3 ring-1 ring-lavender/75">
                 <BadgeMark icon={a.icon} size={36} />
                 <div className="min-w-0 flex-1">
-                  <p className="text-sm font-medium text-navy">{a.badge_name}</p>
-                  <p className="text-sm text-graphite/80">“{a.citation}”</p>
-                  <p className="text-xs text-graphite/60">
+                  <p className="text-sm font-bold text-navy">{a.badge_name}</p>
+                  <p className="mt-0.5 text-sm text-graphite/80">“{a.citation}”</p>
+                  <p className="mt-1 text-xs text-graphite/55">
                     {awardLine(a)} · {timeAgo(a.created_at)}
                   </p>
                 </div>
@@ -53,7 +68,7 @@ export function ProfileView({ person, manager, reports, badges = [] }: { person:
 
       {reports.length > 0 && (
         <Card>
-          <h2 className="mb-2 font-bold">Direct reports ({reports.length})</h2>
+          <h2 className="mb-2 text-sm font-bold">Direct reports ({reports.length})</h2>
           <PeopleList people={reports} />
         </Card>
       )}
@@ -61,17 +76,23 @@ export function ProfileView({ person, manager, reports, badges = [] }: { person:
   );
 }
 
-export function PeopleList({ people }: { people: Person[] }) {
+export function PeopleList({ people, grid = false }: { people: Person[]; grid?: boolean }) {
   return (
-    <ul className="divide-y divide-lavender">
+    <ul className={grid ? "grid grid-cols-1 gap-2 sm:grid-cols-2" : "divide-y divide-lavender/75"}>
       {people.map((p) => (
         <li key={p.id}>
-          <Link href={`/people/${p.id}`} className="flex items-center gap-3 py-3">
-            <Avatar name={p.full_name} src={p.photo_url} />
-            <span className="min-w-0">
-              <span className="block truncate font-medium text-graphite">{p.full_name}</span>
-              <span className="block truncate text-sm text-graphite/70">{p.designation ?? "—"}</span>
+          <Link
+            href={`/people/${p.id}`}
+            className={`group flex items-center gap-3 rounded-2xl transition-colors hover:bg-arctic ${
+              grid ? "p-3 ring-1 ring-lavender/60 hover:ring-periwinkle" : "-mx-2 px-2 py-3"
+            }`}
+          >
+            <Avatar name={p.full_name} src={p.photo_url} size={40} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-sm font-semibold text-navy">{p.full_name}</span>
+              <span className="block truncate text-xs text-graphite/65">{p.designation ?? "—"}</span>
             </span>
+            <ChevronRight className="size-4 shrink-0 text-navy/35 transition-transform group-hover:translate-x-0.5 group-hover:text-navy" strokeWidth={2} />
           </Link>
         </li>
       ))}

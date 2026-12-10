@@ -10,7 +10,9 @@ import { saveOffice, type FormState } from "../actions";
 type Office = { id: string; name: string; latitude: number; longitude: number; radius_m: number };
 
 const INITIAL: FormState = { ok: false, message: null, errors: [] };
-const INPUT = "h-12 rounded-2xl border border-periwinkle px-4 text-base text-graphite outline-none focus:border-navy";
+const INPUT =
+  "h-11 rounded-2xl border border-periwinkle/80 bg-arctic/70 px-3.5 text-sm text-graphite outline-none transition-all focus:border-navy focus:bg-white focus:ring-4 focus:ring-lavender/70";
+const LABEL = "flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wider text-navy/70";
 
 export function OfficeForm({ office, onDone }: { office?: Office; onDone?: () => void }) {
   const [state, action, pending] = useActionState(async (prev: FormState, form: FormData) => {
@@ -28,8 +30,6 @@ export function OfficeForm({ office, onDone }: { office?: Office; onDone?: () =>
   const [locating, setLocating] = useState(false);
   const [geoNote, setGeoNote] = useState<string | null>(null);
 
-  // Pasting "18.5204, 73.8567" from Google Maps into either box fills both. Only on
-  // paste: while typing, "18,5" (a comma decimal) would look like a pair.
   function onCoordinatePaste(e: React.ClipboardEvent<HTMLInputElement>) {
     const pair = parseCoordinatePair(e.clipboardData.getData("text"));
     if (!pair) return;
@@ -55,44 +55,44 @@ export function OfficeForm({ office, onDone }: { office?: Office; onDone?: () =>
   }
 
   return (
-    <form action={action} noValidate className="flex flex-col gap-3">
+    <form action={action} noValidate className="flex flex-col gap-3.5">
       {office && <input type="hidden" name="id" value={office.id} />}
-      <label className="flex flex-col gap-1 text-sm font-medium text-navy">
+      <label className={LABEL}>
         Office name
         <input name="name" required defaultValue={office?.name} placeholder="Pune office" className={INPUT} />
       </label>
 
       <Button type="button" variant="secondary" onClick={useMyLocation} disabled={locating}>
-        <LocateFixed className="size-5" strokeWidth={2} />
+        <LocateFixed className="size-4" strokeWidth={2} />
         {locating ? "Finding you…" : "Use my current location"}
       </Button>
-      {geoNote && <p className="text-sm text-graphite/80">{geoNote}</p>}
+      {geoNote && <p className="text-xs text-graphite/75">{geoNote}</p>}
 
       <div className="grid grid-cols-2 gap-3">
-        <label className="flex flex-col gap-1 text-sm font-medium text-navy">
+        <label className={LABEL}>
           Latitude
           <input name="latitude" inputMode="decimal" required value={lat} onChange={(e) => setLat(e.target.value)} onPaste={onCoordinatePaste} className={INPUT} />
         </label>
-        <label className="flex flex-col gap-1 text-sm font-medium text-navy">
+        <label className={LABEL}>
           Longitude
           <input name="longitude" inputMode="decimal" required value={lng} onChange={(e) => setLng(e.target.value)} onPaste={onCoordinatePaste} className={INPUT} />
         </label>
       </div>
-      <p className="-mt-1 text-xs text-graphite/70">
-        No GPS here? In Google Maps, long-press the office, copy the coordinates and paste them into Latitude.
+      <p className="-mt-1 text-[11px] text-graphite/60">
+        Tip: long-press the office in Google Maps, copy coordinates, and paste into Latitude.
       </p>
       {lat && lng && (
         <a
           href={`https://www.google.com/maps?q=${lat},${lng}`}
           target="_blank"
           rel="noreferrer"
-          className="text-sm text-navy underline"
+          className="text-xs font-semibold text-navy underline decoration-periwinkle underline-offset-4"
         >
           Check this point on Google Maps
         </a>
       )}
 
-      <label className="flex flex-col gap-1 text-sm font-medium text-navy">
+      <label className={LABEL}>
         Radius in metres ({RADIUS_MIN_M}–{RADIUS_MAX_M})
         <input
           name="radius_m"
@@ -106,13 +106,13 @@ export function OfficeForm({ office, onDone }: { office?: Office; onDone?: () =>
       </label>
 
       {state.errors.length > 0 && (
-        <ul role="alert" className="rounded-2xl bg-coral/20 px-4 py-3 text-sm text-[#a3202a]">
+        <ul role="alert" className="rounded-2xl bg-coral/20 px-4 py-3 text-xs font-medium text-[#a3202a]">
           {state.errors.map((e) => (
             <li key={e}>{e}</li>
           ))}
         </ul>
       )}
-      {state.message && <p className="rounded-2xl bg-emerald/15 px-4 py-3 text-sm text-[#02664b]">{state.message}</p>}
+      {state.message && <p className="rounded-2xl bg-emerald/15 px-4 py-3 text-xs font-medium text-[#02664b]">{state.message}</p>}
 
       <Button type="submit" disabled={pending}>
         {pending ? "Saving…" : office ? "Save changes" : "Add office"}

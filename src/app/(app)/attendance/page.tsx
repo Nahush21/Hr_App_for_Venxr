@@ -1,14 +1,18 @@
 import Link from "next/link";
+import { CalendarClock, Clock } from "lucide-react";
 import { CheckInCard } from "@/components/check-in-card";
-import { SessionDuration } from "@/components/session-duration";
-import { Card, Chip, PageHeader } from "@/components/ui";
-import { formatHm, type Session } from "@/lib/attendance";
 import { RequestList } from "@/components/request-list";
+import { SectionHero } from "@/components/section-hero";
+import { SessionDuration } from "@/components/session-duration";
+import { Card, Chip, EmptyState } from "@/components/ui";
+import { dayProgress, formatHm, type Session } from "@/lib/attendance";
 import { getMyAttendance, hasWfhToday } from "@/lib/attendance-server";
 import { isVisible } from "@/lib/features";
 import { formatDate, formatTime, istDate } from "@/lib/format";
 import { requireFeature } from "@/lib/guards";
+import { unreadCount } from "@/lib/notifications-server";
 import { getMyRequests } from "@/lib/requests-server";
+import { can } from "@/lib/roles";
 import { RegulariseForm, type FixableDay } from "./regularise-form";
 
 const STATUS: Record<Session["status"], { label: string; tone: "success" | "danger" | "warning" | "neutral" }> = {
@@ -21,17 +25,25 @@ const STATUS: Record<Session["status"], { label: string; tone: "success" | "dang
 export default async function AttendancePage({ searchParams }: { searchParams: Promise<{ fix?: string }> }) {
   const { me, flags } = await requireFeature("attendance");
   const regulariseOn = isVisible(flags, "regularisation", me.role);
-  const [{ today, history }, wfhToday, { fix }, fixes] = await Promise.all([
+  const requestsOn = isVisible(flags, "leave", me.role) || isVisible(flags, "wfh", me.role);
+  const extras = {
+    team: can(me.role, "viewTeam"),
+    approvals: requestsOn && can(me.role, "approveRequests"),
+    admin: can(me.role, "manageEmployees"),
+    badges: isVisible(flags, "badges", me.role),
+  };
+
+  const [{ today, history }, wfhToday, { fix }, fixes, unread] = await Promise.all([
     getMyAttendance(me.id),
     isVisible(flags, "wfh", me.role) ? hasWfhToday(me.id) : Promise.resolve(false),
     searchParams,
     regulariseOn ? getMyRequests(me.id, "regularisation", 10) : Promise.resolve([]),
+    unreadCount(),
   ]);
 
   const byDay = new Map<string, Session[]>();
   for (const s of history) byDay.set(s.work_date, [...(byDay.get(s.work_date) ?? []), s]);
 
-  // The last 7 days (not today) can be regularised; label each with what happened.
   const fixable: FixableDay[] = Array.from({ length: 7 }, (_, i) => istDate(new Date(Date.now() - (i + 1) * 86400000))).map((date) => {
     const sessions = byDay.get(date) ?? [];
     const note = sessions.some((s) => s.status === "missed_punch")
@@ -43,77 +55,137 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
   });
 
   return (
-    <div className="flex flex-col gap-4">
-      <PageHeader title="Attendance" subtitle="Check in at the office; check out from anywhere." />
-      <CheckInCard sessions={today} consentAt={me.location_consent_at} wfhToday={wfhToday} />
+    <div className="flex flex-col gap-5 animate-fade-up">
+      <SectionHero
+        eyebrow="Time & Presence"
+        title="Attendance"
+        subtitle="Check in at the office or on approved WFH; check out from anywhere."
+        user={{ name: me.full_name, photoUrl: me.photo_url }}
+        unread={unread}
+        extras={extras}
+        roomForOverlap
+      />
 
-      {today.length > 0 && (
-        <Card>
-          <h2 className="mb-1 font-bold">Today&apos;s sessions</h2>
-          <SessionList sessions={today} />
-        </Card>
-      )}
+      <div className="flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6">
+        <div className="flex flex-col gap-5 lg:col-span-5">
+          <div className="relative z-[1] -mt-20 lg:mt-0">
+            <CheckInCard sessions={today} consentAt={me.location_consent_at} wfhToday={wfhToday} />
+          </div>
 
-      <Card>
-        <h2 className="mb-1 font-bold">Last 14 days</h2>
-        {byDay.size === 0 ? (
-          <p className="py-4 text-sm text-graphite/70">No attendance yet.</p>
-        ) : (
-          <ul className="divide-y divide-lavender">
-            {[...byDay].map(([day, sessions]) => {
-              const minutes = sessions.reduce((t, s) => t + (s.status === "missed_punch" ? 0 : s.minutes), 0);
-              const missed = sessions.some((s) => s.status === "missed_punch");
-              return (
-                <li key={day} className="flex items-center justify-between gap-3 py-3 text-sm">
-                  <span>{formatDate(`${day}T00:00:00+05:30`, { weekday: "short", day: "numeric", month: "short" })}</span>
-                  <span className="flex items-center gap-2">
-                    {missed && regulariseOn && fixable.some((f) => f.date === day) && (
-                      <Link href={`/attendance?fix=${day}#fix`} className="text-xs font-bold text-navy underline">
-                        Regularise
-                      </Link>
-                    )}
-                    {missed && <Chip tone="danger">Missed punch</Chip>}
-                    <span className="font-medium tabular-nums">{formatHm(minutes)}</span>
-                  </span>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-      </Card>
+          <Card>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-base font-bold">Today&apos;s sessions</h2>
+              <span className="text-xs font-medium text-graphite/55">{today.length} {today.length === 1 ? "punch" : "punches"}</span>
+            </div>
+            {today.length > 0 ? (
+              <SessionTimeline sessions={today} />
+            ) : (
+              <EmptyState icon={Clock} title="No sessions today" subtitle="Check in above to start tracking your workday." />
+            )}
+          </Card>
+        </div>
 
-      {regulariseOn && (
-        <Card>
-          <h2 className="font-bold">Fix a day</h2>
-          <p className="mb-3 text-sm text-graphite/70">Forgot to check in or out, or checked in late? Ask your manager to correct the last 7 days.</p>
-          <RegulariseForm days={fixable} initialDate={fix} />
-          {fixes.length > 0 && (
-            <>
-              <h3 className="mt-5 font-heading text-sm font-bold text-navy">My fix requests</h3>
-              <RequestList requests={fixes} />
-            </>
+        <div className="flex flex-col gap-5 lg:col-span-7">
+          <Card>
+            <div className="mb-3 flex items-center justify-between">
+              <h2 className="text-base font-bold">Last 14 days</h2>
+              <span className="text-xs text-graphite/55">9h target</span>
+            </div>
+            {byDay.size === 0 ? (
+              <EmptyState icon={CalendarClock} title="No attendance history yet" subtitle="Your daily hours will appear here once you check in." />
+            ) : (
+              <ul className="divide-y divide-lavender/75">
+                {[...byDay].map(([day, sessions]) => {
+                  const minutes = sessions.reduce((t, s) => t + (s.status === "missed_punch" ? 0 : s.minutes), 0);
+                  const missed = sessions.some((s) => s.status === "missed_punch");
+                  const regularised = sessions.some((s) => s.status === "regularised");
+                  const pct = Math.round(dayProgress(minutes) * 100);
+                  return (
+                    <li key={day} className="flex items-center justify-between gap-3 py-3 text-sm">
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-2">
+                          <span className="font-medium text-graphite">
+                            {formatDate(`${day}T00:00:00+05:30`, { weekday: "short", day: "numeric", month: "short" })}
+                          </span>
+                          {regularised && <Chip tone="warning">Regularised</Chip>}
+                          {missed && <Chip tone="danger" dot>Missed</Chip>}
+                        </div>
+                        <div className="mt-1.5 h-1.5 w-full max-w-[14rem] overflow-hidden rounded-full bg-lavender/65">
+                          <div
+                            className={`h-full rounded-full transition-all ${missed ? "bg-coral" : pct >= 100 ? "bg-emerald" : "bg-navy/75"}`}
+                            style={{ width: `${Math.max(pct, missed ? 12 : 4)}%` }}
+                          />
+                        </div>
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2.5">
+                        {missed && regulariseOn && fixable.some((f) => f.date === day) && (
+                          <Link
+                            href={`/attendance?fix=${day}#fix`}
+                            className="rounded-full bg-lavender/80 px-3 py-1 text-xs font-bold text-navy transition-colors hover:bg-navy hover:text-white"
+                          >
+                            Fix
+                          </Link>
+                        )}
+                        <span className="min-w-[3.2rem] text-right font-heading text-sm font-bold text-navy tabular-nums">
+                          {formatHm(minutes)}
+                        </span>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Card>
+
+          {regulariseOn && (
+            <Card className="p-5 sm:p-6">
+              <h2 className="text-base font-bold">Fix a missed or late day</h2>
+              <p className="mt-1 mb-4 text-xs leading-relaxed text-graphite/65">
+                Forgot to check in or out, or arrived late? Send a regularisation request to your manager for any of the last 7 days.
+              </p>
+              <RegulariseForm days={fixable} initialDate={fix} />
+              {fixes.length > 0 && (
+                <div className="mt-6 border-t border-lavender/80 pt-4">
+                  <h3 className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-navy/55">Recent fix requests</h3>
+                  <RequestList requests={fixes} />
+                </div>
+              )}
+            </Card>
           )}
-        </Card>
-      )}
+        </div>
+      </div>
     </div>
   );
 }
 
-function SessionList({ sessions }: { sessions: Session[] }) {
+function SessionTimeline({ sessions }: { sessions: Session[] }) {
   return (
-    <ul className="divide-y divide-lavender">
-      {[...sessions].reverse().map((s) => (
-        <li key={s.id} className="flex items-center justify-between gap-3 py-3 text-sm">
-          <span>
-            {formatTime(s.check_in_at)} – {s.status === "open" ? "now" : formatTime(s.check_out_at)}
-            <span className="block text-xs text-graphite/70">{s.mode === "wfh" ? "Work from home" : s.office_name ?? "Office"}</span>
-          </span>
-          <span className="flex items-center gap-2">
-            <Chip tone={s.auto_checked_out ? "warning" : STATUS[s.status].tone}>{s.auto_checked_out ? "Auto checked out" : STATUS[s.status].label}</Chip>
-            <SessionDuration session={s} />
-          </span>
-        </li>
-      ))}
+    <ul className="relative flex flex-col gap-3 pl-5">
+      <span className="absolute bottom-3 left-[7px] top-3 w-px bg-lavender" aria-hidden />
+      {[...sessions].reverse().map((s) => {
+        const tone = s.auto_checked_out ? "warning" : STATUS[s.status].tone;
+        const dotColor =
+          s.status === "open" ? "bg-emerald ring-emerald/25" : s.status === "missed_punch" ? "bg-coral ring-coral/25" : "bg-navy ring-lavender";
+        return (
+          <li key={s.id} className="relative flex items-center justify-between gap-3 rounded-2xl bg-arctic/80 px-3.5 py-3 ring-1 ring-lavender/75">
+            <span className={`absolute -left-5 top-1/2 size-2.5 -translate-y-1/2 rounded-full ring-4 ${dotColor}`} aria-hidden />
+            <div className="min-w-0">
+              <p className="text-sm font-semibold text-navy tabular-nums">
+                {formatTime(s.check_in_at)} – {s.status === "open" ? "now" : formatTime(s.check_out_at)}
+              </p>
+              <p className="mt-0.5 text-xs text-graphite/65">{s.mode === "wfh" ? "Work from home" : s.office_name ?? "Office"}</p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <Chip tone={tone} dot>
+                {s.auto_checked_out ? "Auto out" : STATUS[s.status].label}
+              </Chip>
+              <span className="font-heading text-sm font-bold text-navy">
+                <SessionDuration session={s} />
+              </span>
+            </div>
+          </li>
+        );
+      })}
     </ul>
   );
 }

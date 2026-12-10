@@ -12,24 +12,27 @@ export default async function SetPasswordPage() {
   const mustChange = Boolean((auth.claims.app_metadata as { must_change_password?: boolean } | undefined)?.must_change_password);
 
   return (
-    <main className="mx-auto flex min-h-dvh max-w-md flex-col justify-center gap-6 p-6">
-      <Logo />
-      <div>
-        <h1 className="text-3xl font-bold">{mustChange ? "Choose your password" : "Change password"}</h1>
-        <p className="mt-2 text-sm text-graphite/70">
-          {mustChange
-            ? "You signed in with a temporary password from HR. Pick your own to continue."
-            : "Pick a new password for your Venxr People account."}
-        </p>
+    <main className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden bg-arctic px-5 py-10">
+      <div className="pointer-events-none absolute inset-0 bg-architectural-grid opacity-70" aria-hidden />
+      <div className="relative z-10 flex w-full max-w-[420px] flex-col gap-6 animate-fade-up">
+        <Logo size={30} />
+        <div>
+          <h1 className="text-3xl font-bold tracking-tight text-navy">{mustChange ? "Set your password" : "Change password"}</h1>
+          <p className="mt-1.5 text-sm leading-relaxed text-graphite/65">
+            {mustChange
+              ? "You signed in with a temporary password from HR. Pick your own to continue."
+              : "Choose a new password for your Venxr People account."}
+          </p>
+        </div>
+        <Card className="p-6 sm:p-7">
+          <SetPasswordForm />
+          {!mustChange && (
+            <Link href="/me" className="mt-4 block text-center text-xs font-semibold text-navy/70 transition-colors hover:text-navy">
+              Cancel and return to profile
+            </Link>
+          )}
+        </Card>
       </div>
-      <Card className="p-6">
-        <SetPasswordForm />
-        {!mustChange && (
-          <Link href="/me" className="mt-4 block text-center text-sm font-medium text-navy underline">
-            Cancel
-          </Link>
-        )}
-      </Card>
     </main>
   );
 }
