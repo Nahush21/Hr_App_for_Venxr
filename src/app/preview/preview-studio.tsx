@@ -686,21 +686,23 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
                 </div>
               </div>
             </div>
-            <div className="flex items-center justify-between gap-2 rounded-2xl border border-lavender bg-white px-3.5 py-2.5 shadow-sm">
-              <div className="flex items-center gap-2.5">
-                <span className="flex size-8 items-center justify-center rounded-xl bg-amber/15 text-navy">
-                  <CalendarClock className="size-4" />
-                </span>
-                <div>
-                  <p className="text-xs font-bold text-navy">Attendance regularisation</p>
-                  <p className="text-[10px] text-graphite/60">Fix missed check-in/out or late mark</p>
+            {role !== "super_admin" && (
+              <div className="flex items-center justify-between gap-2 rounded-2xl border border-lavender bg-white px-3.5 py-2.5 shadow-sm">
+                <div className="flex items-center gap-2.5">
+                  <span className="flex size-8 items-center justify-center rounded-xl bg-amber/15 text-navy">
+                    <CalendarClock className="size-4" />
+                  </span>
+                  <div>
+                    <p className="text-xs font-bold text-navy">Attendance regularisation</p>
+                    <p className="text-[10px] text-graphite/60">Fix missed check-in/out or late mark</p>
+                  </div>
                 </div>
+                <span className="inline-flex items-center gap-1 rounded-full bg-navy px-2.5 py-1 text-[10px] font-semibold text-white">
+                  Request
+                  <ChevronRight className="size-3" />
+                </span>
               </div>
-              <span className="inline-flex items-center gap-1 rounded-full bg-navy px-2.5 py-1 text-[10px] font-semibold text-white">
-                Request
-                <ChevronRight className="size-3" />
-              </span>
-            </div>
+            )}
             <Card className="p-4">
               <p className="mb-2 text-sm font-bold text-navy">Last 14 days</p>
               <div className="divide-y divide-lavender/70 text-xs">

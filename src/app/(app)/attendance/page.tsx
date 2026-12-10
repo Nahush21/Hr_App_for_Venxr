@@ -26,7 +26,8 @@ const STATUS: Record<Session["status"], { label: string; tone: "success" | "dang
 
 export default async function AttendancePage({ searchParams }: { searchParams: Promise<{ fix?: string }> }) {
   const { me, flags } = await requireFeature("attendance");
-  const regulariseOn = isVisible(flags, "regularisation", me.role);
+  const isSuperAdmin = can(me.role, "configureCompany");
+  const regulariseOn = isVisible(flags, "regularisation", me.role) && !isSuperAdmin;
   const requestsOn = isVisible(flags, "leave", me.role) || isVisible(flags, "wfh", me.role);
   const extras = {
     team: can(me.role, "viewTeam"),
@@ -35,7 +36,6 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
     badges: isVisible(flags, "badges", me.role),
   };
 
-  const isSuperAdmin = can(me.role, "configureCompany");
   const isHr = can(me.role, "manageEmployees");
   const canViewTeam = can(me.role, "viewTeam");
   const canApprove = can(me.role, "approveRequests");
@@ -125,6 +125,11 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
         </div>
 
         <div className="flex flex-col gap-5 lg:col-span-7">
+          {isSuperAdmin && (
+            <section id="office-locations" className="scroll-mt-24">
+              <OfficeMapManager offices={offices} />
+            </section>
+          )}
           <Card>
             <div className="mb-3 flex items-center justify-between">
               <h2 className="text-base font-bold">Last 14 days</h2>
@@ -196,13 +201,7 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
         </div>
       </div>
 
-      {/* Role-specific attendance management & geofence controls */}
-      {isSuperAdmin && (
-        <section id="office-locations" className="scroll-mt-24">
-          <OfficeMapManager offices={offices} />
-        </section>
-      )}
-
+      {/* Role-specific attendance controls for HR & Managers */}
       {!isSuperAdmin && isHr && (
         <div className="flex flex-col gap-5">
           <Card className="flex flex-wrap items-center justify-between gap-3 border border-lavender p-5">
