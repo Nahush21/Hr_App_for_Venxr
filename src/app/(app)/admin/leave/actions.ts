@@ -2,7 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { istYear, parseQuota, parseWfhLimit } from "@/lib/leave";
+import { istYear, parseQuota, parseRegularisationLimit, parseWfhLimit } from "@/lib/leave";
 import { can } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
@@ -79,6 +79,25 @@ export async function saveWfhLimit(formData: FormData) {
   if (error) finish("error", dbMessage(error));
   if (!data?.length) finish("error", "Couldn't save the WFH limit. Ask a super-admin to check the setup.");
   finish("ok", limit.value === null ? "WFH limit removed." : `WFH limit set to ${limit.value} days a month.`);
+}
+
+export async function saveRegularisationLimit(formData: FormData) {
+  const supabase = await hrClient();
+  const limit = parseRegularisationLimit(String(formData.get("limit") ?? ""));
+  if (!limit.ok) finish("error", limit.error);
+
+  const { data, error } = await supabase
+    .from("company_settings")
+    .update({ regularisations_per_month: limit.value })
+    .eq("id", true)
+    .select("id");
+  if (error) finish("error", dbMessage(error));
+  if (!data?.length) finish("error", "Couldn't save the regularisation limit. Ask a super-admin to check the setup.");
+  revalidatePath("/attendance");
+  finish(
+    "ok",
+    limit.value === null ? "Regularisation limit removed." : `Regularisation limit set to ${limit.value} a month per person.`,
+  );
 }
 
 export async function recalculateBalances(formData: FormData) {

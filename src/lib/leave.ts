@@ -48,6 +48,15 @@ export function parseWfhLimit(raw: string): { ok: true; value: number | null } |
   return { ok: true, value };
 }
 
+export function parseRegularisationLimit(raw: string): { ok: true; value: number | null } | { ok: false; error: string } {
+  const text = raw.trim();
+  if (text === "") return { ok: true, value: null };
+  if (!/^\d+$/.test(text)) return { ok: false, error: "Enter whole regularisations per month, or leave it blank for no limit." };
+  const value = Number(text);
+  if (value > 31) return { ok: false, error: "A month has at most 31 days to regularise." };
+  return { ok: true, value };
+}
+
 /** "1 day", "0.5 days", "6 days". */
 export function formatDays(n: number): string {
   const text = Number.isInteger(n) ? String(n) : n.toFixed(1);

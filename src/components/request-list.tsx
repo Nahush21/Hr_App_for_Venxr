@@ -27,6 +27,7 @@ export function RequestList({ requests, showRequester = false }: { requests: Req
                 {r.kind === "regularisation" ? `${formatTime(r.reg_check_in_at)} – ${formatTime(r.reg_check_out_at)}` : formatDays(Number(r.days))}
               </span>
             </span>
+            {r.created_by && r.created_by !== r.requester_id && <Chip tone="neutral">By HR</Chip>}
             {r.awaiting_reply && r.status === "pending" && (
               <MessageCircleQuestion className="size-4 shrink-0 text-amber" strokeWidth={2.2} aria-label="Question waiting" />
             )}

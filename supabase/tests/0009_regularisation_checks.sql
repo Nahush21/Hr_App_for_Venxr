@@ -1,15 +1,20 @@
--- S6 checks: regularisation (AC-M1-15, 16, 17). Rolled back.
+-- S6 checks: regularisation (AC-M1-15, 16, 17; HR decides since 0019). Rolled back.
 begin;
 
+-- The monthly cap has its own checks in 0019; switch it off here.
+update public.company_settings set regularisations_per_month = null;
+
 insert into public.employees (id, email, full_name, role, manager_id) values
-  ('00000000-0000-0000-0000-0000000006a2', 's6-lead@example.test', 'S6 Lead', 'manager', null);
+  ('00000000-0000-0000-0000-0000000006a2', 's6-lead@example.test', 'S6 Lead', 'manager', null),
+  ('00000000-0000-0000-0000-0000000006a5', 's6-hr@example.test',   'S6 HR',   'admin',   null);
 insert into public.employees (id, email, full_name, role, manager_id) values
   ('00000000-0000-0000-0000-0000000006a3', 's6-dev@example.test',  'S6 Dev',  'employee', '00000000-0000-0000-0000-0000000006a2'),
   ('00000000-0000-0000-0000-0000000006a4', 's6-peer@example.test', 'S6 Peer', 'employee', '00000000-0000-0000-0000-0000000006a2');
 insert into auth.users (id, email) values
   ('00000000-0000-0000-0000-0000000006b2', 's6-lead@example.test'),
   ('00000000-0000-0000-0000-0000000006b3', 's6-dev@example.test'),
-  ('00000000-0000-0000-0000-0000000006b4', 's6-peer@example.test');
+  ('00000000-0000-0000-0000-0000000006b4', 's6-peer@example.test'),
+  ('00000000-0000-0000-0000-0000000006b5', 's6-hr@example.test');
 insert into public.leave_types (id, name, yearly_quota) values ('00000000-0000-0000-0000-0000000006c1', 'S6 Casual', 10);
 
 -- Yesterday: a missed punch. Two days ago: a closed 100-minute session. Three days ago: approved leave.
@@ -44,9 +49,9 @@ begin
   begin perform public.submit_regularisation(public.ist_today() + 2, '09:00', '17:00', 'Future');
         raise exception 'CHECK FAILED: future accepted';
   exception when raise_exception then if sqlerrm not like 'You can regularise only past days%' then raise exception 'CHECK FAILED: %', sqlerrm; end if; end;
-  begin perform public.submit_regularisation(public.ist_today() - 8, '09:00', '17:00', 'Old');
-        raise exception 'CHECK FAILED: 8 days back accepted';
-  exception when raise_exception then if sqlerrm not like 'You can regularise only the last 7 days%' then raise exception 'CHECK FAILED: %', sqlerrm; end if; end;
+  begin perform public.submit_regularisation(public.ist_today() - 15, '09:00', '17:00', 'Old');
+        raise exception 'CHECK FAILED: 15 days back accepted';
+  exception when raise_exception then if sqlerrm not like 'You can regularise only the last 14 days%' then raise exception 'CHECK FAILED: %', sqlerrm; end if; end;
   begin perform public.submit_regularisation(public.ist_today() - 4, '18:00', '09:00', 'Backwards');
         raise exception 'CHECK FAILED: out before in accepted';
   exception when raise_exception then if sqlerrm not like 'Check-out must be after check-in%' then raise exception 'CHECK FAILED: %', sqlerrm; end if; end;
@@ -65,20 +70,37 @@ begin
   end;
 end $$;
 
--- The lead approves yesterday (sessions replaced, 8:30 = 510 minutes) and rejects two days ago (unchanged).
+-- The lead (direct manager) no longer sees or decides regularisations.
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000006b2","role":"authenticated"}', true);
+do $$
+begin
+  if exists (select 1 from public.approval_inbox('all') where kind = 'regularisation') then
+    raise exception 'CHECK FAILED: manager sees a regularisation in the inbox';
+  end if;
+  begin
+    perform public.decide_request(current_setting('s6.req1')::uuid, true, null);
+    raise exception 'CHECK FAILED: manager approved a regularisation';
+  exception when raise_exception or insufficient_privilege then if sqlerrm like 'CHECK FAILED%' then raise; end if;
+  end;
+end $$;
+
+-- HR approves yesterday (sessions replaced, 8:30 = 510 minutes) and rejects two days ago (unchanged).
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000006b5","role":"authenticated"}', true);
 do $$
 declare s record;
 begin
-  if (select count(*) from public.approval_inbox('mine') where kind = 'regularisation') <> 2 then
-    raise exception 'CHECK FAILED: regularisations missing from the inbox';
+  if (select count(*) from public.approval_inbox('all')
+       where kind = 'regularisation' and requester_id = '00000000-0000-0000-0000-0000000006a3') <> 2 then
+    raise exception 'CHECK FAILED: regularisations missing from the HR inbox';
   end if;
   perform public.decide_request(current_setting('s6.req1')::uuid, true, null);
   perform public.decide_request(current_setting('s6.req2')::uuid, false, 'Your badge log shows 11:00.');
 
-  select count(*) as n, min(status::text) as st, sum(minutes) as m into s
+  select count(*) as n, min(status::text) as st, sum(minutes) as m, bool_and(request_id = current_setting('s6.req1')::uuid) as linked into s
     from public.attendance_sessions where employee_id = '00000000-0000-0000-0000-0000000006a3' and work_date = public.ist_today() - 1;
-  if s.n <> 1 or s.st <> 'regularised' or s.m <> 510 then raise exception 'CHECK FAILED: approved day = % sessions, %, % min', s.n, s.st, s.m; end if;
+  if s.n <> 1 or s.st <> 'regularised' or s.m <> 510 or not s.linked then
+    raise exception 'CHECK FAILED: approved day = % sessions, %, % min, linked %', s.n, s.st, s.m, s.linked;
+  end if;
 
   select count(*) as n, sum(minutes) as m into s
     from public.attendance_sessions where employee_id = '00000000-0000-0000-0000-0000000006a3' and work_date = public.ist_today() - 2;

@@ -41,7 +41,7 @@ const FILTERS: { key: FilterKey; label: string }[] = [
 
 function categoryOf(n: NotificationRow): Exclude<FilterKey, "all"> {
   if (n.kind === "birthday_today" || n.kind.startsWith("badge_")) return "team";
-  if (n.kind === "payslip_published" || n.kind === "salary_window_open" || n.kind === "missed_punch_reminder") return "payroll";
+  if (n.kind === "payslip_published" || n.kind === "salary_window_open" || n.kind === "missed_punch_reminder" || n.kind === "attendance_corrected") return "payroll";
   if (n.kind.startsWith("expense_")) return "expenses";
   return "requests";
 }
@@ -61,6 +61,7 @@ function iconFor(n: NotificationRow) {
   if (n.kind === "request_question" || n.kind === "request_reply") return { Icon: MessageCircleQuestion, cls: "bg-amber/20 text-navy" };
   if (n.kind === "payslip_published" || n.kind === "salary_window_open") return { Icon: Wallet, cls: "bg-navy/10 text-navy" };
   if (n.kind === "missed_punch_reminder") return { Icon: CalendarClock, cls: "bg-coral/15 text-[#a3202a]" };
+  if (n.kind === "attendance_corrected") return { Icon: CalendarClock, cls: "bg-amber/20 text-navy" };
   if (n.kind.startsWith("expense_")) return { Icon: Receipt, cls: "bg-emerald/15 text-emerald" };
   if (n.kind.startsWith("badge_")) return { Icon: Award, cls: "bg-lilac/30 text-navy" };
   return { Icon: Bell, cls: "bg-lavender text-navy" };
@@ -132,6 +133,7 @@ export function NotificationsList({ rows, viewerId }: { rows: NotificationRow[];
                         {n.kind === "birthday_today" && <Chip tone="badge">Birthday</Chip>}
                         {(n.kind === "payslip_published" || n.kind === "salary_window_open") && <Chip tone="success">Payroll</Chip>}
                         {n.kind === "missed_punch_reminder" && <Chip tone="danger">Regularise</Chip>}
+                        {n.kind === "attendance_corrected" && <Chip tone="warning">Attendance</Chip>}
                       </span>
                     </span>
                     <ChevronRight className="size-4 shrink-0 text-navy/35 transition-transform group-hover:translate-x-0.5 group-hover:text-navy" strokeWidth={2} />

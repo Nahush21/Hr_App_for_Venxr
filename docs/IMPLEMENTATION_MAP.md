@@ -226,6 +226,17 @@ S4 builds the **shared request engine** (one `requests` table + `request_days` +
 - **Phone:** cause a missed punch on the test account (or regularise yesterday) → the manager approves → the corrected minutes appear.
 - **AC:** M1-08 (link), M1-15, 16, 17. **G6:** all ✓. Flag `regularisation` on.
 
+### S6b: HR regularisation (decision-log #15)
+- **DB `0019_hr_regularisation.sql`:**
+  - regularisation is routed to HR only (`_notify_approvers`, `can_decide`, `is_routed_to_me`); the super-admin only when there's no HR admin. Leave and WFH routing unchanged
+  - window 14 days (`reg_window_days()`); `company_settings.regularisations_per_month` (default 3, null = no cap), checked in `submit_regularisation` via `regularisations_used()`
+  - RPC `hr_regularise(employee, date, in, out, reason)`: admin only, not own day, past 14 days, not before joining, not full-day leave. Inserts an approved request with `created_by` = HR, closes a pending request for that day, notifies the employee (`attendance_corrected`)
+  - `attendance_sessions.request_id` links a regularised session to its request; deleted sessions go to `audit_log`
+- **Screens:** HR **Correct** button in Team → Attendance → `/team/correct`; cap card in Admin → Leave & WFH setup; employee card shows the cap; *By HR* chip in request lists.
+- **Unit tests:** `regularisationLimitProblem`, `parseRegularisationLimit`, the `attendance_corrected` notification text.
+- **SQL checks:** `0019_hr_regularisation_checks.sql` (cap, manager excluded, HR inbox, correction refusals, day replaced, pending closed, audit row); `0009` updated for HR approval and 14 days.
+- **AC:** M1-15…17 (revised), M1-19…23.
+
 ## S7: Team views, CSV export, leave calendar
 - **DB `0009_team_views.sql`:** RPC `team_day(date)` returns the direct and indirect reports (or everyone for admins) with first in, last out, minutes and status (In office / WFH / On leave / Not checked in / Missed punch).
 - **Screens:**

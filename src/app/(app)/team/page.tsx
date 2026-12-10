@@ -2,7 +2,7 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { CalendarDays, ChevronLeft, ChevronRight, Download, Users } from "lucide-react";
 import { Avatar, Card, Chip, EmptyState, PageHeader } from "@/components/ui";
-import { formatHm } from "@/lib/attendance";
+import { formatHm, REG_WINDOW_DAYS } from "@/lib/attendance";
 import { getFeatureFlags, isVisible } from "@/lib/features";
 import { formatDate, formatTime, istDate } from "@/lib/format";
 import { monthName } from "@/lib/requests";
@@ -56,14 +56,32 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
       {view === "calendar" ? (
         <LeaveCalendar month={/^\d{4}-\d{2}$/.test(params.month ?? "") ? params.month! : today.slice(0, 7)} />
       ) : (
-        <DayView date={view === "today" ? today : isIsoDate(params.date) ? params.date : today} showPicker={view === "attendance"} isToday={view === "today"} />
+        <DayView
+          date={view === "today" ? today : isIsoDate(params.date) ? params.date : today}
+          showPicker={view === "attendance"}
+          isToday={view === "today"}
+          correctorId={isHr && isVisible(flags, "regularisation", me.role) ? me.id : null}
+        />
       )}
     </div>
   );
 }
 
-async function DayView({ date, showPicker, isToday }: { date: string; showPicker: boolean; isToday: boolean }) {
+async function DayView({
+  date,
+  showPicker,
+  isToday,
+  correctorId,
+}: {
+  date: string;
+  showPicker: boolean;
+  isToday: boolean;
+  /** HR's id when they may correct this day's attendance (Team → Attendance only). */
+  correctorId: string | null;
+}) {
   const supabase = await createClient();
+  const oldestFixable = istDate(new Date(Date.now() - REG_WINDOW_DAYS * 86400000));
+  const correctable = showPicker && correctorId !== null && date < istDate() && date >= oldestFixable;
   const { data, error } = await supabase.rpc("team_day", { p_date: date });
   const rows = (data ?? []) as TeamRow[];
   const counts = countByStatus(rows);
@@ -113,10 +131,10 @@ async function DayView({ date, showPicker, isToday }: { date: string; showPicker
         ) : (
           <ul className="divide-y divide-lavender/75">
             {rows.map((r) => (
-              <li key={r.employee_id}>
+              <li key={r.employee_id} className="flex items-center gap-2">
                 <Link
                   href={`/people/${r.employee_id}`}
-                  className="-mx-2 flex items-center gap-3 rounded-2xl px-2 py-3 transition-colors hover:bg-arctic"
+                  className="-mx-2 flex min-w-0 flex-1 items-center gap-3 rounded-2xl px-2 py-3 transition-colors hover:bg-arctic"
                 >
                   <Avatar name={r.full_name} src={r.photo_url} size={38} />
                   <span className="min-w-0 flex-1">
@@ -132,6 +150,14 @@ async function DayView({ date, showPicker, isToday }: { date: string; showPicker
                     {TEAM_STATUS[r.status].label}
                   </Chip>
                 </Link>
+                {correctable && r.employee_id !== correctorId && r.status !== "on_leave" && (
+                  <Link
+                    href={`/team/correct?employee=${r.employee_id}&date=${date}`}
+                    className="shrink-0 rounded-full bg-lavender/80 px-3 py-1 text-xs font-bold text-navy transition-colors hover:bg-navy hover:text-white"
+                  >
+                    Correct
+                  </Link>
+                )}
               </li>
             ))}
           </ul>

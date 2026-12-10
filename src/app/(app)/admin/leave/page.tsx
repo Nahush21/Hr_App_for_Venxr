@@ -6,7 +6,7 @@ import { formatDays, istYear, MAX_QUOTA } from "@/lib/leave";
 import { can } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
-import { addLeaveType, recalculateBalances, saveWfhLimit, updateLeaveType } from "./actions";
+import { addLeaveType, recalculateBalances, saveRegularisationLimit, saveWfhLimit, updateLeaveType } from "./actions";
 
 const INPUT =
   "h-11 rounded-2xl border border-periwinkle/80 bg-arctic/70 px-3.5 text-sm text-graphite outline-none transition-all focus:border-navy focus:bg-white focus:ring-4 focus:ring-lavender/70";
@@ -22,7 +22,10 @@ export default async function LeaveSetupPage({ searchParams }: { searchParams: P
   const year = istYear();
   const [types, settings, balances] = await Promise.all([
     supabase.from("leave_types").select("id,name,yearly_quota,active").order("name").returns<LeaveType[]>(),
-    supabase.from("company_settings").select("wfh_days_per_month").maybeSingle<{ wfh_days_per_month: number | null }>(),
+    supabase
+      .from("company_settings")
+      .select("wfh_days_per_month,regularisations_per_month")
+      .maybeSingle<{ wfh_days_per_month: number | null; regularisations_per_month: number | null }>(),
     supabase.from("leave_balances").select("id", { count: "exact", head: true }).eq("year", year),
   ]);
 
@@ -34,7 +37,11 @@ export default async function LeaveSetupPage({ searchParams }: { searchParams: P
       >
         <ChevronLeft className="size-3.5" strokeWidth={2.2} /> Admin
       </Link>
-      <PageHeader eyebrow="Policy Setup" title="Leave & WFH setup" subtitle="Configure leave types, yearly quotas, and monthly WFH limits." />
+      <PageHeader
+        eyebrow="Policy Setup"
+        title="Leave & WFH setup"
+        subtitle="Configure leave types, yearly quotas, and monthly WFH and regularisation limits."
+      />
     </div>
   );
 
@@ -54,6 +61,7 @@ export default async function LeaveSetupPage({ searchParams }: { searchParams: P
 
   const leaveTypes = types.data ?? [];
   const wfhLimit = settings.data?.wfh_days_per_month ?? null;
+  const regLimit = settings.data?.regularisations_per_month ?? null;
 
   return (
     <div className="flex flex-col gap-5 animate-fade-up">
@@ -140,6 +148,21 @@ export default async function LeaveSetupPage({ searchParams }: { searchParams: P
               <label className="flex flex-1 flex-col gap-1.5 text-xs font-semibold uppercase tracking-wider text-navy/70">
                 WFH days / month
                 <input name="limit" inputMode="numeric" defaultValue={wfhLimit ?? ""} placeholder="Blank = no limit" className={INPUT} />
+              </label>
+              <Button variant="secondary" className="min-h-11">Save</Button>
+            </form>
+          </Card>
+
+          <Card>
+            <h2 className="text-base font-bold">Regularisation limit</h2>
+            <p className="mt-1.5 text-xs leading-relaxed text-graphite/65">
+              {regLimit === null ? "No monthly limit." : `Up to ${regLimit} ${regLimit === 1 ? "request" : "requests"} a month per person.`}{" "}
+              Pending and approved requests count, by the month of the day being fixed. Your own corrections from Team → Attendance don&apos;t count.
+            </p>
+            <form action={saveRegularisationLimit} className="mt-4 flex flex-wrap items-end gap-2.5">
+              <label className="flex flex-1 flex-col gap-1.5 text-xs font-semibold uppercase tracking-wider text-navy/70">
+                Requests / month
+                <input name="limit" inputMode="numeric" defaultValue={regLimit ?? ""} placeholder="Blank = no limit" className={INPUT} />
               </label>
               <Button variant="secondary" className="min-h-11">Save</Button>
             </form>

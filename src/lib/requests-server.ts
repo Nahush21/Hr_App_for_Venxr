@@ -16,6 +16,8 @@ export type RequestRow = {
   created_at: string;
   awaiting_reply: boolean;
   requester_id: string;
+  /** null = filed by the requester; HR's id for a direct attendance correction. */
+  created_by: string | null;
   reg_check_in_at: string | null;
   reg_check_out_at: string | null;
   leave_type: { name: string } | null;
@@ -24,7 +26,7 @@ export type RequestRow = {
 };
 
 const COLUMNS =
-  "id,kind,status,reason,start_date,end_date,half,days,decision_comment,decided_at,created_at,awaiting_reply,requester_id," +
+  "id,kind,status,reason,start_date,end_date,half,days,decision_comment,decided_at,created_at,awaiting_reply,requester_id,created_by," +
   "reg_check_in_at,reg_check_out_at," +
   "leave_type:leave_types(name)," +
   "requester:employees!requests_requester_id_fkey(id,full_name,photo_url,manager_id)," +

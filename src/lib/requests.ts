@@ -62,6 +62,7 @@ const NOTIFICATION_TEXT: Record<string, (who: string, what: string) => string> =
   request_rejected: (who, what) => `${who} rejected your ${what}`,
   request_question: (who, what) => `${who} has a question about your ${what}`,
   request_reply: (who, what) => `${who} replied about their ${what}`,
+  attendance_corrected: (who) => `${who} corrected your attendance`,
 };
 
 /** One line for the notification list. */

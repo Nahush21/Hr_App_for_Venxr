@@ -34,7 +34,7 @@ type ClaimRow = {
 };
 
 export default async function ApprovalsPage({ searchParams }: { searchParams: Promise<{ scope?: string }> }) {
-  const { me } = await requireFeature("leave", "wfh", "expenses");
+  const { me } = await requireFeature("leave", "wfh", "regularisation", "expenses");
   const isHr = can(me.role, "manageEmployees");
   const scope = isHr && (await searchParams).scope === "all" ? "all" : "mine";
   const supabase = await createClient();

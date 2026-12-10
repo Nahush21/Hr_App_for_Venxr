@@ -1,5 +1,5 @@
 import "server-only";
-import type { Session } from "./attendance";
+import { REG_WINDOW_DAYS, type Session } from "./attendance";
 import { istDate } from "./format";
 import { createClient } from "./supabase/server";
 
@@ -29,6 +29,33 @@ export async function getMyAttendance(employeeId: string, days = 14) {
     history: sessions.filter((s) => s.work_date >= historyFrom && s.work_date !== today && s.status !== "open"),
     all: sessions,
   };
+}
+
+/** The monthly regularisation cap and this person's own pending + approved requests per month. */
+export async function getRegularisationLimit(employeeId: string) {
+  const supabase = await createClient();
+  const from = istDate(new Date(Date.now() - REG_WINDOW_DAYS * 86400000));
+  const [settings, requests] = await Promise.all([
+    supabase
+      .from("company_settings")
+      .select("regularisations_per_month")
+      .maybeSingle<{ regularisations_per_month: number | null }>(),
+    supabase
+      .from("requests")
+      .select("start_date")
+      .eq("requester_id", employeeId)
+      .eq("kind", "regularisation")
+      .is("created_by", null)
+      .in("status", ["pending", "approved"])
+      .gte("start_date", `${from.slice(0, 7)}-01`)
+      .returns<{ start_date: string }[]>(),
+  ]);
+  const used: Record<string, number> = {};
+  for (const r of requests.data ?? []) {
+    const month = r.start_date.slice(0, 7);
+    used[month] = (used[month] ?? 0) + 1;
+  }
+  return { cap: settings.data?.regularisations_per_month ?? null, used };
 }
 
 /** Whether this person has approved WFH today (full or half day): check-in then works anywhere. */

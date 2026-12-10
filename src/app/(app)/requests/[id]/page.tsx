@@ -29,6 +29,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
   const firstName = requesterName.split(" ")[0];
   const title = r.kind === "leave" && r.leave_type ? `${r.leave_type.name} leave` : KIND_LABEL[r.kind];
   const hasQuestion = messages.some((m) => m.author_id !== r.requester_id);
+  const byHr = Boolean(r.created_by && r.created_by !== r.requester_id);
 
   let alsoAway: AlsoAway[] = [];
   if (canDecide) {
@@ -52,7 +53,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
               <div className="flex items-center gap-3.5">
                 <Avatar name={requesterName} src={r.requester?.photo_url} size={46} />
                 <div>
-                  <h1 className="text-xl font-bold tracking-tight">{title}</h1>
+                  <h1 className="text-xl font-bold tracking-tight">{byHr ? "Attendance correction" : title}</h1>
                   <p className="text-xs font-medium text-graphite/60">{isRequester ? "Your request" : requesterName}</p>
                 </div>
               </div>
@@ -68,8 +69,10 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
                 <Field label="Duration" value={formatDays(Number(r.days))} />
               )}
               <Field label="Reason" value={r.reason} />
-              <Field label="Submitted" value={`${formatDate(r.created_at)}, ${formatTime(r.created_at)}`} />
-              {r.decider && <Field label={r.status === "approved" ? "Approved by" : "Decided by"} value={r.decider.full_name} />}
+              <Field label={byHr ? "Corrected" : "Submitted"} value={`${formatDate(r.created_at)}, ${formatTime(r.created_at)}`} />
+              {r.decider && (
+                <Field label={byHr ? "Corrected by" : r.status === "approved" ? "Approved by" : "Decided by"} value={r.decider.full_name} />
+              )}
               {r.decision_comment && <Field label="Decision note" value={r.decision_comment} />}
             </dl>
           </Card>
@@ -120,7 +123,9 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
             <Card>
               {r.awaiting_reply && (
                 <p className="mb-3 rounded-2xl bg-amber/20 px-4 py-3 text-xs font-semibold text-[#7a5a00]">
-                  {isRequester ? "Your manager asked a question. Reply below." : `Waiting for ${firstName} to reply.`}
+                  {isRequester
+                    ? `${r.kind === "regularisation" ? "HR" : "Your manager"} asked a question. Reply below.`
+                    : `Waiting for ${firstName} to reply.`}
                 </p>
               )}
               <RequestActions requestId={r.id} firstName={firstName} role={isRequester ? "requester" : "approver"} hasQuestion={hasQuestion} />

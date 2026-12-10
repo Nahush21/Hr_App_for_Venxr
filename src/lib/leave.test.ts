@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatDays, istYear, parseQuota, parseWfhLimit, prorate } from "./leave";
+import { formatDays, istYear, parseQuota, parseRegularisationLimit, parseWfhLimit, prorate } from "./leave";
 
 describe("prorate", () => {
   // The implementation map's examples: quota 12, year 2026.
@@ -41,6 +41,23 @@ describe("parseQuota", () => {
   it("refuses other values", () => {
     for (const bad of ["", "abc", "-1", "7.3", "366", "1e3"]) {
       expect(parseQuota(bad).ok).toBe(false);
+    }
+  });
+});
+
+describe("parseRegularisationLimit", () => {
+  it("treats blank as no limit", () => {
+    expect(parseRegularisationLimit("")).toEqual({ ok: true, value: null });
+  });
+
+  it("accepts 0–31 whole regularisations", () => {
+    expect(parseRegularisationLimit(" 3 ")).toEqual({ ok: true, value: 3 });
+    expect(parseRegularisationLimit("31")).toEqual({ ok: true, value: 31 });
+  });
+
+  it("refuses other values", () => {
+    for (const bad of ["1.5", "32", "-1", "three"]) {
+      expect(parseRegularisationLimit(bad).ok).toBe(false);
     }
   });
 });

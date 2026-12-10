@@ -1,6 +1,35 @@
+import { formatDate, istDate } from "./format";
 import { formatDistance } from "./geo";
+import { monthName } from "./requests";
 
 export type AttendanceStatus = "open" | "closed" | "missed_punch" | "regularised";
+
+/** How many days back a day can be regularised (mirrors public.reg_window_days()). */
+export const REG_WINDOW_DAYS = 14;
+
+/** The past days that can be regularised, newest first, each labelled with what was recorded. */
+export function fixableDays(history: Session[], now: Date = new Date()): { date: string; label: string }[] {
+  return Array.from({ length: REG_WINDOW_DAYS }, (_, i) => istDate(new Date(now.getTime() - (i + 1) * 86400000))).map((date) => {
+    const sessions = history.filter((s) => s.work_date === date);
+    const note = sessions.some((s) => s.status === "missed_punch")
+      ? "missed punch"
+      : sessions.length === 0
+        ? "no check-in"
+        : `${formatHm(sessions.reduce((t, s) => t + s.minutes, 0))} recorded`;
+    return { date, label: `${formatDate(`${date}T00:00:00+05:30`, { weekday: "short", day: "numeric", month: "short" })} · ${note}` };
+  });
+}
+
+/**
+ * Why a new regularisation for `day` would hit the monthly cap, or null (mirrors
+ * submit_regularisation). `used` = own pending + approved requests per "YYYY-MM".
+ */
+export function regularisationLimitProblem(cap: number | null, used: Record<string, number>, day: string): string | null {
+  if (cap === null || !day) return null;
+  const month = day.slice(0, 7);
+  if ((used[month] ?? 0) < cap) return null;
+  return `You've used all ${cap} ${cap === 1 ? "regularisation" : "regularisations"} for ${monthName(month)}. Ask HR if this day still needs fixing.`;
+}
 
 export type Session = {
   id: string;

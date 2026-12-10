@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   checkResultMessage,
+  regularisationLimitProblem,
   dayProgress,
   formatDuration,
   formatHm,
@@ -116,5 +117,20 @@ describe("summarizeAttendance (Option 1 weekly + monthly metrics)", () => {
     expect(s.wfhDays).toBe(1);
     expect(s.missedCount).toBe(1);
     expect(s.onTimePct).toBe(67); // 2 of 3 check-ins <= 10:30 IST
+  });
+});
+
+describe("regularisationLimitProblem", () => {
+  it("allows a request while the month has room or there is no cap", () => {
+    expect(regularisationLimitProblem(null, { "2026-12": 9 }, "2026-12-03")).toBeNull();
+    expect(regularisationLimitProblem(3, { "2026-12": 2 }, "2026-12-03")).toBeNull();
+    expect(regularisationLimitProblem(3, { "2026-12": 3 }, "2026-11-30")).toBeNull();
+  });
+
+  it("explains a full month by the month of the day being fixed", () => {
+    expect(regularisationLimitProblem(3, { "2026-12": 3 }, "2026-12-03")).toBe(
+      "You've used all 3 regularisations for December. Ask HR if this day still needs fixing.",
+    );
+    expect(regularisationLimitProblem(1, { "2026-11": 1 }, "2026-11-30")).toMatch(/^You've used all 1 regularisation for November/);
   });
 });

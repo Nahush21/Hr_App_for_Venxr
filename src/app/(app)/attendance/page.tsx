@@ -6,12 +6,13 @@ import { RequestList } from "@/components/request-list";
 import { SectionHero } from "@/components/section-hero";
 import { SessionDuration } from "@/components/session-duration";
 import { Card, Chip, EmptyState } from "@/components/ui";
-import { dayProgress, formatHm, type Session } from "@/lib/attendance";
-import { getMyAttendance, hasWfhToday } from "@/lib/attendance-server";
+import { dayProgress, fixableDays, formatHm, REG_WINDOW_DAYS, type Session } from "@/lib/attendance";
+import { getMyAttendance, getRegularisationLimit, hasWfhToday } from "@/lib/attendance-server";
 import { isVisible } from "@/lib/features";
 import { formatDate, formatTime, istDate } from "@/lib/format";
 import { requireFeature } from "@/lib/guards";
 import { unreadCount } from "@/lib/notifications-server";
+import { monthName } from "@/lib/requests";
 import { getMyRequests } from "@/lib/requests-server";
 import { can } from "@/lib/roles";
 import { createClient } from "@/lib/supabase/server";
@@ -41,11 +42,12 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
   const canApprove = can(me.role, "approveRequests");
 
   const supabase = await createClient();
-  const [{ today, history, all }, wfhToday, { fix }, fixes, unread, officesRes] = await Promise.all([
+  const [{ today, history, all }, wfhToday, { fix }, fixes, regLimit, unread, officesRes] = await Promise.all([
     getMyAttendance(me.id),
     isVisible(flags, "wfh", me.role) ? hasWfhToday(me.id) : Promise.resolve(false),
     searchParams,
     regulariseOn ? getMyRequests(me.id, "regularisation", 10) : Promise.resolve([]),
+    regulariseOn ? getRegularisationLimit(me.id) : Promise.resolve({ cap: null, used: {} as Record<string, number> }),
     unreadCount(),
     isSuperAdmin || isHr
       ? supabase.from("offices").select("id,name,latitude,longitude,radius_m").order("name").returns<OfficeLocation[]>()
@@ -56,15 +58,9 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
   const byDay = new Map<string, Session[]>();
   for (const s of history) byDay.set(s.work_date, [...(byDay.get(s.work_date) ?? []), s]);
 
-  const fixable: FixableDay[] = Array.from({ length: 7 }, (_, i) => istDate(new Date(Date.now() - (i + 1) * 86400000))).map((date) => {
-    const sessions = byDay.get(date) ?? [];
-    const note = sessions.some((s) => s.status === "missed_punch")
-      ? "missed punch"
-      : sessions.length === 0
-        ? "no check-in"
-        : `${formatHm(sessions.reduce((t, s) => t + s.minutes, 0))} recorded`;
-    return { date, label: `${formatDate(`${date}T00:00:00+05:30`, { weekday: "short", day: "numeric", month: "short" })} · ${note}` };
-  });
+  const fixable: FixableDay[] = fixableDays(history);
+  const thisMonth = istDate().slice(0, 7);
+  const regUsed = regLimit.used[thisMonth] ?? 0;
 
   return (
     <div className="flex flex-col gap-5 animate-fade-up">
@@ -186,9 +182,11 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
               <Card className="p-5 sm:p-6">
                 <h2 className="text-base font-bold">Fix a missed or late day</h2>
                 <p className="mt-1 mb-4 text-xs leading-relaxed text-graphite/65">
-                  Forgot to check in or out, or arrived late? Send a regularisation request to your manager for any of the last 7 days.
+                  Forgot to check in or out, or arrived late? Send a regularisation request to HR for any of the last {REG_WINDOW_DAYS} days.
+                  {regLimit.cap !== null &&
+                    ` You can send ${regLimit.cap} a month; ${Math.min(regUsed, regLimit.cap)} used for ${monthName(thisMonth)}.`}
                 </p>
-                <RegulariseForm days={fixable} initialDate={fix} />
+                <RegulariseForm days={fixable} initialDate={fix} limit={regLimit} />
                 {fixes.length > 0 && (
                   <div className="mt-6 border-t border-lavender/80 pt-4">
                     <h3 className="mb-1 text-xs font-bold uppercase tracking-[0.14em] text-navy/55">Recent fix requests</h3>
@@ -208,11 +206,16 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
             <div>
               <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-navy/55">HR Attendance Controls</p>
               <h2 className="text-base font-bold text-navy">Company attendance &amp; exports</h2>
-              <p className="text-xs text-graphite/65">Review live check-ins across teams, export CSV reports, and handle regularisations.</p>
+              <p className="text-xs text-graphite/65">
+                Review live check-ins across teams, export CSV reports, approve regularisations, and correct a past day from Team → Attendance.
+              </p>
             </div>
             <div className="flex flex-wrap gap-2">
               <Link href="/team" className="inline-flex items-center gap-1.5 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-navy/90">
                 <Users className="size-3.5" /> Team attendance
+              </Link>
+              <Link href="/approvals" className="inline-flex items-center gap-1.5 rounded-full bg-lavender px-4 py-2 text-xs font-bold text-navy hover:bg-periwinkle">
+                <ClipboardCheck className="size-3.5" /> Regularisations
               </Link>
               <a href="/team/attendance.csv" className="inline-flex items-center gap-1.5 rounded-full bg-lavender px-4 py-2 text-xs font-bold text-navy hover:bg-periwinkle">
                 <Download className="size-3.5" /> Export CSV
@@ -227,8 +230,8 @@ export default async function AttendancePage({ searchParams }: { searchParams: P
         <Card className="flex flex-wrap items-center justify-between gap-3 border border-lavender p-5">
           <div>
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-navy/55">Manager View</p>
-            <h2 className="text-base font-bold text-navy">Team presence &amp; regularisation approvals</h2>
-            <p className="text-xs text-graphite/65">Check who is in office or WFH today and review pending missed-punch fixes.</p>
+            <h2 className="text-base font-bold text-navy">Team presence &amp; approvals</h2>
+            <p className="text-xs text-graphite/65">Check who is in office or WFH today and review your team&apos;s leave and WFH requests.</p>
           </div>
           <div className="flex flex-wrap gap-2">
             {canViewTeam && (
