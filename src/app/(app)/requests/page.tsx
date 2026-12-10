@@ -1,12 +1,12 @@
-import { House } from "lucide-react";
 import { RequestList } from "@/components/request-list";
-import { Card, ComingSoon, PageHeader } from "@/components/ui";
+import { Card, PageHeader } from "@/components/ui";
 import { isVisible } from "@/lib/features";
 import { requireFeature } from "@/lib/guards";
 import { getMyRequests } from "@/lib/requests-server";
 import { formatDays, istYear } from "@/lib/leave";
 import { createClient } from "@/lib/supabase/server";
 import { ApplyLeaveForm, type LeaveOption } from "./apply-leave-form";
+import { RequestWfhForm } from "./request-wfh-form";
 
 type BalanceRow = {
   leave_type_id: string;
@@ -29,6 +29,8 @@ export default async function RequestsPage() {
       .returns<BalanceRow[]>(),
     getMyRequests(me.id),
   ]);
+  const wfhOn = isVisible(flags, "wfh", me.role);
+  const wfh = wfhOn ? await getWfhUsage(me.id) : { limit: null, used: {} };
 
   const balances = (data ?? [])
     .map((b) => ({ ...b, type: Array.isArray(b.leave_types) ? b.leave_types[0] : b.leave_types }))
@@ -87,9 +89,32 @@ export default async function RequestsPage() {
         {requests.length === 0 ? <p className="py-4 text-sm text-graphite/70">Nothing yet.</p> : <RequestList requests={requests} />}
       </Card>
 
-      <ComingSoon icon={House} title="Work from home" slice="S5">
-        Request WFH days. Approved days let you check in from anywhere.
-      </ComingSoon>
+      {wfhOn && (
+        <Card>
+          <h2 className="mb-3 font-bold">Work from home</h2>
+          <RequestWfhForm limit={wfh.limit} used={wfh.used} />
+        </Card>
+      )}
     </div>
   );
+}
+
+/** The monthly WFH limit and this person's pending + approved WFH days per month, from this month on. */
+async function getWfhUsage(employeeId: string): Promise<{ limit: number | null; used: Record<string, number> }> {
+  const supabase = await createClient();
+  const monthStart = `${new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit" }).format(new Date())}-01`;
+  const [settings, days] = await Promise.all([
+    supabase.from("company_settings").select("wfh_days_per_month").maybeSingle(),
+    supabase
+      .from("request_days")
+      .select("day,portion,requests!inner(kind,status,requester_id)")
+      .eq("requests.requester_id", employeeId)
+      .eq("requests.kind", "wfh")
+      .in("requests.status", ["pending", "approved"])
+      .gte("day", monthStart)
+      .returns<{ day: string; portion: number }[]>(),
+  ]);
+  const used: Record<string, number> = {};
+  for (const d of days.data ?? []) used[d.day.slice(0, 7)] = (used[d.day.slice(0, 7)] ?? 0) + Number(d.portion);
+  return { limit: settings.data?.wfh_days_per_month ?? null, used };
 }

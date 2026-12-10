@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { ChevronRight, MessageCircleQuestion } from "lucide-react";
+import { formatTime } from "@/lib/format";
 import { formatDays } from "@/lib/leave";
 import { describeDates, KIND_LABEL, STATUS_CHIP } from "@/lib/requests";
 import type { RequestRow } from "@/lib/requests-server";
@@ -19,7 +20,8 @@ export function RequestList({ requests, showRequester = false }: { requests: Req
                 {r.kind === "leave" && r.leave_type ? `${r.leave_type.name} leave` : KIND_LABEL[r.kind]}
               </span>
               <span className="block text-xs text-graphite/70">
-                {describeDates(r.start_date, r.end_date, r.half)} · {formatDays(Number(r.days))}
+                {describeDates(r.start_date, r.end_date, r.half)} ·{" "}
+                {r.kind === "regularisation" ? `${formatTime(r.reg_check_in_at)} – ${formatTime(r.reg_check_out_at)}` : formatDays(Number(r.days))}
               </span>
             </span>
             {r.awaiting_reply && r.status === "pending" && (

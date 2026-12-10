@@ -75,3 +75,33 @@ export function notificationText(n: { kind: string; actor_name: string | null; r
 export function todayIst(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: IST, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
+
+/** Weekdays per month ("YYYY-MM") a new request would add (mirrors submit_wfh's per-month limit check). */
+export function daysByMonth(start: string, end: string, half: Half): Map<string, number> {
+  const out = new Map<string, number>();
+  if (!start || !end || end < start || (half && start !== end)) return out;
+  for (let d = parseDay(start); d <= parseDay(end); d.setUTCDate(d.getUTCDate() + 1)) {
+    const dow = d.getUTCDay();
+    if (dow === 0 || dow === 6) continue;
+    const key = d.toISOString().slice(0, 7);
+    out.set(key, (out.get(key) ?? 0) + (half ? 0.5 : 1));
+  }
+  return out;
+}
+
+/**
+ * The first month where the WFH limit would be exceeded, or null if the request fits.
+ * `used` holds pending + approved WFH days per month.
+ */
+export function wfhLimitProblem(limit: number | null, used: Record<string, number>, request: Map<string, number>): { month: string; left: number } | null {
+  if (limit === null) return null;
+  for (const [month, days] of request) {
+    const already = used[month] ?? 0;
+    if (already + days > limit) return { month, left: Math.max(limit - already, 0) };
+  }
+  return null;
+}
+
+export function monthName(month: string): string {
+  return new Intl.DateTimeFormat("en-IN", { month: "long", timeZone: "UTC" }).format(parseDay(`${month}-01`));
+}

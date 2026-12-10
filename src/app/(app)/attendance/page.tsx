@@ -1,9 +1,13 @@
+import Link from "next/link";
 import { CheckInCard } from "@/components/check-in-card";
+import { SessionDuration } from "@/components/session-duration";
 import { Card, Chip, PageHeader } from "@/components/ui";
 import { formatHm, type Session } from "@/lib/attendance";
-import { getMyAttendance } from "@/lib/attendance-server";
-import { formatDate, formatTime } from "@/lib/format";
+import { getMyAttendance, hasWfhToday } from "@/lib/attendance-server";
+import { isVisible } from "@/lib/features";
+import { formatDate, formatTime, istDate } from "@/lib/format";
 import { requireFeature } from "@/lib/guards";
+import { RegulariseForm, type FixableDay } from "./regularise-form";
 
 const STATUS: Record<Session["status"], { label: string; tone: "success" | "danger" | "warning" | "neutral" }> = {
   open: { label: "In progress", tone: "success" },
@@ -12,17 +16,33 @@ const STATUS: Record<Session["status"], { label: string; tone: "success" | "dang
   regularised: { label: "Regularised", tone: "warning" },
 };
 
-export default async function AttendancePage() {
+export default async function AttendancePage({ searchParams }: { searchParams: Promise<{ fix?: string }> }) {
   const { me, flags } = await requireFeature("attendance");
-  const { today, history } = await getMyAttendance(me.id);
+  const regulariseOn = isVisible(flags, "regularisation", me.role);
+  const [{ today, history }, wfhToday, { fix }] = await Promise.all([
+    getMyAttendance(me.id),
+    isVisible(flags, "wfh", me.role) ? hasWfhToday(me.id) : Promise.resolve(false),
+    searchParams,
+  ]);
 
   const byDay = new Map<string, Session[]>();
   for (const s of history) byDay.set(s.work_date, [...(byDay.get(s.work_date) ?? []), s]);
 
+  // The last 7 days (not today) can be regularised; label each with what happened.
+  const fixable: FixableDay[] = Array.from({ length: 7 }, (_, i) => istDate(new Date(Date.now() - (i + 1) * 86400000))).map((date) => {
+    const sessions = byDay.get(date) ?? [];
+    const note = sessions.some((s) => s.status === "missed_punch")
+      ? "missed punch"
+      : sessions.length === 0
+        ? "no check-in"
+        : `${formatHm(sessions.reduce((t, s) => t + s.minutes, 0))} recorded`;
+    return { date, label: `${formatDate(`${date}T00:00:00+05:30`, { weekday: "short", day: "numeric", month: "short" })} · ${note}` };
+  });
+
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Attendance" subtitle="Check in at the office; check out from anywhere." />
-      <CheckInCard sessions={today} consentAt={me.location_consent_at} hiddenNote={!flags.attendance} />
+      <CheckInCard sessions={today} consentAt={me.location_consent_at} hiddenNote={!flags.attendance} wfhToday={wfhToday} />
 
       {today.length > 0 && (
         <Card>
@@ -44,6 +64,11 @@ export default async function AttendancePage() {
                 <li key={day} className="flex items-center justify-between gap-3 py-3 text-sm">
                   <span>{formatDate(`${day}T00:00:00+05:30`, { weekday: "short", day: "numeric", month: "short" })}</span>
                   <span className="flex items-center gap-2">
+                    {missed && regulariseOn && fixable.some((f) => f.date === day) && (
+                      <Link href={`/attendance?fix=${day}#fix`} className="text-xs font-bold text-navy underline">
+                        Regularise
+                      </Link>
+                    )}
                     {missed && <Chip tone="danger">Missed punch</Chip>}
                     <span className="font-medium tabular-nums">{formatHm(minutes)}</span>
                   </span>
@@ -52,8 +77,15 @@ export default async function AttendancePage() {
             })}
           </ul>
         )}
-        <p className="mt-2 text-xs text-graphite/70">Missed a check-out? Regularisation to fix the day arrives in S6.</p>
       </Card>
+
+      {regulariseOn && (
+        <Card>
+          <h2 className="font-bold">Fix a day</h2>
+          <p className="mb-3 text-sm text-graphite/70">Forgot to check in or out, or checked in late? Ask your manager to correct the last 7 days.</p>
+          <RegulariseForm days={fixable} initialDate={fix} />
+        </Card>
+      )}
     </div>
   );
 }
@@ -69,7 +101,7 @@ function SessionList({ sessions }: { sessions: Session[] }) {
           </span>
           <span className="flex items-center gap-2">
             <Chip tone={STATUS[s.status].tone}>{STATUS[s.status].label}</Chip>
-            {s.status !== "open" && <span className="font-medium tabular-nums">{formatHm(s.minutes)}</span>}
+            <SessionDuration session={s} />
           </span>
         </li>
       ))}

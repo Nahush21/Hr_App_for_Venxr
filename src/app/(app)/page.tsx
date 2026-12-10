@@ -2,7 +2,7 @@ import Link from "next/link";
 import { CalendarDays, ChevronRight, ClipboardCheck, House, Network, Settings, Users } from "lucide-react";
 import { CheckInCard } from "@/components/check-in-card";
 import { Card } from "@/components/ui";
-import { getMyAttendance } from "@/lib/attendance-server";
+import { getMyAttendance, hasWfhToday } from "@/lib/attendance-server";
 import { getFeatureFlags, isVisible, type Feature } from "@/lib/features";
 import { greeting, todayLabel } from "@/lib/format";
 import { can } from "@/lib/roles";
@@ -23,6 +23,7 @@ export default async function HomePage() {
     isVisible(flags, "attendance", me.role) ? getMyAttendance(me.id, 0) : Promise.resolve({ today: [] }),
     requestsOn ? pendingApprovals() : Promise.resolve(0),
   ]);
+  const wfhToday = isVisible(flags, "wfh", me.role) ? await hasWfhToday(me.id) : false;
   const firstName = me.full_name.split(" ")[0];
   const actions = QUICK_ACTIONS.filter((a) => !a.feature || isVisible(flags, a.feature, me.role));
 
@@ -36,7 +37,7 @@ export default async function HomePage() {
       </div>
 
       {isVisible(flags, "attendance", me.role) && (
-        <CheckInCard sessions={attendance.today} consentAt={me.location_consent_at} hiddenNote={!flags.attendance} />
+        <CheckInCard sessions={attendance.today} consentAt={me.location_consent_at} hiddenNote={!flags.attendance} wfhToday={wfhToday} />
       )}
 
       <div className="grid grid-cols-4 gap-2">

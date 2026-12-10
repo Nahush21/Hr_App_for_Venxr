@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { countRequestDays, describeDates, notificationText } from "./requests";
+import { countRequestDays, daysByMonth, describeDates, notificationText, wfhLimitProblem } from "./requests";
 
 describe("countRequestDays", () => {
   // 21 Dec 2026 is a Monday.
@@ -39,5 +39,25 @@ describe("notificationText", () => {
     const base = { actor_name: "Rohan Deshpande", request_kind: "leave" as const, leave_type: "Casual", start_date: "2026-12-21", end_date: "2026-12-21", half: null };
     expect(notificationText({ ...base, kind: "request_approved" })).toBe("Rohan Deshpande approved your Casual leave on Mon, 21 Dec");
     expect(notificationText({ ...base, kind: "request_question" })).toBe("Rohan Deshpande has a question about your Casual leave on Mon, 21 Dec");
+  });
+});
+
+describe("daysByMonth", () => {
+  it("splits weekdays by month and counts halves", () => {
+    expect([...daysByMonth("2026-12-30", "2027-01-04", null)]).toEqual([["2026-12", 2], ["2027-01", 2]]);
+    expect([...daysByMonth("2026-12-23", "2026-12-23", "second")]).toEqual([["2026-12", 0.5]]);
+  });
+});
+
+describe("wfhLimitProblem", () => {
+  const req = daysByMonth("2026-12-21", "2026-12-23", null); // 3 days in December
+
+  it("allows anything when there's no limit", () => {
+    expect(wfhLimitProblem(null, { "2026-12": 20 }, req)).toBeNull();
+  });
+
+  it("counts already pending/approved days toward the limit", () => {
+    expect(wfhLimitProblem(4, { "2026-12": 1 }, req)).toBeNull();
+    expect(wfhLimitProblem(4, { "2026-12": 2 }, req)).toEqual({ month: "2026-12", left: 2 });
   });
 });

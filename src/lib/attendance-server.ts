@@ -26,3 +26,16 @@ export async function getMyAttendance(employeeId: string, days = 14) {
     history: sessions.filter((s) => s.work_date !== today && s.status !== "open"),
   };
 }
+
+/** Whether this person has approved WFH today (full or half day): check-in then works anywhere. */
+export async function hasWfhToday(employeeId: string): Promise<boolean> {
+  const supabase = await createClient();
+  const { count } = await supabase
+    .from("request_days")
+    .select("day,requests!inner(kind,status,requester_id)", { count: "exact", head: true })
+    .eq("requests.requester_id", employeeId)
+    .eq("requests.kind", "wfh")
+    .eq("requests.status", "approved")
+    .eq("day", istDate());
+  return (count ?? 0) > 0;
+}

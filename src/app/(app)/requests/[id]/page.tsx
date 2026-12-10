@@ -49,7 +49,11 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
         </div>
         <dl className="mt-3">
           <Field label="Dates" value={describeDates(r.start_date, r.end_date, r.half)} />
-          <Field label="Days" value={formatDays(Number(r.days))} />
+          {r.kind === "regularisation" ? (
+            <Field label="Actual times" value={`${formatTime(r.reg_check_in_at)} – ${formatTime(r.reg_check_out_at)}`} />
+          ) : (
+            <Field label="Days" value={formatDays(Number(r.days))} />
+          )}
           <Field label="Reason" value={r.reason} />
           <Field label="Asked on" value={`${formatDate(r.created_at)}, ${formatTime(r.created_at)}`} />
           {r.decider && <Field label={r.status === "approved" ? "Approved by" : "Decided by"} value={r.decider.full_name} />}

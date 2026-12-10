@@ -59,8 +59,8 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-sm font-medium text-graphite">{r.requester_name}</span>
                     <span className="block text-xs text-graphite/70">
-                      {r.kind === "leave" && r.leave_type ? `${r.leave_type} leave` : KIND_LABEL[r.kind]} · {describeDates(r.start_date, r.end_date, r.half)} ·{" "}
-                      {formatDays(Number(r.days))}
+                      {r.kind === "leave" && r.leave_type ? `${r.leave_type} leave` : KIND_LABEL[r.kind]} · {describeDates(r.start_date, r.end_date, r.half)}
+                      {r.kind !== "regularisation" && ` · ${formatDays(Number(r.days))}`}
                     </span>
                     <span className="block truncate text-xs text-graphite/60">“{r.reason}”</span>
                   </span>

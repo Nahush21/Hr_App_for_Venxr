@@ -16,6 +16,8 @@ export type RequestRow = {
   created_at: string;
   awaiting_reply: boolean;
   requester_id: string;
+  reg_check_in_at: string | null;
+  reg_check_out_at: string | null;
   leave_type: { name: string } | null;
   requester: { id: string; full_name: string; photo_url: string | null; manager_id: string | null } | null;
   decider: { full_name: string } | null;
@@ -23,6 +25,7 @@ export type RequestRow = {
 
 const COLUMNS =
   "id,kind,status,reason,start_date,end_date,half,days,decision_comment,decided_at,created_at,awaiting_reply,requester_id," +
+  "reg_check_in_at,reg_check_out_at," +
   "leave_type:leave_types(name)," +
   "requester:employees!requests_requester_id_fkey(id,full_name,photo_url,manager_id)," +
   "decider:employees!requests_decided_by_fkey(full_name)";

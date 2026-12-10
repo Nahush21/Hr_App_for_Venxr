@@ -15,7 +15,18 @@ type Feedback = { tone: "success" | "danger"; text: string } | null;
 /** The server answered but refused (as opposed to no connection at all). */
 class ServerError extends Error {}
 
-export function CheckInCard({ sessions, consentAt, hiddenNote }: { sessions: Session[]; consentAt: string | null; hiddenNote?: boolean }) {
+export function CheckInCard({
+  sessions,
+  consentAt,
+  hiddenNote,
+  wfhToday = false,
+}: {
+  sessions: Session[];
+  consentAt: string | null;
+  hiddenNote?: boolean;
+  /** Approved WFH today: check-in works from anywhere. */
+  wfhToday?: boolean;
+}) {
   const router = useRouter();
   const [now, setNow] = useState(() => new Date());
   const [busy, setBusy] = useState<"in" | "out" | null>(null);
@@ -111,6 +122,7 @@ export function CheckInCard({ sessions, consentAt, hiddenNote }: { sessions: Ses
           {feedback.text}
         </p>
       )}
+      {wfhToday && !open && <p className="mt-3 text-center text-sm text-sky">Approved WFH today: you can check in from anywhere.</p>}
       <p className="mt-3 text-center text-xs text-white/60">Location is read only when you tap, never in the background.</p>
       {hiddenNote && <p className="mt-1 text-center text-xs text-sky">Hidden from staff until switched on in Admin</p>}
 
