@@ -28,7 +28,7 @@ export default async function AdminBadgesPage() {
       <Link href="/admin" className="flex items-center gap-1 text-sm font-medium text-navy">
         <ChevronLeft className="size-4" strokeWidth={2} /> Admin
       </Link>
-      <PageHeader title="Badges" subtitle="What managers and HR can give for" />
+      <PageHeader title="Create Badges" subtitle="Create the badges managers and HR can give, and what each one is for" />
 
       <Card>
         <h2 className="mb-3 font-bold">Add a badge</h2>

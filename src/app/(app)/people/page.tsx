@@ -1,7 +1,9 @@
 import Link from "next/link";
 import { Search, Users } from "lucide-react";
+import { PresenceLegend } from "@/components/presence";
 import { PeopleList } from "@/components/profile/profile-view";
 import { Card, EmptyState, PageHeader } from "@/components/ui";
+import { getPresence } from "@/lib/presence-server";
 import { createClient } from "@/lib/supabase/server";
 
 export default async function PeoplePage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
@@ -10,7 +12,7 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
   let query = supabase.from("employees").select("id,full_name,photo_url,designation").eq("active", true).order("full_name");
   const term = q.trim().replace(/[%,()]/g, "");
   if (term) query = query.or(`full_name.ilike.%${term}%,designation.ilike.%${term}%,department.ilike.%${term}%`);
-  const { data: people } = await query;
+  const [{ data: people }, presence] = await Promise.all([query, getPresence()]);
 
   return (
     <div className="flex flex-col gap-5 animate-fade-up">
@@ -34,7 +36,10 @@ export default async function PeoplePage({ searchParams }: { searchParams: Promi
 
       <Card>
         {people && people.length > 0 ? (
-          <PeopleList people={people} grid />
+          <>
+            <PeopleList people={people} grid presence={presence} />
+            <PresenceLegend className="mt-3 px-1" />
+          </>
         ) : (
           <EmptyState icon={Users} title={q ? `No one matches “${q}”` : "No employees yet"} subtitle="Try another name, role, or department." />
         )}

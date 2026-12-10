@@ -2,11 +2,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { Trophy } from "lucide-react";
 import { BadgeMark } from "@/components/badge-chip";
+import { PresenceDot, PresenceLegend } from "@/components/presence";
 import { Avatar, Button, Card, Chip, PageHeader } from "@/components/ui";
 import { awardLine, timeAgo, type BadgeIcon, type FeedAward } from "@/lib/badges";
 import { getFeatureFlags, isVisible } from "@/lib/features";
 import { can } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
+import { getPresence } from "@/lib/presence-server";
 import { createClient } from "@/lib/supabase/server";
 import { declineNomination } from "./actions";
 import { GiveBadgeForm, type BadgeOption, type PersonOption } from "./give-badge-form";
@@ -20,7 +22,7 @@ export default async function BadgesPage({ searchParams }: { searchParams: Promi
   const canAward = can(me.role, "awardBadges");
 
   const supabase = await createClient();
-  const [{ data: feed }, { data: badges }, { data: people }, { data: wall }, { data: nominations }] = await Promise.all([
+  const [{ data: feed }, { data: badges }, { data: people }, { data: wall }, { data: nominations }, presence] = await Promise.all([
     supabase.rpc("badge_feed", { p_limit: 30 }),
     supabase.from("badges").select("id,name,icon,description").eq("active", true).order("name"),
     supabase.from("employees").select("id,full_name,designation").eq("active", true).neq("role", "super_admin").neq("id", me.id).order("full_name"),
@@ -33,6 +35,7 @@ export default async function BadgesPage({ searchParams }: { searchParams: Promi
           .order("created_at")
           .returns<Nomination[]>()
       : Promise.resolve({ data: [] as Nomination[] }),
+    getPresence(),
   ]);
   const awards = (feed ?? []) as FeedAward[];
   // "Give this badge" on a nomination pre-fills the form with its badge, person and words.
@@ -57,7 +60,7 @@ export default async function BadgesPage({ searchParams }: { searchParams: Promi
             {month.map((w) => (
               <li key={w.recipient_id}>
                 <Link href={`/people/${w.recipient_id}`} className="flex items-center gap-2 rounded-full bg-arctic px-2 py-1 ring-1 ring-lavender">
-                  <Avatar name={w.recipient_name} src={w.recipient_photo} size={24} />
+                  <Avatar name={w.recipient_name} src={w.recipient_photo} size={24} presence={presence[w.recipient_id]} />
                   <span className="text-xs font-medium text-graphite">{w.recipient_name.split(" ")[0]}</span>
                   <span className="text-xs font-bold text-navy">×{w.awards}</span>
                 </Link>
@@ -117,7 +120,10 @@ export default async function BadgesPage({ searchParams }: { searchParams: Promi
       </Card>
 
       <Card>
-        <h2 className="mb-1 font-bold">Recently</h2>
+        <div className="mb-1 flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-bold">Recently</h2>
+          <PresenceLegend />
+        </div>
         {awards.length === 0 ? (
           <p className="py-6 text-center text-sm text-graphite/70">No badges yet. Be the first to recognise someone.</p>
         ) : (
@@ -127,7 +133,8 @@ export default async function BadgesPage({ searchParams }: { searchParams: Promi
                 <BadgeMark icon={a.icon} />
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-graphite">
-                    <Link href={`/people/${a.recipient_id}`} className="font-medium text-navy">
+                    <Link href={`/people/${a.recipient_id}`} className="inline-flex items-center gap-1.5 font-medium text-navy">
+                      {presence[a.recipient_id] && <PresenceDot status={presence[a.recipient_id]} size={8} />}
                       {a.recipient_name}
                     </Link>{" "}
                     · <Chip tone="badge">{a.badge_name}</Chip>

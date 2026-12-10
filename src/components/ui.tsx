@@ -2,6 +2,8 @@ import Link from "next/link";
 import type { ComponentProps, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { initials } from "@/lib/format";
+import type { Presence } from "@/lib/presence";
+import { PresenceDot } from "./presence";
 
 // Pick a variant instead of overriding colours with className: two conflicting
 // Tailwind colours on one element have no guaranteed winner.
@@ -81,19 +83,41 @@ export function Chip({
   );
 }
 
-export function Avatar({ name, src, size = 40, bg = "bg-lavender" }: { name: string; src?: string | null; size?: number; bg?: string }) {
+export function Avatar({
+  name,
+  src,
+  size = 40,
+  bg = "bg-lavender",
+  presence,
+}: {
+  name: string;
+  src?: string | null;
+  size?: number;
+  bg?: string;
+  /** Today's status: adds the dot at the bottom right (see PresenceLegend). */
+  presence?: Presence;
+}) {
   const style = { width: size, height: size, fontSize: Math.max(11, Math.round(size * 0.36)) };
-  if (src) {
+  const face = src ? (
     // eslint-disable-next-line @next/next/no-img-element
-    return <img src={src} alt="" style={style} className="shrink-0 rounded-full object-cover ring-1 ring-navy/10" />;
-  }
-  return (
+    <img src={src} alt="" style={style} className="shrink-0 rounded-full object-cover ring-1 ring-navy/10" />
+  ) : (
     <span
       style={style}
       aria-hidden
       className={`inline-flex shrink-0 items-center justify-center rounded-full ${bg} font-heading font-bold text-navy ring-1 ring-navy/5`}
     >
       {initials(name)}
+    </span>
+  );
+  if (!presence) return face;
+  const dot = Math.max(8, Math.round(size * 0.28));
+  return (
+    <span className="relative inline-flex shrink-0">
+      {face}
+      <span className="absolute bottom-0 right-0 inline-flex rounded-full bg-white p-[2px]">
+        <PresenceDot status={presence} size={dot} />
+      </span>
     </span>
   );
 }

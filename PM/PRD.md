@@ -78,7 +78,7 @@ The brief's matrix (§3) is the starting point. Changes are in **bold**, with th
 | P0 | M3 WFH **+ monthly limit** | ✅ must-haves | Part of the definition of done; unlocks remote check-in; reuses M2's request engine. The limit is HR policy |
 | P1 | M7 Org hierarchy | ✅ as a simple reporting tree | The data already exists, so it's cheap, and it makes the approval routing visible |
 | P1 | M6 Policy centre | ✅ built, with six starter policies (decision-log #19) | Low risk; gives the leave, attendance, WFH and expense rules a home |
-| P2 | M4 Badges, M5 Expenses, M8 Appraisal, M9 Goals | ❌ Design only: flows and screens specified in [p2-designs.md](p2-designs.md); Figma hero screens to follow | Not daily or not needed Friday. Expenses add receipts, a finance step and a paid workflow, which is too much to test well. HR is interested in badges and KPI ratings, so they're the first phase after go-live |
+| P2 | M4 Badges (✅ built after go-live, with appraisal evidence: decision-log #22), M5 Expenses, M8 Appraisal, M9 Goals | ❌ Design only (except M4): flows and screens specified in [p2-designs.md](p2-designs.md); Figma hero screens to follow | Not daily or not needed Friday. Expenses add receipts, a finance step and a paid workflow, which is too much to test well. HR is interested in badges and KPI ratings, so they're the first phase after go-live |
 
 ### Explicitly out (with reason)
 | Item | Why it's out |
@@ -126,6 +126,12 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 - As a manager, I approve or reject it.
 - As HR, I set how many WFH days a month each employee gets.
 - As a manager, I see who is in the office, WFH or on leave today.
+- As anyone, Home shows **Team today** (in office / WFH / on leave / not checked in), and every linked person carries a status dot with a legend (decision-log #21).
+
+**M4 Badges (built after go-live)**
+- As HR, I create badges in Admin → **Create Badges**.
+- As a manager or HR, I give a badge with a citation; it shows on the person's profile and in the company-wide feed.
+- As anyone, my badges for the review year appear in Appraisal as evidence; managers see their team's, HR everyone's (decision-log #22).
 
 **M7 Org (P1)**
 - As anyone, I browse and search the reporting tree, and tapping a person opens their profile.

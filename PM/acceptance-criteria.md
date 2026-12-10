@@ -77,6 +77,16 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M3-05 | manager | When I open Attendance → Team attendance → Today, then I see counts and names of In office / WFH / On leave / Not checked in | phone |
 | AC-M3-06 | employee | Status changes notify me as in AC-M2-09 | phone |
 | AC-M3-07 | admin | When I set the WFH limit to N days per month, then an employee whose pending + approved WFH days this month plus the new request exceed N is blocked: "You have 1 WFH day left in December". Half days count as 0.5. The server checks it too | unit, sql, phone |
+| AC-M3-08 | any | Wherever a person's profile is linked with their photo or name (Home Team today, People directory, profile header, manager, direct reports, org chart and its search, badges feed, Appraisal, calendar birthdays), a dot shows their status today: **green** in office, **lilac** working from home (checked in from home or approved WFH), **amber** on leave, **hollow** not checked in. Hovering or a screen reader gives the words, and a "Today:" legend sits on each of those pages. Only the status is shared, never times or location. The super-admin account has no dot | sql, phone |
+| AC-M3-09 | any | When I open Home, then **Team today** shows counts and faces for In office / WFH / On leave / Not checked in: HR, HR exec and the super-admin see the whole company; a manager sees everyone below them; an employee sees their manager and teammates. "See all" opens team attendance (managers, HR) or the directory | unit, phone |
+
+## M4 Badges (built after go-live, decision-log #22)
+| ID | Role | Given / When / Then | Test |
+|---|---|---|---|
+| AC-M4-01 | admin | In Admin, the **Create Badges** tab is where I create, edit and switch off badges (name, icon, what it's for). The menu item that gives badges stays "Badges" | phone |
+| AC-M4-02 | manager | When I give a badge with a citation, then it appears in the company-wide feed on Badges and on the person's profile | sql, phone |
+| AC-M4-03 | any | My profile lists every badge I've received, however old (not only the latest 100 in the feed) | sql, phone |
+| AC-M4-04 | any | When I open Appraisal, then my badges for the review year (this year or last) show as evidence: count, per-badge totals and each citation. A manager can open the same for everyone below them, and HR for everyone, from a list ranked by badges that year | unit, sql, phone |
 
 ## M7 Org hierarchy (P1)
 | ID | Role | Given / When / Then | Test |

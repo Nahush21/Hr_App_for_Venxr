@@ -117,7 +117,7 @@ export default async function AdminPage() {
                 <Award className="size-5" strokeWidth={2} />
               </span>
               <span className="flex-1">
-                <span className="block font-heading text-sm font-bold text-navy">Badges</span>
+                <span className="block font-heading text-sm font-bold text-navy">Create Badges</span>
                 <span className="block text-xs text-graphite/65">Define what managers can recognise people for</span>
               </span>
               <ChevronRight className="size-4 text-navy/45 transition-transform group-hover:translate-x-0.5 group-hover:text-navy" strokeWidth={2} />

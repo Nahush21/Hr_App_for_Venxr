@@ -1,5 +1,6 @@
 import type { FeedAward } from "./badges";
 import { istDate } from "./format";
+import { getPresence } from "./presence-server";
 import { createClient } from "./supabase/server";
 import { EMPLOYEE_COLUMNS, type Employee } from "./types";
 
@@ -20,17 +21,18 @@ export async function getProfile(id: string) {
   if (!person) return null;
 
   const year = Number(istDate().slice(0, 4));
-  const [manager, reports, badgesRes, balancesRes] = await Promise.all([
+  const [manager, reports, badgesRes, balancesRes, presence] = await Promise.all([
     person.manager_id
       ? supabase.from("employees").select(PERSON_COLUMNS).eq("id", person.manager_id).maybeSingle()
       : Promise.resolve({ data: null }),
     supabase.from("employees").select(PERSON_COLUMNS).eq("manager_id", id).eq("active", true).order("full_name"),
-    supabase.rpc("badge_feed", { p_limit: 100 }),
+    supabase.rpc("badges_for", { p_employee: id }),
     supabase
       .from("leave_balances")
       .select("leave_type_id,entitled,used,remaining,leave_types(name,active)")
       .eq("employee_id", id)
       .eq("year", year),
+    getPresence(),
   ]);
 
   type BalRow = {
@@ -56,7 +58,8 @@ export async function getProfile(id: string) {
     person,
     manager: manager.data,
     reports: reports.data ?? [],
-    badges: ((badgesRes.data ?? []) as FeedAward[]).filter((b) => b.recipient_id === id),
+    badges: (badgesRes.data ?? []) as FeedAward[],
     leaveBalances,
+    presence,
   };
 }

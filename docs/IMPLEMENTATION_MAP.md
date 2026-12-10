@@ -5,7 +5,7 @@ This map covers **in what order, how each slice is proved, and when it's cut**. 
 
 ## The rules
 
-1. **We don't build every module.** Only the scope in PRD §4 is built. M4 Badges, M5 Expenses, M8 Appraisal and M9 Goals are **design only** (decision-log #1, #10). M6 Policies is built (decision-log #19).
+1. **We don't build every module.** Only the scope in PRD §4 is built. M5 Expenses, M8 Appraisal and M9 Goals are **design only** (decision-log #1, #10); M4 Badges is built, with appraisal evidence (decision-log #22). M6 Policies is built (decision-log #19). Presence dots: `0024_presence_badge_evidence.sql` (`presence_today`, `badges_for`, `badge_counts`), `src/lib/presence.ts`, `src/components/presence.tsx` (decision-log #21).
 2. **One slice at a time, end to end:** database → server rules → screen → tests → phone. The next slice doesn't start until the current slice's **gate** is green.
 3. **A feature that isn't green stays switched off.** Each slice has a feature flag: the default is in `src/lib/features.ts`, and the live value is in the database, where a super-admin can switch it in Admin **without a redeploy**. Its nav entry, cards and pages are hidden until its gate passes. An unfinished slice can be merged safely, but users never see a half-working screen. A broken feature can be switched off in seconds.
 4. **Every change re-runs all earlier tests.** `npm run test:db` runs every SQL check file, old ones included. A slice that breaks an earlier one isn't done.

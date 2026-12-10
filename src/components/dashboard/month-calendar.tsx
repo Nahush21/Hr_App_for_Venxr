@@ -3,12 +3,14 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Cake, CalendarClock, ChevronRight, Clock, Laptop, Receipt, Wrench, X } from "lucide-react";
+import { PresenceDot } from "@/components/presence";
 import { Chip } from "@/components/ui";
 import { formatDuration } from "@/lib/attendance";
 import { dayStatus, monthGrid, monthTitle } from "@/lib/calendar";
 import type { CalendarDayDetail, CalendarRequestItem } from "@/lib/dashboard-server";
 import { CATEGORY_LABEL, EXPENSE_STATUS, formatInr } from "@/lib/expenses";
 import { formatDate, formatTime } from "@/lib/format";
+import type { PresenceMap } from "@/lib/presence";
 import { describeDates, STATUS_CHIP, type Half } from "@/lib/requests";
 
 export type UpcomingLeave = { id: string; start: string; end: string; half: Half; label: string; pending: boolean };
@@ -22,12 +24,14 @@ export function MonthCalendar({
   today,
   days,
   upcoming,
+  presence = {},
 }: {
   year: number;
   month: number;
   today: string;
   days: Record<string, CalendarDayDetail>;
   upcoming: UpcomingLeave[];
+  presence?: PresenceMap;
 }) {
   const [selected, setSelected] = useState<string | null>(null);
   const detail = selected ? days[selected] : undefined;
@@ -249,7 +253,8 @@ export function MonthCalendar({
                 <ul className="mt-1.5 space-y-1">
                   {detail.birthdays.map((b) => (
                     <li key={b.id}>
-                      <Link href={`/people/${b.id}`} className="text-[11px] font-semibold text-navy hover:underline">
+                      <Link href={`/people/${b.id}`} className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-navy hover:underline">
+                        {presence[b.id] && <PresenceDot status={presence[b.id]} size={7} />}
                         {b.name}&apos;s birthday
                       </Link>
                     </li>

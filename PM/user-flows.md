@@ -33,7 +33,7 @@ flowchart TD
 |---|---|---|---|---|
 | S-01 | Sign in: email | all | ✅ built | M0-01, M0-02 |
 | S-02 | Enter code | all | ✅ built | M0-01 |
-| S-03 | Home: today card, pending banner per role, leave balance, month calendar (tap a date → day panel in view) | all | ✅ built | M1-01, M2-10, M2-18, M2-19 |
+| S-03 | Home: today card, pending banner per role, Team today (presence), leave balance, month calendar (tap a date → day panel in view) | all | ✅ built | M1-01, M2-10, M2-18, M2-19, M3-09 |
 | S-04 | Notifications list | all | new | M2-09, M2-10 |
 | S-10 | Attendance: idle / checked in / done for the day | all | new | M1-01, M1-06, M1-07 |
 | S-11 | Location consent sheet (first time) | all | new | M1-04 |
@@ -49,9 +49,10 @@ flowchart TD
 | S-32 | Approval detail: approve / reject with comment | manager, HR | new | M2-06, M3-02 |
 | S-33 | Team attendance: date picker, status list, Export CSV | manager, HR | new | M1-10, M1-11, M3-05 |
 | S-34 | Team leave calendar (month) | manager, HR | new | M2-13 |
-| S-40 | People directory + search | all | ✅ built | M0-04 |
-| S-41 | Org tree (P1) | all | new | M7-01 – M7-03 |
-| S-42 | Profile | all | ✅ built | M0-04 |
+| S-40 | People directory + search, presence dots + legend | all | ✅ built | M0-04, M3-08 |
+| S-41 | Org tree (P1), presence dots + legend | all | ✅ built | M7-01 – M7-03, M3-08 |
+| S-42 | Profile: today's status, badges (all), direct reports with dots | all | ✅ built | M0-04, M3-08, M4-03 |
+| S-43 | Appraisal: badge evidence for the review year (me; my team / everyone) | all | ✅ built (cycles are P2) | M4-04 |
 | S-50 | Me: my profile, sign out | all | ✅ built | M0-04 |
 | S-60 | Admin home: headcounts, offices | HR, super-admin | ✅ built (read-only) | — |
 | S-61 | Offices: list + geofence editor (several offices) | super-admin | new | M1-13, M1-18 |

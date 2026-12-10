@@ -3,7 +3,9 @@
 import { useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowUpRight, Minus, Plus, Search, X } from "lucide-react";
+import { PresenceLegend } from "@/components/presence";
 import { Avatar } from "@/components/ui";
+import type { Presence } from "@/lib/presence";
 
 export type OrgPerson = {
   id: string;
@@ -14,6 +16,8 @@ export type OrgPerson = {
   phone: string | null;
   photo_url: string | null;
   manager_id: string | null;
+  /** Today's status, for the dot on the card. */
+  presence?: Presence;
 };
 
 const LEVEL_HEADER = [
@@ -170,7 +174,7 @@ export function OrgTree({ people, meId }: { people: OrgPerson[]; meId: string })
                       onClick={() => focusPerson(p)}
                       className="flex min-w-0 flex-1 items-center gap-3 text-left"
                     >
-                      <Avatar name={p.full_name} src={p.photo_url} size={32} />
+                      <Avatar name={p.full_name} src={p.photo_url} size={32} presence={p.presence} />
                       <span className="min-w-0 flex-1">
                         <span className="block truncate text-sm font-bold text-navy">
                           {p.full_name}
@@ -195,6 +199,8 @@ export function OrgTree({ people, meId }: { people: OrgPerson[]; meId: string })
           </div>
         )}
       </div>
+
+      <PresenceLegend className="px-1" />
 
       {/* Scrollable Tree Canvas */}
       <div className="overflow-x-auto rounded-[1.75rem] bg-white p-6 shadow-venxr ring-1 ring-lavender/90">
@@ -399,7 +405,7 @@ function OrgCard({
       }`}
     >
       <div className="flex w-16 shrink-0 items-center justify-center bg-arctic/90 p-2 ring-r ring-lavender/60">
-        <Avatar name={person.full_name} src={person.photo_url} size={46} bg="bg-lavender" />
+        <Avatar name={person.full_name} src={person.photo_url} size={46} bg="bg-lavender" presence={person.presence} />
       </div>
 
       <div className="flex min-w-0 flex-1 flex-col">

@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { BadgeMark } from "@/components/badge-chip";
+import { PresenceDot, PresenceLegend } from "@/components/presence";
 import { Avatar, Card, Chip, Field } from "@/components/ui";
 import { awardLine, timeAgo, type FeedAward } from "@/lib/badges";
 import { formatDate } from "@/lib/format";
+import { PRESENCE, type PresenceMap } from "@/lib/presence";
 import { ROLE_LABEL, type Role } from "@/lib/roles";
 import type { Employee } from "@/lib/types";
 
@@ -17,15 +19,28 @@ const ROLE_SCOPE: Record<Role, { tone: "badge" | "warning" | "success" | "neutra
   employee: { tone: "neutral", note: "Standard access · Attendance, leave, WFH & expenses" },
 };
 
-export function ProfileView({ person, manager, reports, badges = [] }: { person: Employee; manager: Person | null; reports: Person[]; badges?: FeedAward[] }) {
+export function ProfileView({
+  person,
+  manager,
+  reports,
+  badges = [],
+  presence = {},
+}: {
+  person: Employee;
+  manager: Person | null;
+  reports: Person[];
+  badges?: FeedAward[];
+  presence?: PresenceMap;
+}) {
   const scope = ROLE_SCOPE[person.role];
+  const status = presence[person.id];
   return (
     <div className="flex flex-col gap-5">
       <Card className="relative overflow-hidden p-0">
         <div className="h-20 bg-navy bg-architectural-grid-dark" aria-hidden />
         <div className="-mt-11 flex flex-col items-center px-6 pb-6 text-center">
           <div className="rounded-full bg-white p-1.5 shadow-sm">
-            <Avatar name={person.full_name} src={person.photo_url} size={84} bg="bg-lavender" />
+            <Avatar name={person.full_name} src={person.photo_url} size={84} bg="bg-lavender" presence={status} />
           </div>
           <h1 className="mt-3 text-xl font-bold tracking-tight">{person.full_name}</h1>
           <p className="mt-0.5 text-sm text-graphite/65">{person.designation ?? "Team member"}</p>
@@ -35,6 +50,11 @@ export function ProfileView({ person, manager, reports, badges = [] }: { person:
               {person.is_founder && <Chip tone="badge">Founder</Chip>}
             </div>
             <p className="text-[11px] font-medium text-graphite/60">{scope.note}</p>
+            {status && (
+              <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-navy">
+                <PresenceDot status={status} size={8} /> Today: {PRESENCE[status].label}
+              </p>
+            )}
           </div>
         </div>
       </Card>
@@ -48,9 +68,12 @@ export function ProfileView({ person, manager, reports, badges = [] }: { person:
             label="Manager"
             value={
               manager ? (
-                <Link className="font-semibold text-navy underline decoration-periwinkle underline-offset-4 hover:decoration-navy" href={`/people/${manager.id}`}>
-                  {manager.full_name}
-                </Link>
+                <span className="inline-flex items-center gap-1.5">
+                  {presence[manager.id] && <PresenceDot status={presence[manager.id]} size={8} />}
+                  <Link className="font-semibold text-navy underline decoration-periwinkle underline-offset-4 hover:decoration-navy" href={`/people/${manager.id}`}>
+                    {manager.full_name}
+                  </Link>
+                </span>
               ) : null
             }
           />
@@ -85,14 +108,15 @@ export function ProfileView({ person, manager, reports, badges = [] }: { person:
       {reports.length > 0 && (
         <Card>
           <h2 className="mb-2 text-sm font-bold">Direct reports ({reports.length})</h2>
-          <PeopleList people={reports} />
+          <PeopleList people={reports} presence={presence} />
+          <PresenceLegend className="mt-3 border-t border-lavender/70 pt-3" />
         </Card>
       )}
     </div>
   );
 }
 
-export function PeopleList({ people, grid = false }: { people: Person[]; grid?: boolean }) {
+export function PeopleList({ people, grid = false, presence = {} }: { people: Person[]; grid?: boolean; presence?: PresenceMap }) {
   return (
     <ul className={grid ? "grid grid-cols-1 gap-2 sm:grid-cols-2" : "divide-y divide-lavender/75"}>
       {people.map((p) => (
@@ -103,7 +127,7 @@ export function PeopleList({ people, grid = false }: { people: Person[]; grid?: 
               grid ? "p-3 ring-1 ring-lavender/60 hover:ring-periwinkle" : "-mx-2 px-2 py-3"
             }`}
           >
-            <Avatar name={p.full_name} src={p.photo_url} size={40} />
+            <Avatar name={p.full_name} src={p.photo_url} size={40} presence={presence[p.id]} />
             <span className="min-w-0 flex-1">
               <span className="block truncate text-sm font-semibold text-navy">{p.full_name}</span>
               <span className="block truncate text-xs text-graphite/65">{p.designation ?? "—"}</span>
