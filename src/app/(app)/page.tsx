@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarClock, ChevronRight, ClipboardCheck, Settings, Users } from "lucide-react";
+import { ChevronRight, ClipboardCheck, Settings, Users } from "lucide-react";
 import { CheckInCard } from "@/components/check-in-card";
 import { LeaveBalanceStrip } from "@/components/dashboard/leave-balance-strip";
 import { MonthCalendar } from "@/components/dashboard/month-calendar";
@@ -19,7 +19,6 @@ import { createClient } from "@/lib/supabase/server";
 export default async function HomePage() {
   const [me, flags] = await Promise.all([requireEmployee(), getFeatureFlags()]);
   const showAttendance = isVisible(flags, "attendance", me.role);
-  const regulariseOn = isVisible(flags, "regularisation", me.role);
   const showLeave = isVisible(flags, "leave", me.role);
   const showWfh = isVisible(flags, "wfh", me.role);
   const showExpenses = isVisible(flags, "expenses", me.role);
@@ -77,28 +76,8 @@ export default async function HomePage() {
       <div className="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6">
         <div className="flex flex-col gap-4 lg:col-span-7">
           {showAttendance && (
-            <div className="relative z-[1] -mt-24 flex flex-col gap-3 lg:mt-0">
+            <div className="relative z-[1] -mt-24 lg:mt-0">
               <CheckInCard sessions={attendance.today} consentAt={me.location_consent_at} wfhToday={wfhToday} />
-              {regulariseOn && (
-                <Link
-                  href="/attendance#fix"
-                  className="flex items-center justify-between gap-3 rounded-2xl border border-lavender bg-white px-4 py-3 shadow-[0_1px_3px_rgba(5,5,69,0.04)] transition hover:border-periwinkle hover:bg-lavender/20"
-                >
-                  <span className="flex items-center gap-3">
-                    <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber/15 text-navy">
-                      <CalendarClock className="h-4.5 w-4.5" />
-                    </span>
-                    <span>
-                      <span className="block text-sm font-bold text-navy">Attendance regularisation</span>
-                      <span className="block text-xs text-graphite/60">Missed a punch or arrived late? Fix a day</span>
-                    </span>
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-navy px-3 py-1 text-xs font-semibold text-white">
-                    Open
-                    <ChevronRight className="h-3.5 w-3.5" />
-                  </span>
-                </Link>
-              )}
             </div>
           )}
 

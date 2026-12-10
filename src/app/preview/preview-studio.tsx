@@ -1001,22 +1001,6 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
         <div className="relative z-10 -mt-20 flex flex-col gap-3 px-4">
           <SandboxCheckInCard checkedIn={checkedIn} onToggle={() => setCheckedIn((v) => !v)} />
 
-          <div className="flex items-center justify-between gap-2 rounded-2xl border border-lavender bg-white px-3.5 py-2.5 shadow-sm">
-            <div className="flex items-center gap-2.5">
-              <span className="flex size-8 items-center justify-center rounded-xl bg-amber/15 text-navy">
-                <CalendarClock className="size-4" />
-              </span>
-              <div>
-                <p className="text-xs font-bold text-navy">Attendance regularisation</p>
-                <p className="text-[10px] text-graphite/60">Missed a punch or arrived late? Fix a day</p>
-              </div>
-            </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-navy px-2.5 py-1 text-[10px] font-semibold text-white">
-              Open
-              <ChevronRight className="size-3" />
-            </span>
-          </div>
-
           <div className="flex items-center justify-between rounded-[1.5rem] bg-white px-4 py-3.5 shadow-venxr ring-1 ring-lavender">
             <span className="font-heading text-sm font-bold text-navy">Leave balance</span>
             <div className="flex divide-x divide-lavender text-center">
