@@ -24,13 +24,19 @@ export async function middleware(request: NextRequest) {
   // (no network call once the key is cached) and refreshes an expired session.
   const { data } = await supabase.auth.getClaims();
   const user = data?.claims.sub;
-  const isPublic = PUBLIC_PATHS.some((p) => request.nextUrl.pathname.startsWith(p));
+  const path = request.nextUrl.pathname;
+  const isPublic = PUBLIC_PATHS.some((p) => path.startsWith(p));
 
   if (!user && !isPublic) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
-  if (user && request.nextUrl.pathname === "/login") {
-    return NextResponse.redirect(new URL("/", request.url));
+  // A temporary password from HR must be replaced before anything else.
+  const mustChange = (data?.claims.app_metadata as { must_change_password?: boolean } | undefined)?.must_change_password;
+  if (user && mustChange && path !== "/set-password" && !isPublic) {
+    return NextResponse.redirect(new URL("/set-password", request.url));
+  }
+  if (user && path === "/login") {
+    return NextResponse.redirect(new URL(mustChange ? "/set-password" : "/", request.url));
   }
   return response;
 }

@@ -22,18 +22,19 @@ Rule: **a step is not done until all four layers below pass.** Run the layers ag
 
 ## Signing in as test accounts
 
-Gmail delivers `you+anything@gmail.com` to your normal inbox, and Supabase treats each alias as a separate person. That gives one inbox a test account for every role (see the test rows in the database: `+hr`, `+lead`, `+dev`).
-
-If emailed codes are blocked by rate limits, get a code without email:
+Sign-in is **email + password**. New accounts get a temporary password, which must be changed at first sign-in.
 ```
-npm run login-code -- kalenahush+dev@gmail.com
+npm run passwords -- kalenahush+dev@gmail.com      # one or more people (resets their password)
+npm run passwords -- --new                         # everyone who has never signed in
 ```
-It prints a one-time code for any **registered** employee, then you type it on the sign-in screen as usual. It needs the service-role key from `.env.local`, so it's a laptop-only testing tool and never part of the app. Still test the real email once per release.
+This writes `data/passwords-<time>.csv` (git-ignored). Open it, sign in, choose a new password, then delete the file.
+Gmail `you+anything@gmail.com` aliases give one inbox a test account for every role (the demo org uses `kalenahush+<name>`).
+In the app, HR or the super-admin can also open a person's profile → **Reset password**.
 
 ## Smoke test (every deploy, 3 minutes)
 
 - [ ] Open the app from the home-screen icon. It opens without a browser bar.
-- [ ] Sign out → sign in with email + code.
+- [ ] Sign out → sign in with email + password.
 - [ ] Home shows the right name, greeting and role-specific cards (Team for managers, Admin for HR).
 - [ ] People search finds a colleague. Tapping them opens the profile with their manager and reports.
 - [ ] Results of the checklists from every step built so far still hold. Spot-check one item from each.
@@ -42,9 +43,10 @@ It prints a one-time code for any **registered** employee, then you type it on t
 
 ### S0: Foundation (AC-M0-01…05)
 Test as four accounts: super-admin, HR admin, manager, employee.
-- [ ] Unregistered email → "isn't registered" message, and no code is sent.
-- [ ] Registered email → code arrives within 1 minute → sign-in works.
-- [ ] Wrong code → clear error. "Use a different email" goes back.
+- [ ] Unregistered email → "isn't registered" message.
+- [ ] Temporary password → forced to "Choose your password" → new password works; the temporary one no longer does.
+- [ ] Wrong password → "Email or password is incorrect".
+- [ ] HR resets a password on a profile → the person signs in with the new temporary one and must change it.
 - [ ] Employee: no Team card, no Admin card. Opening `/admin` or `/team` directly goes back to Home.
 - [ ] Manager: Team lists exactly their direct reports.
 - [ ] HR admin: Admin shows correct headcounts by role.
@@ -59,7 +61,7 @@ Each slice's SQL checks, unit tests and phone checks are listed in the [implemen
 - [ ] `npm run check` and `npm run test:db` are green on the commit being demoed.
 - [ ] Real office coordinates and real reporting lines are loaded. No sample data is left in production.
 - [ ] Two dry-run phones (Android + iPhone) pass every step checklist.
-- [ ] SMTP is configured. 10 sign-in codes in a row are delivered.
+- [ ] Temporary passwords issued for every employee (`npm run passwords -- --new`), and the sheet handed to HR.
 - [ ] Rollback: note the last good Vercel deployment so it can be promoted instantly.
 
 Record each check run (date, step, who, pass/fail, bugs) in the team's tracking sheet. The PM uses it in the demo and retro.

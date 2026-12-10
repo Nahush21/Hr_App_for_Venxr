@@ -16,9 +16,9 @@
     "test:db:ci": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/run-db-checks.ts",
     "check": "npm test && npm run typecheck && npm run lint && npm run build",
     "dev:lan": "next dev --turbopack -H 0.0.0.0",
-    "login-code": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/login-code.ts",
     "db:migrate": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/migrate.ts",
-    "backup": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/backup.ts"
+    "backup": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/backup.ts",
+    "passwords": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/set-passwords.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -26,7 +26,8 @@
     "lucide-react": "^1.89.0",
     "next": "15.5.29",
     "react": "19.1.0",
-    "react-dom": "19.1.0"
+    "react-dom": "19.1.0",
+    "server-only": "^0.0.1"
   },
   "devDependencies": {
     "@eslint/eslintrc": "^3",

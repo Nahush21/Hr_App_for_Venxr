@@ -3,7 +3,7 @@
 Venxr's HR app: GPS attendance, leave, WFH, org chart, badges, goals and appraisals.
 It is an installable web app (PWA): employees open the link and tap **Add to Home Screen**. No app store is needed.
 
-**Stack:** Next.js 15 (App Router, TypeScript) · Tailwind CSS v4 with the Venxr theme · Supabase (Postgres, email OTP auth, row-level security) · hosted on Vercel.
+**Stack:** Next.js 15 (App Router, TypeScript) · Tailwind CSS v4 with the Venxr theme · Supabase (Postgres, email + password auth, row-level security) · hosted on Vercel.
 
 ## Build steps
 
@@ -84,7 +84,7 @@ npm run db:migrate -- --status    # which migrations this database has
 npm run db:migrate -- --dry-run   # apply pending + run all checks, then roll back (changes nothing)
 npm run db:migrate                # apply pending migrations for real (each in its own transaction)
 npm run backup                    # export every table to backups/ (git-ignored)
-npm run login-code -- <email>     # testing: sign-in code without email (registered employees only)
+npm run passwords -- <email…>|--new  # temporary passwords → data/passwords-*.csv (git-ignored)
 ```
 The database in `SUPABASE_DB_URL` is the one affected. Check the project id the command prints before applying.
 

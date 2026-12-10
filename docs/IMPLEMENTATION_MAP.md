@@ -280,7 +280,7 @@ The aim: every release reaches real phones in a known state, is verified within 
   - Auth Site URL = production URL
   - the code email template
   - **custom SMTP**, because the built-in sender's hourly limit would block onboarding
-  - OTP expiry 10 min
+  - Email provider: password sign-in on, minimum password length 8 (matches the app)
   - `pg_cron` enabled for missed punches (S2)
   - sign-ups only through the `link_auth_user` trigger
 
