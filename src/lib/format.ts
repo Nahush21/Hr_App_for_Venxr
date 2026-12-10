@@ -22,3 +22,13 @@ export function initials(name: string) {
     .map((p) => p[0]!.toUpperCase())
     .join("");
 }
+
+/** Calendar date in India as YYYY-MM-DD (matches the database's today_ist()). */
+export function istDate(d = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: IST, year: "numeric", month: "2-digit", day: "2-digit" }).format(d);
+}
+
+export function formatTime(iso: string | null) {
+  if (!iso) return "—";
+  return new Intl.DateTimeFormat("en-IN", { hour: "numeric", minute: "2-digit", timeZone: IST }).format(new Date(iso));
+}

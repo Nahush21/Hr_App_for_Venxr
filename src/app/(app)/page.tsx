@@ -1,6 +1,8 @@
 import Link from "next/link";
-import { CalendarDays, ChevronRight, Clock, House, Network, Settings, Users } from "lucide-react";
-import { Button, Card, Chip } from "@/components/ui";
+import { CalendarDays, ChevronRight, House, Network, Settings, Users } from "lucide-react";
+import { CheckInCard } from "@/components/check-in-card";
+import { Card } from "@/components/ui";
+import { getMyAttendance } from "@/lib/attendance-server";
 import { getFeatureFlags, isVisible, type Feature } from "@/lib/features";
 import { greeting, todayLabel } from "@/lib/format";
 import { can } from "@/lib/roles";
@@ -15,6 +17,7 @@ const QUICK_ACTIONS: { href: string; label: string; icon: typeof Users; feature?
 
 export default async function HomePage() {
   const [me, flags] = await Promise.all([requireEmployee(), getFeatureFlags()]);
+  const attendance = isVisible(flags, "attendance", me.role) ? await getMyAttendance(me.id, 0) : { today: [] };
   const firstName = me.full_name.split(" ")[0];
   const actions = QUICK_ACTIONS.filter((a) => !a.feature || isVisible(flags, a.feature, me.role));
 
@@ -28,18 +31,7 @@ export default async function HomePage() {
       </div>
 
       {isVisible(flags, "attendance", me.role) && (
-        <Card className="bg-navy text-white ring-0">
-          <div className="flex items-center justify-between">
-            <span className="text-sm text-sky">Today</span>
-            <Chip>Not checked in</Chip>
-          </div>
-          <p className="mt-3 font-heading text-4xl font-bold">0:00</p>
-          <p className="text-sm text-white/80">hours worked</p>
-          <Button disabled className="mt-4 w-full bg-white text-navy disabled:bg-white/30 disabled:text-white">
-            <Clock className="size-5" strokeWidth={2} /> Check in — coming in S2
-          </Button>
-          {!flags.attendance && <p className="mt-2 text-center text-xs text-sky">Hidden from staff until switched on in Admin</p>}
-        </Card>
+        <CheckInCard sessions={attendance.today} consentAt={me.location_consent_at} hiddenNote={!flags.attendance} />
       )}
 
       <div className="grid grid-cols-4 gap-2">
