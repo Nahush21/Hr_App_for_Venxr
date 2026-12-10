@@ -11,6 +11,7 @@ export type Session = {
   status: AttendanceStatus;
   minutes: number;
   office_name?: string | null;
+  auto_checked_out?: boolean;
 };
 
 export type CheckResult = {

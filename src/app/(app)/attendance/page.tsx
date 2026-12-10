@@ -109,7 +109,7 @@ function SessionList({ sessions }: { sessions: Session[] }) {
             <span className="block text-xs text-graphite/70">{s.mode === "wfh" ? "Work from home" : s.office_name ?? "Office"}</span>
           </span>
           <span className="flex items-center gap-2">
-            <Chip tone={STATUS[s.status].tone}>{STATUS[s.status].label}</Chip>
+            <Chip tone={s.auto_checked_out ? "warning" : STATUS[s.status].tone}>{s.auto_checked_out ? "Auto checked out" : STATUS[s.status].label}</Chip>
             <SessionDuration session={s} />
           </span>
         </li>

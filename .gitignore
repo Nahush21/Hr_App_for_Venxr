@@ -18,6 +18,7 @@
 # next.js
 /.next/
 /.next-check/
+/.next-e2e/
 /out/
 
 # production

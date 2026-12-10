@@ -1,4 +1,5 @@
 import { RequestList } from "@/components/request-list";
+import { RequestsTabs } from "@/components/requests-tabs";
 import { Card, PageHeader } from "@/components/ui";
 import { requireFeature } from "@/lib/guards";
 import { formatDays } from "@/lib/leave";
@@ -8,14 +9,16 @@ import { createClient } from "@/lib/supabase/server";
 import { RequestWfhForm } from "./request-wfh-form";
 
 export default async function WfhPage() {
-  const { me } = await requireFeature("wfh");
+  const { me, flags } = await requireFeature("wfh");
   const [wfh, requests] = await Promise.all([getWfhUsage(me.id), getMyRequests(me.id, "wfh")]);
   const thisMonth = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit" }).format(new Date());
   const used = wfh.used[thisMonth] ?? 0;
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Work from home" subtitle="Approved WFH days let you check in from anywhere" />
+      <PageHeader title="Requests" subtitle="Leave, work from home and expenses" />
+      <RequestsTabs current="wfh" flags={flags} role={me.role} />
+      <p className="-mt-2 text-sm text-graphite/70">Approved WFH days let you check in from anywhere.</p>
 
       <Card>
         <h2 className="font-bold">{monthName(thisMonth)}</h2>

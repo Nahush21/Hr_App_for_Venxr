@@ -123,7 +123,11 @@ export function CheckInCard({
         </p>
       )}
       {wfhToday && !open && <p className="mt-3 text-center text-sm text-sky">Approved WFH today: you can check in from anywhere.</p>}
-      <p className="mt-3 text-center text-xs text-white/60">Location is read only when you tap, never in the background.</p>
+      <p className="mt-3 text-center text-xs text-white/60">
+        {open?.mode === "office"
+          ? "Leave the office for 30 minutes with the app open and you're checked out automatically."
+          : "Location is read when you tap, and never while the app is closed."}
+      </p>
       {hiddenNote && <p className="mt-1 text-center text-xs text-sky">Hidden from staff until switched on in Admin</p>}
 
       {askConsent && (

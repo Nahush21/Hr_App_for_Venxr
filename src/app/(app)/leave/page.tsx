@@ -1,4 +1,5 @@
 import { RequestList } from "@/components/request-list";
+import { RequestsTabs } from "@/components/requests-tabs";
 import { Card, PageHeader } from "@/components/ui";
 import { requireFeature } from "@/lib/guards";
 import { getMyRequests } from "@/lib/requests-server";
@@ -15,7 +16,7 @@ type BalanceRow = {
 };
 
 export default async function LeavePage() {
-  const { me } = await requireFeature("leave");
+  const { me, flags } = await requireFeature("leave");
   const year = istYear();
   const supabase = await createClient();
   const [{ data, error }, requests] = await Promise.all([
@@ -50,7 +51,8 @@ export default async function LeavePage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <PageHeader title="Leave" subtitle="Balances, applying and your leave requests" />
+      <PageHeader title="Requests" subtitle="Leave, work from home and expenses" />
+      <RequestsTabs current="leave" flags={flags} role={me.role} />
 
       <Card>
         <h2 className="font-bold">My leave balance · {year}</h2>

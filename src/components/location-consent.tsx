@@ -8,8 +8,9 @@ import { formatDate } from "@/lib/format";
 import { Button, Card, Chip } from "./ui";
 
 const POINTS = [
-  "Your location is read only at the moment you tap Check in or Check out. Never in the background.",
-  "We save that one point (latitude, longitude, accuracy) with the time.",
+  "Your location is read when you tap Check in or Check out.",
+  "While you're checked in at the office and the app is open, it also checks where you are, so it can check you out automatically after 30 minutes away from the office. Nothing is read while the app is closed.",
+  "We save only the check-in and check-out points (latitude, longitude, accuracy) with the time.",
   "HR and the managers above you can see it. It's never shared outside Venxr.",
   "You can withdraw consent any time from Me. You then can't check in until you allow it again.",
 ];

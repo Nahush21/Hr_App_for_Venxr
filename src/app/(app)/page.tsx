@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, ChevronRight, ClipboardCheck, Laptop, Network, Settings, Users } from "lucide-react";
+import { CalendarDays, ChevronRight, ClipboardCheck, FileText, Laptop, Network, Settings, Users } from "lucide-react";
 import { CheckInCard } from "@/components/check-in-card";
 import { Card } from "@/components/ui";
 import { getMyAttendance, hasWfhToday } from "@/lib/attendance-server";
@@ -12,8 +12,8 @@ import { createClient } from "@/lib/supabase/server";
 const QUICK_ACTIONS: { href: string; label: string; icon: typeof Users; feature?: Feature }[] = [
   { href: "/leave", label: "Apply leave", icon: CalendarDays, feature: "leave" },
   { href: "/wfh", label: "Request WFH", icon: Laptop, feature: "wfh" },
-  { href: "/people", label: "Org chart", icon: Network, feature: "org" },
-  { href: "/people", label: "People", icon: Users },
+  { href: "/org", label: "Org chart", icon: Network },
+  { href: "/documents", label: "Documents", icon: FileText },
 ];
 
 export default async function HomePage() {

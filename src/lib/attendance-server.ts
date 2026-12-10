@@ -3,7 +3,7 @@ import type { Session } from "./attendance";
 import { istDate } from "./format";
 import { createClient } from "./supabase/server";
 
-const COLUMNS = "id,work_date,mode,check_in_at,check_out_at,status,minutes,offices(name)";
+const COLUMNS = "id,work_date,mode,check_in_at,check_out_at,status,minutes,auto_checked_out,offices(name)";
 
 type Row = Omit<Session, "office_name"> & { offices: { name: string } | null };
 const toSession = ({ offices, ...s }: Row): Session => ({ ...s, office_name: offices?.name ?? null });
