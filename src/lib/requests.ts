@@ -64,7 +64,29 @@ const NOTIFICATION_TEXT: Record<string, (who: string, what: string) => string> =
 };
 
 /** One line for the notification list. */
-export function notificationText(n: { kind: string; actor_name: string | null; request_kind: RequestKind | null; leave_type: string | null; start_date: string | null; end_date: string | null; half: Half }): string {
+const EXPENSE_TEXT: Record<string, (who: string, what: string) => string> = {
+  expense_submitted: (who, what) => `${who} claimed ${what}`,
+  expense_approved: (who, what) => `${who} approved your ${what} claim`,
+  expense_rejected: (who, what) => `${who} rejected your ${what} claim`,
+  expense_paid: (who, what) => `${who} paid your ${what} claim`,
+};
+
+export function notificationText(n: {
+  kind: string;
+  actor_name: string | null;
+  request_kind: RequestKind | null;
+  leave_type: string | null;
+  start_date: string | null;
+  end_date: string | null;
+  half: Half;
+  expense_amount?: number | null;
+}): string {
+  if (n.kind in EXPENSE_TEXT) {
+    const amount = n.expense_amount != null
+      ? new Intl.NumberFormat("en-IN", { style: "currency", currency: "INR", maximumFractionDigits: 2, minimumFractionDigits: Number(n.expense_amount) % 1 ? 2 : 0 }).format(Number(n.expense_amount))
+      : "an expense";
+    return EXPENSE_TEXT[n.kind](n.actor_name ?? "Someone", amount);
+  }
   const what = n.request_kind === "leave" && n.leave_type ? `${n.leave_type} leave` : n.request_kind ? KIND_LABEL[n.request_kind].toLowerCase() : "a request";
   const when = n.start_date && n.end_date ? ` on ${describeDates(n.start_date, n.end_date, n.half)}` : "";
   const text = NOTIFICATION_TEXT[n.kind];

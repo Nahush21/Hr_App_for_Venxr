@@ -39,6 +39,8 @@ describe("notificationText", () => {
     const base = { actor_name: "Rohan Deshpande", request_kind: "leave" as const, leave_type: "Casual", start_date: "2026-12-21", end_date: "2026-12-21", half: null };
     expect(notificationText({ ...base, kind: "request_approved" })).toBe("Rohan Deshpande approved your Casual leave on Mon, 21 Dec");
     expect(notificationText({ ...base, kind: "request_question" })).toBe("Rohan Deshpande has a question about your Casual leave on Mon, 21 Dec");
+    expect(notificationText({ ...base, kind: "expense_paid", actor_name: "Meera Iyer", expense_amount: 450.5 })).toBe("Meera Iyer paid your ₹450.50 claim");
+    expect(notificationText({ ...base, kind: "expense_submitted", actor_name: "Sneha Patil", expense_amount: 800 })).toBe("Sneha Patil claimed ₹800");
   });
 });
 

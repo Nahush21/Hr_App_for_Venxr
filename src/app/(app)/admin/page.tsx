@@ -16,6 +16,7 @@ const FEATURE_LABEL: Record<Feature, string> = {
   team: "Team views and CSV",
   org: "Org chart",
   policies: "Policy centre",
+  expenses: "Expense claims",
 };
 
 export default async function AdminPage() {

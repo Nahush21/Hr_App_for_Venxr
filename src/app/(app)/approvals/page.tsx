@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ChevronRight, MessageCircleQuestion } from "lucide-react";
 import { Avatar, Card, Chip, PageHeader } from "@/components/ui";
+import { formatInr, CATEGORY_LABEL, type ExpenseCategory } from "@/lib/expenses";
 import { requireFeature } from "@/lib/guards";
 import { formatDays } from "@/lib/leave";
 import { describeDates, KIND_LABEL, type Half, type RequestKind } from "@/lib/requests";
@@ -29,6 +30,8 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
   const supabase = await createClient();
   const { data } = await supabase.rpc("approval_inbox", { p_scope: scope });
   const rows = (data ?? []) as InboxRow[];
+  const { data: claimData } = await supabase.rpc("expense_inbox");
+  const claims = (claimData ?? []) as { id: string; employee_name: string; photo_url: string | null; category: ExpenseCategory; amount: number; expense_date: string; description: string }[];
 
   return (
     <div className="flex flex-col gap-4">
@@ -76,6 +79,28 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
           </ul>
         )}
       </Card>
+      {claims.length > 0 && (
+        <Card>
+          <h2 className="mb-1 font-bold">Expense claims</h2>
+          <ul className="divide-y divide-lavender">
+            {claims.map((c) => (
+              <li key={c.id}>
+                <Link href={`/expenses/${c.id}`} className="flex items-center gap-3 py-3">
+                  <Avatar name={c.employee_name} src={c.photo_url} size={40} />
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-medium text-graphite">{c.employee_name}</span>
+                    <span className="block truncate text-xs text-graphite/70">
+                      {CATEGORY_LABEL[c.category]} · {c.description}
+                    </span>
+                  </span>
+                  <span className="text-sm font-bold tabular-nums text-navy">{formatInr(Number(c.amount))}</span>
+                  <ChevronRight className="size-4 text-navy" strokeWidth={2} />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Card>
+      )}
     </div>
   );
 }

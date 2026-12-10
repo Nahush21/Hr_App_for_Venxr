@@ -12,6 +12,7 @@ export const FEATURE_DEFAULTS = {
   team: false,
   org: false,
   policies: false,
+  expenses: false,
 } as const;
 
 export type Feature = keyof typeof FEATURE_DEFAULTS;

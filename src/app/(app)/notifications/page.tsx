@@ -18,6 +18,8 @@ type Row = {
   start_date: string | null;
   end_date: string | null;
   half: Half;
+  expense_id: string | null;
+  expense_amount: number | null;
 };
 
 export const dynamic = "force-dynamic";
@@ -40,7 +42,7 @@ export default async function NotificationsPage() {
           <ul className="divide-y divide-lavender">
             {rows.map((n) => (
               <li key={n.id}>
-                <Link href={n.request_id ? `/requests/${n.request_id}` : "#"} className="flex items-center gap-3 py-3">
+                <Link href={n.expense_id ? `/expenses/${n.expense_id}` : n.request_id ? `/requests/${n.request_id}` : "#"} className="flex items-center gap-3 py-3">
                   <span className={`size-2 shrink-0 rounded-full ${n.read_at ? "bg-transparent" : "bg-navy"}`} aria-label={n.read_at ? undefined : "Unread"} />
                   <span className="min-w-0 flex-1">
                     <span className={`block text-sm ${n.read_at ? "text-graphite" : "font-medium text-navy"}`}>{notificationText(n)}</span>
