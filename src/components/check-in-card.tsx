@@ -93,11 +93,11 @@ export function CheckInCard({ sessions, consentAt, hiddenNote }: { sessions: Ses
       </p>
 
       {open ? (
-        <Button onClick={() => run("out")} disabled={busy !== null} className="mt-4 w-full bg-white text-navy hover:bg-lavender">
+        <Button onClick={() => run("out")} disabled={busy !== null} variant="onDark" className="mt-4 w-full">
           <LogOut className="size-5" strokeWidth={2} /> {busy === "out" ? "Checking out…" : "Check out"}
         </Button>
       ) : (
-        <Button onClick={() => run("in")} disabled={busy !== null} className="mt-4 w-full bg-sky text-navy hover:bg-periwinkle">
+        <Button onClick={() => run("in")} disabled={busy !== null} variant="accent" className="mt-4 w-full">
           {busy === "in" ? <MapPin className="size-5 animate-pulse" strokeWidth={2} /> : <Clock className="size-5" strokeWidth={2} />}
           {busy === "in" ? "Finding your location…" : "Check in"}
         </Button>

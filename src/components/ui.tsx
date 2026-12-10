@@ -3,11 +3,18 @@ import type { ComponentProps, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 import { initials } from "@/lib/format";
 
-type ButtonVariant = "primary" | "secondary";
+// Pick a variant instead of overriding colours with className: two conflicting
+// Tailwind colours on one element have no guaranteed winner.
+type ButtonVariant = "primary" | "secondary" | "onDark" | "accent" | "danger";
 
 const BUTTON: Record<ButtonVariant, string> = {
   primary: "bg-navy text-white hover:bg-navy/90 disabled:bg-navy/40",
   secondary: "bg-white text-navy border border-navy/30 hover:border-navy disabled:text-navy/40",
+  // For navy cards: white button, navy label.
+  onDark: "bg-white text-navy hover:bg-lavender disabled:bg-white/60",
+  // Highlighted action on navy cards (Sky Blue is only used on dark backgrounds).
+  accent: "bg-sky text-navy hover:bg-periwinkle disabled:bg-sky/60",
+  danger: "bg-white text-[#a3202a] border border-coral hover:bg-coral/10 disabled:text-[#a3202a]/50",
 };
 
 export function Button({ variant = "primary", className = "", ...props }: ComponentProps<"button"> & { variant?: ButtonVariant }) {

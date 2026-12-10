@@ -14,11 +14,12 @@
     "icons": "python3 scripts/make-icons.py",
     "test:db": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/run-db-checks.ts",
     "test:db:ci": "node --experimental-strip-types --disable-warning=ExperimentalWarning scripts/run-db-checks.ts",
-    "check": "npm test && npm run typecheck && npm run lint && npm run build",
+    "check": "npm test && npm run typecheck && npm run lint && npm run build:check",
     "dev:lan": "next dev --turbopack -H 0.0.0.0",
     "db:migrate": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/migrate.ts",
     "backup": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/backup.ts",
-    "passwords": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/set-passwords.ts"
+    "passwords": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/set-passwords.ts",
+    "build:check": "NEXT_DIST_DIR=.next-check next build"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

@@ -22,8 +22,11 @@ export async function middleware(request: NextRequest) {
 
   // getClaims verifies the JWT locally against the project's public signing key
   // (no network call once the key is cached) and refreshes an expired session.
-  const { data } = await supabase.auth.getClaims();
+  const { data, error } = await supabase.auth.getClaims();
   const user = data?.claims.sub;
+  // A dead session (e.g. ended by a password reset) leaves cookies that fail to
+  // refresh on every request; clear them so the user just lands on sign-in.
+  if (error && !user) await supabase.auth.signOut({ scope: "local" });
   const path = request.nextUrl.pathname;
   const isPublic = PUBLIC_PATHS.some((p) => path.startsWith(p));
 

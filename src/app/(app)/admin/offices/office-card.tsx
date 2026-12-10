@@ -52,7 +52,7 @@ export function OfficeCard({ office }: { office: Office }) {
               }}
             >
               <input type="hidden" name="id" value={office.id} />
-              <Button variant="secondary" className="w-full border-coral text-[#a3202a]">
+              <Button variant="danger" className="w-full">
                 Delete
               </Button>
             </form>
