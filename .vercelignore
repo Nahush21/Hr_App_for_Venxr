@@ -1,0 +1,9 @@
+# Never upload these with `vercel deploy` from a laptop.
+.env*
+!.env.example
+*.pdf
+.next
+node_modules
+.git
+.vercel
+coverage
