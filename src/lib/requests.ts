@@ -1,0 +1,77 @@
+// Request rules shared by the screens. The database decides; these only preview.
+// countRequestDays mirrors public.request_dates() (weekdays only) in 0006_requests.sql.
+
+export type RequestKind = "leave" | "wfh" | "regularisation";
+export type RequestStatus = "pending" | "approved" | "rejected" | "cancelled";
+export type Half = "first" | "second" | null;
+
+const IST = "Asia/Kolkata";
+
+function parseDay(s: string): Date {
+  return new Date(`${s}T00:00:00Z`);
+}
+
+/** Weekdays from start to end inclusive; a half day is 0.5. 0 if the range is invalid. */
+export function countRequestDays(start: string, end: string, half: Half): number {
+  if (!start || !end || end < start) return 0;
+  if (half) return start === end && !isWeekend(start) ? 0.5 : 0;
+  let n = 0;
+  for (let d = parseDay(start); d <= parseDay(end); d.setUTCDate(d.getUTCDate() + 1)) {
+    const dow = d.getUTCDay();
+    if (dow !== 0 && dow !== 6) n++;
+  }
+  return n;
+}
+
+export function isWeekend(day: string): boolean {
+  const dow = parseDay(day).getUTCDay();
+  return dow === 0 || dow === 6;
+}
+
+/** "Mon, 21 Dec", "21–22 Dec", "Mon, 21 Dec (first half)". */
+export function describeDates(start: string, end: string, half: Half): string {
+  const fmt = (s: string, opts: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat("en-IN", { ...opts, timeZone: "UTC" }).format(parseDay(s));
+  if (start === end) {
+    const day = fmt(start, { weekday: "short", day: "numeric", month: "short" });
+    return half ? `${day} (${half} half)` : day;
+  }
+  const sameMonth = start.slice(0, 7) === end.slice(0, 7);
+  return sameMonth
+    ? `${fmt(start, { day: "numeric" })}–${fmt(end, { day: "numeric", month: "short" })}`
+    : `${fmt(start, { day: "numeric", month: "short" })} – ${fmt(end, { day: "numeric", month: "short" })}`;
+}
+
+export const STATUS_CHIP: Record<RequestStatus, { label: string; tone: "warning" | "success" | "danger" | "neutral" }> = {
+  pending: { label: "Pending", tone: "warning" },
+  approved: { label: "Approved", tone: "success" },
+  rejected: { label: "Rejected", tone: "danger" },
+  cancelled: { label: "Cancelled", tone: "neutral" },
+};
+
+export const KIND_LABEL: Record<RequestKind, string> = {
+  leave: "Leave",
+  wfh: "Work from home",
+  regularisation: "Regularisation",
+};
+
+const NOTIFICATION_TEXT: Record<string, (who: string, what: string) => string> = {
+  request_submitted: (who, what) => `${who} asked for ${what}`,
+  request_approved: (who, what) => `${who} approved your ${what}`,
+  request_rejected: (who, what) => `${who} rejected your ${what}`,
+  request_question: (who, what) => `${who} has a question about your ${what}`,
+  request_reply: (who, what) => `${who} replied about their ${what}`,
+};
+
+/** One line for the notification list. */
+export function notificationText(n: { kind: string; actor_name: string | null; request_kind: RequestKind | null; leave_type: string | null; start_date: string | null; end_date: string | null; half: Half }): string {
+  const what = n.request_kind === "leave" && n.leave_type ? `${n.leave_type} leave` : n.request_kind ? KIND_LABEL[n.request_kind].toLowerCase() : "a request";
+  const when = n.start_date && n.end_date ? ` on ${describeDates(n.start_date, n.end_date, n.half)}` : "";
+  const text = NOTIFICATION_TEXT[n.kind];
+  return text ? text(n.actor_name ?? "Someone", what) + when : "Update on a request";
+}
+
+/** Today in India as YYYY-MM-DD (for date input defaults). */
+export function todayIst(now = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: IST, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
+}

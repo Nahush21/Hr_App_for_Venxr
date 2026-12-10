@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CalendarDays, ChevronRight, House, Network, Settings, Users } from "lucide-react";
+import { CalendarDays, ChevronRight, ClipboardCheck, House, Network, Settings, Users } from "lucide-react";
 import { CheckInCard } from "@/components/check-in-card";
 import { Card } from "@/components/ui";
 import { getMyAttendance } from "@/lib/attendance-server";
@@ -7,6 +7,7 @@ import { getFeatureFlags, isVisible, type Feature } from "@/lib/features";
 import { greeting, todayLabel } from "@/lib/format";
 import { can } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
+import { createClient } from "@/lib/supabase/server";
 
 const QUICK_ACTIONS: { href: string; label: string; icon: typeof Users; feature?: Feature }[] = [
   { href: "/requests", label: "Apply leave", icon: CalendarDays, feature: "leave" },
@@ -17,7 +18,11 @@ const QUICK_ACTIONS: { href: string; label: string; icon: typeof Users; feature?
 
 export default async function HomePage() {
   const [me, flags] = await Promise.all([requireEmployee(), getFeatureFlags()]);
-  const attendance = isVisible(flags, "attendance", me.role) ? await getMyAttendance(me.id, 0) : { today: [] };
+  const requestsOn = isVisible(flags, "leave", me.role) || isVisible(flags, "wfh", me.role);
+  const [attendance, pending] = await Promise.all([
+    isVisible(flags, "attendance", me.role) ? getMyAttendance(me.id, 0) : Promise.resolve({ today: [] }),
+    requestsOn ? pendingApprovals() : Promise.resolve(0),
+  ]);
   const firstName = me.full_name.split(" ")[0];
   const actions = QUICK_ACTIONS.filter((a) => !a.feature || isVisible(flags, a.feature, me.role));
 
@@ -45,6 +50,9 @@ export default async function HomePage() {
         ))}
       </div>
 
+      {pending > 0 && (
+        <ShortcutCard href="/approvals" icon={ClipboardCheck} title={`Pending approvals (${pending})`} text="Leave and WFH waiting for your decision" />
+      )}
       {can(me.role, "viewTeam") && (
         <ShortcutCard href="/team" icon={Users} title="My team" text="Reports, attendance and approvals" />
       )}
@@ -70,4 +78,10 @@ function ShortcutCard({ href, icon: Icon, title, text }: { href: string; icon: t
       </Card>
     </Link>
   );
+}
+
+async function pendingApprovals(): Promise<number> {
+  const supabase = await createClient();
+  const { data } = await supabase.rpc("pending_approval_count");
+  return typeof data === "number" ? data : 0;
 }
