@@ -7,6 +7,7 @@ export type { Role };
 const MATRIX = {
   configureCompany: ["super_admin"],
   manageEmployees: ["super_admin", "admin"],
+  manageLeave: ["super_admin", "admin"],
   approveRequests: ["super_admin", "admin", "manager"],
   viewTeam: ["super_admin", "admin", "manager"],
   awardBadges: ["super_admin", "admin", "manager"],

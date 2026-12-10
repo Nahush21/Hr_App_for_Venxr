@@ -12,8 +12,14 @@ describe("can", () => {
     expect(can("manager", "manageEmployees")).toBe(false);
   });
 
+  it("lets only HR set up leave", () => {
+    expect(can("admin", "manageLeave")).toBe(true);
+    expect(can("super_admin", "manageLeave")).toBe(true);
+    expect(can("manager", "manageLeave")).toBe(false);
+  });
+
   it("gives employees no elevated capability", () => {
-    for (const c of ["configureCompany", "manageEmployees", "approveRequests", "viewTeam", "awardBadges", "runAppraisalCycle", "rateReports"] as const) {
+    for (const c of ["configureCompany", "manageEmployees", "manageLeave", "approveRequests", "viewTeam", "awardBadges", "runAppraisalCycle", "rateReports"] as const) {
       expect(can("employee", c)).toBe(false);
     }
   });
