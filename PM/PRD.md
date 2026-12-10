@@ -64,7 +64,7 @@ The brief's matrix (§3) is the starting point. Changes are in **bold**, with th
 | **Give HR exec rights, mark the founder** | ✅ | — | — | — | **New row** (decision-log #16). Same rule as HR admin rights |
 | View team attendance and reports | ✅ | ✅ | Own team (direct + indirect) | **Own only** | Employees see their own history so they can spot missed punches |
 | Mark attendance, apply leave / WFH, **regularise own day**, claim expenses | **—** | ✅ | ✅ | ✅ | **Regularisation added** (HR: "essential"). **The super-admin account makes no requests** (decision-log #17); it only approves |
-| Award badges · Run appraisal cycle · Rate reports · Claim expenses · Self-review | as brief | as brief | as brief | as brief | Not in Friday's build (P2). The matrix applies when built |
+| Award badges · Run appraisal cycle · Rate reports · Claim expenses · Self-review | as brief | as brief | as brief | as brief | Badges and expenses are built after go-live (badges feed appraisal evidence, decision-log #22); appraisal cycles are P2. The matrix applies as built |
 
 
 ## 4. Scope

@@ -166,7 +166,7 @@ flowchart LR
 Since decision-log #15, managers don't see or decide regularisations.
 
 ### F-M2 Who's in today
-**Attendance → Team attendance** (S-30) → *Today*: counts **In office · WFH · On leave · Not checked in**. Tap a count to see the names. Includes direct and indirect reports (AC-M3-05).
+**Home → Team today** (S-03) shows counts and faces for everyone below the manager, and every linked person carries a status dot with a "Today:" legend (AC-M3-08, AC-M3-09). For the detail: **Attendance → Team attendance** (S-30) → *Today*: counts **In office · WFH · On leave · Not checked in**. Tap a count to see the names. Includes direct and indirect reports (AC-M3-05).
 
 ### F-M3 Team attendance for any date + export
 **S-33** → date picker (defaults to today) → list: name, first check-in, last check-out, minutes, status chip (Missed punch is amber) → **Export CSV** → the file downloads with only this manager's reports (AC-M1-11).
@@ -200,8 +200,11 @@ Same as F-M3, but the list covers everyone and has a department filter. Used for
 - **Correct directly:** **Attendance → Team attendance** → pick a date in the last 14 days → **Correct** on a person (shown only for people you may decide for) → the screen shows what was recorded that day (and any pending request from them, with a link to approve it instead) → enter check-in, check-out and a reason → **Save correction**. The person is notified ("Meera corrected your attendance on Mon, 7 Dec"), and the request shows *By HR* in their history. Not available for your own day, today, days before the person joined, or full-day leave.
 - **Limit:** **Admin → Leave & WFH setup → Regularisation limit**: requests per person per month (default 3, blank = no limit). HR's own corrections don't count toward it.
 
-### F-H5 Publish a policy (P1, only if built)
-**S-64** → **Upload** → PDF + title + category + effective date → appears for everyone. Uploading again for the same title makes the new file current, and the old one moves to *Previous versions*.
+### F-H5 Publish a policy (built, decision-log #19)
+**Documents (S-64)** → **Publish policy** → title + category + summary + effective date + PDF → appears for everyone. On a policy's page, **Upload a new version** makes the new file current, and the old one moves to *Previous versions*. **Withdraw policy** hides it from employees and keeps its history.
+
+### F-H7 Badges and appraisal evidence (decision-log #22)
+**Admin → Create Badges** → name, icon, what it's for. Managers and HR give badges from **Badges**; each award shows on the person's profile and in the company feed. **Appraisal (S-43)** shows badges for the review year as evidence: mine, my team's (managers) or everyone's (HR).
 
 ---
 
@@ -239,7 +242,7 @@ Every arrow sends a notification: to the approver on submit, and to the employee
 | Check out | Open app → Check out | 1 | ≤ 2 ✅ |
 | Approve | Home pending card → request → Approve | 3 | ≤ 3 ✅ |
 | Apply leave | Quick action → 4–5 fields → Submit | 5 fields | ≤ 5 ✅ |
-| Who's in today | Attendance → Team attendance | 1 + scroll | — |
+| Who's in today | Home → Team today | 0 (on Home) | — |
 | Fix a missed punch | Missed-punch link → 2 times + reason → Submit | 3 fields | ≤ 5 ✅ |
 
 ---
