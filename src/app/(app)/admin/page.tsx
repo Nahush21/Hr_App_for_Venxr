@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { ChevronRight, MapPin, Upload } from "lucide-react";
+import { CalendarCog, ChevronRight, MapPin, Upload } from "lucide-react";
 import { Card, Chip, ComingSoon, Field, PageHeader } from "@/components/ui";
 import { FEATURE_DEFAULTS, getFeatureFlags, type Feature } from "@/lib/features";
 import { can, ROLE_LABEL, type Role } from "@/lib/roles";
@@ -71,6 +71,22 @@ export default async function AdminPage() {
           </p>
         )}
       </Card>
+
+      {/* HR sets leave up before the `leave` flag is switched on, so this isn't flag-gated. */}
+      {can(me.role, "manageLeave") && (
+        <Link href="/admin/leave">
+          <Card className="flex items-center gap-3">
+            <span className="flex size-10 items-center justify-center rounded-full bg-lavender">
+              <CalendarCog className="size-5 text-navy" strokeWidth={2} />
+            </span>
+            <span className="flex-1">
+              <span className="block font-heading font-bold text-navy">Leave setup</span>
+              <span className="block text-sm text-graphite/70">Leave types, yearly balances, WFH limit</span>
+            </span>
+            <ChevronRight className="size-5 text-navy" strokeWidth={2} />
+          </Card>
+        </Link>
+      )}
 
       {isSuperAdmin && (
         <Card>

@@ -25,9 +25,9 @@ Scope comes from the [PRD](docs/product/PRD.md). Build order, gates and cut rule
 
 ### 1. Supabase project
 1. Create a project at [supabase.com](https://supabase.com). Choose the **Mumbai (ap-south-1)** region.
-2. **SQL Editor:** run `supabase/migrations/0001_core.sql`.
+2. **SQL Editor:** run each file in `supabase/migrations/` in order (`0001_core.sql`, then `0002_platform.sql`).
 3. **SQL Editor:** run `supabase/tests/0001_core_checks.sql`. It should end with `ALL CHECKS PASSED` and leaves no data behind.
-4. **Authentication → Email templates → Magic Link:** replace the body so the email contains the code:
+4. **Authentication → Email templates:** replace the body of **both Confirm signup and Magic Link** so the email contains the code. A person's very first sign-in uses Confirm signup; every later one uses Magic Link. If only Magic Link is changed, new employees get a link with no code.
    ```html
    <h2>Your Venxr People sign-in code</h2>
    <p>Enter this code in the app: <strong>{{ .Token }}</strong></p>

@@ -1,0 +1,79 @@
+import { describe, expect, it } from "vitest";
+import { formatDays, istYear, parseQuota, parseWfhLimit, prorate } from "./leave";
+
+describe("prorate", () => {
+  // The implementation map's examples: quota 12, year 2026.
+  it.each([
+    ["joined 10 Jul → 6", "2026-07-10", 6],
+    ["joined 20 Jul → 5.5", "2026-07-20", 5.5],
+    ["joined on the 15th counts the full month", "2026-07-15", 6],
+    ["joined on the 16th counts half the month", "2026-07-16", 5.5],
+    ["joined 1 Jan → full quota", "2026-01-01", 12],
+    ["joined in an earlier year → full quota", "2024-03-20", 12],
+    ["joined 10 Dec → 1", "2026-12-10", 1],
+    ["joined 20 Dec → 0.5", "2026-12-20", 0.5],
+    ["joining next year → 0", "2027-01-05", 0],
+  ])("%s", (_label, joining, expected) => {
+    expect(prorate(12, joining, 2026)).toBe(expected);
+  });
+
+  it("gives the full quota when the joining date is unknown", () => {
+    expect(prorate(12, null, 2026)).toBe(12);
+  });
+
+  it("rounds down to the nearest half day", () => {
+    // 15 × 9 / 12 = 11.25 → 11
+    expect(prorate(15, "2026-04-01", 2026)).toBe(11);
+    // 7 × 5.5 / 12 = 3.208… → 3
+    expect(prorate(7, "2026-07-20", 2026)).toBe(3);
+    // 18 × 4 / 12 = 6 exactly, no float drift
+    expect(prorate(18, "2026-09-01", 2026)).toBe(6);
+  });
+});
+
+describe("parseQuota", () => {
+  it("accepts whole and half days", () => {
+    expect(parseQuota(" 12 ")).toEqual({ ok: true, value: 12 });
+    expect(parseQuota("7.5")).toEqual({ ok: true, value: 7.5 });
+    expect(parseQuota("0")).toEqual({ ok: true, value: 0 });
+  });
+
+  it("refuses other values", () => {
+    for (const bad of ["", "abc", "-1", "7.3", "366", "1e3"]) {
+      expect(parseQuota(bad).ok).toBe(false);
+    }
+  });
+});
+
+describe("parseWfhLimit", () => {
+  it("treats blank as no limit", () => {
+    expect(parseWfhLimit("  ")).toEqual({ ok: true, value: null });
+  });
+
+  it("accepts 0–23 whole days", () => {
+    expect(parseWfhLimit("4")).toEqual({ ok: true, value: 4 });
+    expect(parseWfhLimit("0")).toEqual({ ok: true, value: 0 });
+  });
+
+  it("refuses other values", () => {
+    for (const bad of ["2.5", "24", "-1", "four"]) {
+      expect(parseWfhLimit(bad).ok).toBe(false);
+    }
+  });
+});
+
+describe("formatDays", () => {
+  it("uses the singular only for exactly one day", () => {
+    expect(formatDays(1)).toBe("1 day");
+    expect(formatDays(0.5)).toBe("0.5 days");
+    expect(formatDays(6)).toBe("6 days");
+    expect(formatDays(1.5)).toBe("1.5 days");
+  });
+});
+
+describe("istYear", () => {
+  it("switches year at midnight IST, not UTC", () => {
+    expect(istYear(new Date("2026-12-31T18:00:00Z"))).toBe(2026); // 23:30 IST
+    expect(istYear(new Date("2026-12-31T18:31:00Z"))).toBe(2027); // 00:01 IST
+  });
+});
