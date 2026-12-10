@@ -51,3 +51,6 @@ next-env.d.ts
 
 # database backups contain personal data
 /backups/
+
+# throwaway helper scripts run from the project root
+/.*.mjs

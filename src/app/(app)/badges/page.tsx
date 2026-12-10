@@ -14,8 +14,8 @@ import { GiveBadgeForm, type BadgeOption, type PersonOption } from "./give-badge
 type Nomination = { id: string; citation: string; created_at: string; badges: { id: string; name: string; icon: BadgeIcon } | null; recipient: { id: string; full_name: string } | null; nominator: { full_name: string } | null };
 type WallRow = { recipient_id: string; recipient_name: string; recipient_photo: string | null; awards: number };
 
-export default async function BadgesPage({ searchParams }: { searchParams: Promise<{ give?: string }> }) {
-  const [me, flags, { give }] = await Promise.all([requireEmployee(), getFeatureFlags(), searchParams]);
+export default async function BadgesPage({ searchParams }: { searchParams: Promise<{ give?: string; given?: string }> }) {
+  const [me, flags, { give, given }] = await Promise.all([requireEmployee(), getFeatureFlags(), searchParams]);
   if (!isVisible(flags, "badges", me.role)) redirect("/");
   const canAward = can(me.role, "awardBadges");
 
@@ -46,6 +46,7 @@ export default async function BadgesPage({ searchParams }: { searchParams: Promi
   return (
     <div className="flex flex-col gap-4">
       <PageHeader title="Badges" subtitle={canAward ? "Recognise someone who did something well" : "Nominate a colleague who did something well"} />
+      {given && <p className="rounded-2xl bg-emerald/15 px-4 py-3 text-sm text-[#02664b]">Badge given. Everyone can see it in the feed.</p>}
 
       {month.length > 0 && (
         <Card>
