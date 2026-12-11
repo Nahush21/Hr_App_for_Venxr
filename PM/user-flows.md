@@ -14,7 +14,7 @@ Managers, HR and the super-admin see a **Team** section at the bottom of Attenda
 
 ```mermaid
 flowchart TD
-  Login[S-01 Sign in: email] --> Code[S-02 Enter code] --> Home[S-03 Home]
+  Login[S-01 Sign in: email + password] --> Code[S-02 Set your own password, first time] --> Home[S-03 Home]
   Home --> Att[S-10 Attendance]
   Home --> Req[S-20 Requests]
   Home --> People[S-40 People / Org]
@@ -32,7 +32,7 @@ flowchart TD
 | ID | Screen | Who | Status | AC |
 |---|---|---|---|---|
 | S-01 | Sign in: email | all | ✅ built | M0-01, M0-02 |
-| S-02 | Enter code | all | ✅ built | M0-01 |
+| S-02 | Set your own password (first sign-in with HR's temporary password) | all | ✅ built | M0-01 |
 | S-03 | Home: today card, pending banner per role (incl. 1:1 invites and reviews due), Company today card, leave balance, month calendar with 1:1s and the appraisal window (tap a date → day panel in view) | all | ✅ built | M1-01, M2-10, M2-18, M2-19, M3-09, M3-11, M8-02 |
 | S-04 | Notifications: my own only, filters (incl. Appraisal & 1:1s), **Pop-up notifications** on/off for this device | all | ✅ built | M2-09, M2-10, M2-23, M2-24, M2-25 |
 | S-05 | Pop-up (system notification) → tap → `/n/<id>` marks it read → the detail page | all | ✅ built | M2-24 |
@@ -70,14 +70,14 @@ flowchart TD
 ### F-E1 First day: install and sign in (one time)
 1. Opens the link from the how-to-start guide / WhatsApp on their phone.
 2. **Android:** Chrome shows *Install app* → tap. **iPhone:** Safari → Share → *Add to Home Screen*.
-3. Opens the Venxr icon → **S-01** enters work email → **Send code**.
-4. **S-02** types the 6-digit code from the email → **Home (S-03)**.
+3. Opens the Venxr icon → **S-01** enters the email HR registered (personal for now, decision-log #33) and the temporary password HR sent privately → **Sign in**.
+4. **S-02** chooses their own password (8+ characters) → **Home (S-03)**.
 
 | What goes wrong | What the user sees |
 |---|---|
-| Email not in HR list | "This email isn't registered with Venxr People. Ask HR to add you." No code is sent |
-| Wrong or expired code | "That code didn't work. Check the latest email or request a new code." |
-| Code email takes a while | "Didn't get it? Check spam, or resend in 30 s" (resend link) |
+| Email not in HR list | "This email isn't registered with Venxr People. Ask HR to add you." |
+| Wrong password | "Email or password is incorrect. Forgot it? Ask HR to reset your password." |
+| Weak new password | Says what's wrong (too short, contains the email name…) |
 | Opened in an in-app browser (WhatsApp/Gmail) | Guide says: open in Chrome/Safari first, then install |
 
 ### F-E2 Daily check-in (the most important flow; 2 taps)
@@ -155,7 +155,7 @@ HR called this essential in the interview (decision-log #7).
 ### F-M1 Approve or reject (≤ 3 taps)
 ```mermaid
 flowchart LR
-  H[Home: Pending approvals 3] --> L[S-31 Approvals list]
+  H[Home: pending banner, Waiting for you 3] --> L[S-31 Approvals list]
   L --> D[S-32 Detail]
   D -->|Approve| A[Approved → balance deducted → employee notified]
   D -->|Reject + comment required| R[Rejected → employee notified]
@@ -265,10 +265,4 @@ Every arrow sends a notification: to the approver on submit, and to the employee
 ---
 
 ## 9. Gaps found in the current build (for the PE)
-| # | Where | Now | Should be | Ref |
-|---|---|---|---|---|
-| 1 | Home quick actions (`src/app/(app)/page.tsx`) | **Badges** tile links to People | Remove it. Badges are P2 and won't ship Friday, so a tile that leads nowhere breaks trust. Replace with **Attendance history** | PRD §4 |
-| 2 | Home quick actions | **Org chart** tile links to the People list | Fine for now. Point it at S-41 once the tree ships | M7 |
-| 3 | My team (`src/app/(app)/team/page.tsx`) | Direct reports only | Direct **and** indirect reports for attendance and approvals (use `is_in_chain`) | AC-M1-10 |
-| 4 | Home | No notifications entry | Bell with unread count in the header | AC-M2-09 |
-| 5 | Home | No pending-approvals card for managers | "Pending approvals (n)" card above My team | AC-M2-10 |
+All five gaps found on Thu 10 Dec are fixed: the dead Badges and Org tiles are gone (Badges and the org tree are built), team views and approvals cover direct **and** indirect reports, the bell with an unread count is on every tab, and Home has a pending banner for every role (decision-log #18, #20). Open items against the brief are tracked in [brief-checklist.md](brief-checklist.md).
