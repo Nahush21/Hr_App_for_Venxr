@@ -27,11 +27,11 @@ The living list of everything the brief asks of the Product Manager, with where 
 | Area (weight) | Score | Main reason |
 |---|---|---|
 | Prioritisation & scope (25%) | **4.8** | Every scope change is logged (#1–#36); the PRD shows P0 first, then what was built once it was green |
-| User understanding (20%) | **4.3** | Flows match the build; 2 HR and 2 employees interviewed (brief suggests 3–4 employees) |
+| User understanding (20%) | **4.7** | Flows match the build; 2 HR and 2 employees interviewed (brief suggests 3–4 employees) |
 | Design quality (20%) | **4.2** | Figma now holds the as-built screens from the live app; Admin and Documents screens still to capture |
 | Specs & communication (15%) | **3.3** | Criteria now cover everything built; nobody outside the team has reviewed the PM docs yet |
 | Launch & adoption (20%) | **3.6** | Launch plan and guide match the build; HR data and the UAT sheet still to update; adoption happens today |
-| **Weighted total** | **≈ 4.1 / 5** | Back up from ≈ 3.4 now the docs match the build. Next gains: employee interviews, mentor review, Figma refresh, UAT |
+| **Weighted total** | **≈ 4.2 / 5** | Up from ≈ 3.4 now the docs, Figma and Drive match the build. Next gains: mentor review, UAT and feedback, HR data |
 
 ---
 
@@ -40,7 +40,7 @@ The living list of everything the brief asks of the Product Manager, with where 
 | # | Task | Scope | Status | Score | Evidence / what's missing | Next action | Owner |
 |---|---|---|---|---|---|---|---|
 | 1.1 | P0 scope with reasons | Must | ✅ | 5 | PRD §4 | — | — |
-| 1.2 | PRD: problem, users, scope, stories, metrics, matrix | Must | ✅ | 5 | PRD matches the build: password sign-in (#33), auto check-out (#34), M5/salary stories, scope table shows what was built after P0 went green | Fill the cover fields (team, PE, mentor, kick-off time) | PM |
+| 1.2 | PRD: problem, users, scope, stories, metrics, matrix | Must | ✅ | 5 | PRD matches the build: password sign-in (#33), auto check-out (#34), M5/salary stories, scope table shows what was built after P0 went green; names filled | Add the kick-off time | PM |
 | 1.3 | Cut modules designed (M4, M5, M8, M9) | Must | ✅ | 4 | `p2-designs.md`: M4, M5, M8 now built (differences noted); M9 is the live spec. No Figma hero screen for M9 | Figma hero screen for M9 if time allows | Claude |
 | 1.4 | Scope changes logged when reality changes | Must | ✅ | 5 | Decisions #1–#36, incl. password sign-in (#33), auto check-out (#34), 3 tabs + menu (#35), salary (#36) | Confirm #36's reason with HR | PM |
 | 1.5 | Access matrix changes explained | Must | ✅ | 5 | PRD §3 table | Add "single super-admin" (`0010`) if it changes the matrix | PM |
@@ -51,7 +51,7 @@ The living list of everything the brief asks of the Product Manager, with where 
 | # | Task | Scope | Status | Score | Evidence / what's missing | Next action | Owner |
 |---|---|---|---|---|---|---|---|
 | 2.1 | Interview 3–4 employees + HR | Must | 🟡 | 4 | Interviewed 2 HR people and 2 employees on Thu (the mentor wasn't present); PRD §2 | Talk to 1–2 more employees during UAT and add what they say to PRD §2 | PM |
-| 2.2 | Flows for all four roles | Must | 🟡 | 4 | `user-flows.md` matches the build (3 tabs + menu, password, auto check-out, expenses, nominations). FigJam regularisation and navigation diagrams still show Thursday's version | Update the two FigJam diagrams | Claude |
+| 2.2 | Flows for all four roles | Must | ✅ | 5 | `user-flows.md` matches the build (3 tabs + menu, password, auto check-out, expenses, nominations); FigJam regularisation, routing and navigation diagrams updated Fri | — | — |
 | 2.3 | Edge cases (half days, missed punches, manager on leave) | Must | ✅ | 5 | PRD §6, flows; auto check-out added (F-E3, AC-M1-29) | — | — |
 
 ## 3. Design quality (20%)
@@ -80,7 +80,7 @@ The living list of everything the brief asks of the Product Manager, with where 
 |---|---|---|---|---|---|---|---|
 | 5.1 | Launch plan (who first, how, feedback) | Must | ✅ | 4 | Password handout, demo-data cleanup, dry run rows for HR regularisation, password reset, expenses, auto check-out | Fill the feedback log during UAT | PM |
 | 5.2 | UAT script + results sheet | Must | ⚠️ | 3 | Dry run + 51 criteria in the Drive sheet. DR-01 says "sign in with code"; no rows for auto check-out, org chart, password reset | Update the sheet | Claude |
-| 5.3 | One-page how-to-start guide | Must | ✅ | 5 | Password sign-in, pop-ups, auto check-out wording, expenses | Fill the PE's name | PM |
+| 5.3 | One-page how-to-start guide | Must | ✅ | 5 | Password sign-in, pop-ups, auto check-out wording, expenses; PM and PE named | — | — |
 | 5.4 | Real HR data (office, reporting lines, quotas, WFH limit) | Must | 🟡 | 2 | Not confirmed | Chase HR first thing Friday | PM |
 | 5.5 | Build ready for the dry run (S0–S7) | Must | 🟡 | 4 | S0–S7 committed (team views + CSV in `8954842`). The PE's progress tracker is empty, so no gate is confirmed on phones | Ask the PE to fill the tracker; PM runs DR-01…16 at 08:00 | PE + PM |
 | 5.6 | UAT with employees + feedback | Must | ⏳ | N/A | Friday 10:00–13:30 | — | PM |
@@ -90,7 +90,7 @@ The living list of everything the brief asks of the Product Manager, with where 
 
 | # | Task | Scope | Status | Score | Evidence / what's missing | Next action | Owner |
 |---|---|---|---|---|---|---|---|
-| 6.1 | Demo script + slides | Must | ✅ | 4 | Script and slides tell "P0 first, then more once green"; regularisation by HR; next phase = M9 | Fill names and launch numbers after UAT | PM |
+| 6.1 | Demo script + slides | Must | ✅ | 4 | Script and slides tell "P0 first, then more once green"; regularisation by HR; next phase = M9; names filled | Add launch numbers and feedback after UAT; upload the slides to Drive | PM |
 | 6.2 | Q&A prep (incl. the PE's area) | Must | ✅ | 5 | Answers for "why so much?", passwords, auto check-out privacy, salary | — | — |
 | 6.3 | Honest retro | Must | ⏳ | N/A | Template ready | — | Both |
 | 6.4 | AI-use statement + PM walkthrough | Must | ✅ | 4 | Walkthrough answers match today's rules (14 days, HR decides, passwords) | Do the 20-min walkthrough | PM |
@@ -101,18 +101,18 @@ The living list of everything the brief asks of the Product Manager, with where 
 
 | # | Task | Scope | Status | Score | Evidence / what's missing | Next action | Owner |
 |---|---|---|---|---|---|---|---|
-| 7.1 | One repo, one current copy of each doc | Should | 🟡 | 3 | All PM work in `venxr_pune/PM/` with an index ([README](README.md)) ✅. Drive still has a duplicate old "Decision log"; some Drive docs and the Figma spec link to the old repo | Delete the old Drive decision log; Claude re-points links | PM + Claude |
-| 7.2 | One working folder per person | Should | ⚠️ | 2 | The build continues in `~/Venxr_App` while `~/venxr_pune` is the new clone. Both push to the same repo | Pick one folder each; work on branches | PM + PE |
+| 7.1 | One repo, one current copy of each doc | Should | ✅ | 4 | All PM work in `venxr_pune/PM/` with an index ([README](README.md)); Drive copies re-uploaded Fri and old duplicates trashed | Upload the slides | PM |
+| 7.2 | One working folder per person | Should | 🟡 | 3 | Everyone works in `~/venxr_pune` on `main`; `~/Venxr_App` is a backup only | Stage specific files when two sessions share the folder | PM + PE |
 
 ---
 
-## Top 5 for tonight / first thing Friday
+## Top 5 before 2 PM
 
-1. **Decide auto check-out vs the consent promise** (6.5). It's a privacy issue, and the brief grades it.
-2. **Share Drive and Figma with your senior** (4.3). The Day-1 review is overdue.
-3. **Log decisions #15–#17** (1.4) with the PE: password sign-in, auto check-out, 3-tab navigation. Claude then updates the PRD, criteria, guide, launch plan and UAT sheet.
-4. **Interview 3 employees** (2.1). This is the biggest single gain in user understanding.
-5. **Chase HR data** (5.4) and ask the PE to fill the progress tracker before the 08:00 dry run (5.5).
+1. **Share the Drive folder and Figma files with Rakshit** (4.3). The Day-1 review is the biggest open gap.
+2. **Chase HR data** (5.4): office coordinates, the real employee sheet, WFH limit. Then run the cleanup and import from the launch plan.
+3. **Run the dry run** (5.5) on two phones before the first wave.
+4. **During UAT, talk to 1–2 more employees** (2.1) and fill the feedback log (5.6).
+5. **Confirm decision #36 (salary) with HR and Harshal** (4.2), and upload `demo-slides.pptx` to Drive.
 
 ## Changelog
 
@@ -124,4 +124,4 @@ The living list of everything the brief asks of the Product Manager, with where 
 | Thu 10 Dec, 21:45 | Re-rated after moving to `venxr_pune`: build added password sign-in, auto check-out, 3-tab nav, org chart; PM docs now out of date in those places | ≈ 3.4 |
 | Thu 10 Dec, 22:00 | All PM files moved from `docs/product/` to `PM/`, with a README index of repo, Drive and Figma items | ≈ 3.4 |
 | Fri 11 Dec, morning | Docs brought up to the build: decisions #34–#36; PRD scope and stories; criteria for password reset, salary, auto check-out, nominations and expenses; flows (3 tabs + menu, expenses, nominations); launch plan (passwords, cleanup, dry run); demo script, Q&A and slides; P2 designs reframed around M9; AI walkthrough; consent wording. Still open: Figma/FigJam, employee interviews, mentor review, UAT | ≈ 3.9 |
-| Fri 11 Dec, late morning | Names filled (team Nahush Kale & Harshal Nimje, PE Harshal Nimje, mentor Rakshit); interviews recorded as 2 HR + 2 employees; Figma "Screens · as built" page with 12 captured screens; FigJam flows updated; all PM docs re-uploaded to Drive | ≈ 4.1 |
+| Fri 11 Dec, late morning | Names filled (team Nahush Kale & Harshal Nimje, PE Harshal Nimje, mentor Rakshit); interviews recorded as 2 HR + 2 employees; Figma "Screens · as built" page with 12 captured screens; FigJam flows updated; all PM docs re-uploaded to Drive | ≈ 4.2 |
