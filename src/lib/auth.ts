@@ -19,6 +19,9 @@ export function isGoogleAuthClaims(claims: Record<string, unknown> | undefined):
 }
 
 export function oauthErrorMessage(code: string | null | undefined, description?: string | null): string | null {
+  if (code === "password_saved") {
+    return "Your new password is saved. Sign in with it.";
+  }
   if (code === "domain") {
     return `Only ${ALLOWED_LABEL} Google accounts can sign in.`;
   }

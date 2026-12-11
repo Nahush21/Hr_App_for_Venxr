@@ -26,7 +26,13 @@ export default async function SetPasswordPage() {
         </div>
         <Card className="p-6 sm:p-7">
           <SetPasswordForm />
-          {!mustChange && (
+          {mustChange ? (
+            <form action="/auth/signout" method="post" className="mt-4">
+              <button type="submit" className="block w-full text-center text-xs font-semibold text-navy/70 transition-colors hover:text-navy">
+                Not now? Sign out
+              </button>
+            </form>
+          ) : (
             <Link href="/me" className="mt-4 block text-center text-xs font-semibold text-navy/70 transition-colors hover:text-navy">
               Cancel and return to profile
             </Link>
