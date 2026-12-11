@@ -38,7 +38,7 @@ Venxr runs HR on spreadsheets, WhatsApp messages and memory. Attendance isn't re
 3. **Simple beats feature-rich.** "Simple UI and user friendly" was said directly, which supports a small P0.
 4. **There is interest in recognition and performance**, but nobody needs it on day one. It's the next phase after attendance and leave work.
 
-**Inputs HR/mentor promised** (tracked in the [launch plan](launch-plan.md#1-inputs-we-need-from-hr--mentor)): office coordinates and radius, employee CSV, leave types and quotas, logo files, Supabase + Vercel account, confirmation that OTP emails reach `@venxr` inboxes.
+**Inputs HR/mentor promised** (tracked in the [launch plan](launch-plan.md#1-inputs-we-need-from-hr--mentor)): office coordinates and radius, employee CSV, leave types and quotas, logo files, Supabase + Vercel account, and each tester's sign-in email (personal emails for now; decision-log #33).
 
 ## 3. Users
 | Persona | Role in app | Daily job in the app |
@@ -84,11 +84,11 @@ The brief's matrix (§3) is the starting point. Changes are in **bold**, with th
 ### Explicitly out (with reason)
 | Item | Why it's out |
 |---|---|
-| Auto check-out, mock-GPS detection | Needs background location, which isn't reliable in a PWA |
+| Mock-GPS detection | A PWA can't detect it reliably. (Auto check-out **is built**: 30 min away from every office while the app is open, and 23:59 as a missed punch) |
 | Multi-level approval for long leaves | One approver keeps the flow simple; skip-level covers absence |
 | Holiday calendar, carry-forward, encashment | Year 1 has no carry-forward to compute; holidays are handled by policy |
 | Recurring WFH (e.g. every Friday) | The monthly limit covers the policy; recurring is a convenience for v2 |
-| Late-arrival flags and monthly summary | Regularisation covers late check-ins; reports are v2 |
+| Team monthly attendance report with late flags | Each person sees their own monthly summary with late check-ins; a team/HR report is v2 |
 | ~~Push notifications~~ | **Now built** as opt-in pop-ups (decision-log #30). On iPhone they need the app on the Home Screen |
 | Chats | Not being built (decision-log #31); questions on a request go in its thread |
 | Cancelling an approved request | Needs balance reversal plus manager notification; v2 |
@@ -98,7 +98,7 @@ The brief's matrix (§3) is the starting point. Changes are in **bold**, with th
 Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteria.md).
 
 **M0 Login & profiles (built)**
-- As an employee, I sign in with my Venxr email and a code, so no password is needed.
+- As an employee, I sign in with the email HR registered (personal for now, Venxr once it exists) and a password; HR gives me a temporary one and I choose my own at first sign-in (decision-log #33).
 - As anyone, I see my profile: name, photo, designation, department, manager, joining date.
 - As HR, I bulk-load employees from a CSV.
 
@@ -228,4 +228,4 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 | 5 | Which two teams onboard first on Friday? | Mentor | |
 | 6 | Does proration apply to every leave type or only some (e.g. not Sick)? | HR | Assumed all fixed types; earned leave isn't prorated |
 | 7 | How far back can someone regularise? | HR | **14 days**, with a monthly cap (decision-log #15) |
-| 8 | Do OTP emails reach `@venxr` inboxes (not spam)? | HR / IT | To confirm with a test send |
+| 8 | Which email does each person sign in with until Venxr emails exist? | HR / PM | **Any registered email** (personal for now), with password; switch to Venxr emails or Google sign-in later (decision-log #33) |
