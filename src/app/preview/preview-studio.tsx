@@ -439,8 +439,17 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
             <Users className="size-3" /> HR Platform
           </span>
           <h2 className="mt-3 font-heading text-2xl font-bold text-navy">Sign in</h2>
-          <p className="mt-1 text-xs text-graphite/75">Use your Venxr work email and password.</p>
+          <p className="mt-1 text-xs text-graphite/75">Use your @venxr.tech Google account or HR email.</p>
           <div className="mt-4 flex flex-col gap-3 rounded-[1.5rem] bg-white p-5 shadow-venxr">
+            <div className="flex h-10 items-center justify-center gap-2 rounded-full border border-periwinkle bg-white px-4 text-xs font-bold text-navy">
+              <span className="font-extrabold text-[#4285F4]">G</span>
+              <span>Continue with Google</span>
+            </div>
+            <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-wider text-graphite/45">
+              <span className="h-px flex-1 bg-lavender" />
+              <span>or</span>
+              <span className="h-px flex-1 bg-lavender" />
+            </div>
             <div className="flex flex-col gap-1.5">
               <span className="inline-flex items-center gap-1.5 text-xs font-bold text-navy">
                 <Mail className="size-3.5" /> Work email

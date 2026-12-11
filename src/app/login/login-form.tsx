@@ -4,19 +4,45 @@ import Image from "next/image";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Lock, Mail, Users } from "lucide-react";
+import { ALLOWED_GOOGLE_DOMAIN } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
 
 const PILL_INPUT =
   "h-12 w-full rounded-full border border-periwinkle/85 bg-[#f2f4fb] px-5 text-sm font-normal text-graphite outline-none transition-all placeholder:text-graphite/45 focus:border-navy focus:bg-white focus:ring-4 focus:ring-lavender/80";
 
-export function LoginForm() {
+export function LoginForm({ initialError = null }: { initialError?: string | null }) {
   const router = useRouter();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [show, setShow] = useState(false);
   const [showForgotHint, setShowForgotHint] = useState(false);
   const [busy, setBusy] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [googleBusy, setGoogleBusy] = useState(false);
+  const [error, setError] = useState<string | null>(initialError);
+
+  async function signInWithGoogle() {
+    setGoogleBusy(true);
+    setError(null);
+    const supabase = createClient();
+    const { error: oauthError } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: {
+        redirectTo: `${window.location.origin}/auth/callback`,
+        queryParams: {
+          hd: ALLOWED_GOOGLE_DOMAIN,
+          prompt: "select_account",
+        },
+      },
+    });
+    if (oauthError) {
+      setGoogleBusy(false);
+      setError(
+        /not enabled|unsupported provider/i.test(oauthError.message)
+          ? "Google sign-in isn't enabled in Supabase Auth yet. Enable Google under Authentication → Providers."
+          : oauthError.message || "Could not start Google sign-in.",
+      );
+    }
+  }
 
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
@@ -107,11 +133,27 @@ export function LoginForm() {
           {/* Title & subtitle */}
           <h1 className="mt-4 font-heading text-4xl font-bold tracking-tight text-navy">Sign in</h1>
           <p className="mt-2.5 text-sm leading-relaxed text-graphite/75">
-            Use your Venxr work email and password. First time? Use the temporary password from HR.
+            Sign in with your <strong className="font-semibold text-navy">@venxr.tech</strong> Google account or your HR work email.
           </p>
 
           {/* White elevated sign-in card */}
           <section className="mt-6 rounded-[1.75rem] bg-white p-6 shadow-[0_14px_40px_-14px_rgba(5,5,69,0.12)] ring-1 ring-white sm:p-7">
+            <button
+              type="button"
+              onClick={signInWithGoogle}
+              disabled={busy || googleBusy}
+              className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full border border-periwinkle bg-white px-5 font-heading text-sm font-bold text-navy shadow-xs transition-all hover:border-navy/40 hover:bg-arctic active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60"
+            >
+              <GoogleMark />
+              <span>{googleBusy ? "Redirecting to Google…" : "Continue with Google"}</span>
+            </button>
+
+            <div className="my-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-graphite/45">
+              <span className="h-px flex-1 bg-lavender" aria-hidden />
+              <span>or with password</span>
+              <span className="h-px flex-1 bg-lavender" aria-hidden />
+            </div>
+
             <form onSubmit={signIn} className="flex flex-col gap-4">
               <label className="flex flex-col gap-2 text-sm font-bold text-navy">
                 <span className="inline-flex items-center gap-2">
@@ -125,7 +167,7 @@ export function LoginForm() {
                   inputMode="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  placeholder="name@venxr.com"
+                  placeholder="name@venxr.tech"
                   className={PILL_INPUT}
                 />
               </label>
@@ -167,7 +209,7 @@ export function LoginForm() {
 
               <button
                 type="submit"
-                disabled={busy}
+                disabled={busy || googleBusy}
                 className="group relative mt-1 flex h-12 w-full items-center justify-center rounded-full bg-navy px-6 font-heading text-sm font-bold text-white shadow-md shadow-navy/20 transition-all duration-150 hover:bg-navy/92 active:scale-[0.985] disabled:cursor-not-allowed disabled:bg-navy/40"
               >
                 <span>{busy ? "Signing in…" : "Sign in"}</span>
@@ -200,5 +242,28 @@ export function LoginForm() {
         </div>
       </div>
     </main>
+  );
+}
+
+function GoogleMark() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-4 shrink-0" aria-hidden>
+      <path
+        fill="#4285F4"
+        d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 24c3.3 0 6.08-1.09 8.1-2.96l-3.88-3.05c-1.09.73-2.48 1.16-4.22 1.16-3.24 0-5.99-2.19-6.97-5.14H1.02v3.14C3.03 21.14 7.19 24 12 24Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="M5.03 14.01a7.21 7.21 0 0 1 0-4.02V6.85H1.02a12 12 0 0 0 0 10.3l4.01-3.14Z"
+      />
+      <path
+        fill="#EA4335"
+        d="M12 4.75c1.79 0 3.4.62 4.67 1.83l3.5-3.5C18.07 1.19 15.3 0 12 0 7.19 0 3.03 2.86 1.02 6.85l4.01 3.14C6.01 6.94 8.76 4.75 12 4.75Z"
+      />
+    </svg>
   );
 }
