@@ -73,7 +73,7 @@ The repository describes the following features as built. They should be tested 
 
 | Priority | Product area | UAT coverage |
 |---|---|---|
-| P0 — release-critical | M0 Identity, roles, profiles and employee data | First sign-in/password change, registered-account control, role access, employee directory/profile and employee import rules. |
+| P0 — release-critical | M0 Identity, roles, profiles and employee data | Google sign-in (including first sign-in without HR pre-registration), password change, account control, role access, employee directory/profile and employee import rules. |
 | P0 — release-critical | M1 GPS attendance and regularisation | Office setup, consent, geofenced check-in, check-out, multiple sessions, location errors, no automatic check-out (decision-log #40), missed punch, employee regularisation and authorised HR correction. |
 | P0 — release-critical | M2 Leave | Leave types and balances, full/half-day requests, approval/rejection, proration, earned leave, overlaps, holidays, notifications and request history. |
 | P0 — release-critical | M3 WFH | WFH request, monthly limit, approval, remote check-in and company/team presence. |
@@ -234,7 +234,7 @@ The assignment's adoption Definition of Done (at least 10 employees across two t
 
 | ID | Persona | Business scenario and steps | Expected business outcome | Acceptance criteria |
 |---|---|---|---|---|
-| UAT-001 | Employee | Install the PWA from the supplied link; tap **Continue with Google** with a registered `@venxr.tech` account. Then try a personal Google account and an unregistered `@venxr.tech` account. Separately, sign in with the registered temporary password, choose a permanent password, sign out and back in; try an unregistered email and a wrong password. | Google sign-in reaches the employee's own Home; other domains are refused and signed out; unregistered accounts are told to ask HR. Password users must set a permanent password and get clear errors for invalid credentials. An unregistered person cannot create an account. | AC-M0-01, AC-M0-02, AC-M0-10 |
+| UAT-001 | Employee, HR | Install the PWA from the supplied link; tap **Continue with Google** with a `@venxr.tech` account HR added, then with one HR hasn't added. HR opens the new person in the employee list and sets their manager. Try a personal Google account and a `@venxr.tech` account HR deactivated. Separately, sign in with an HR-issued temporary password, choose a permanent password, sign out and back in; try an unregistered email and a wrong password. | Both `@venxr.tech` accounts reach their own Home; the new one appears to HR as an Employee with no manager, and after HR sets the manager their requests route to that manager. Other domains and deactivated people are refused. Password users must set a permanent password and get clear errors; nobody can create an account with a typed email. | AC-M0-01, AC-M0-02, AC-M0-10 |
 | UAT-002 | Employee, manager, HR, HR Exec, super-admin | Open the screens and URLs available to each role. Attempt to open Admin as an employee, another employee's attendance sessions, restricted request/notification/payslip, and an appraisal outside the manager's reporting chain. Attempt self-approval where relevant. | Each role sees the correct menu and data. Server-side permission checks refuse restricted actions even if a URL is entered directly. No one approves their own request. | AC-M0-03, AC-M0-06, AC-M0-07, AC-M0-08, AC-M1-12, AC-M2-07, AC-M2-15, AC-M8-04 |
 | UAT-003 | Employee, HR | Employee opens their profile, updates/removes their own photo and checks it appears in the app. HR imports a valid sample employee file, then tries a duplicate email, unknown manager and reporting loop. | Profile information is correct; the person can manage only their own photo. A valid import updates employee records; invalid CSV is rejected as a whole with the row number and no partial import. | AC-M0-04, AC-M0-05, AC-M0-09, AC-M7-04 |
 | UAT-004 | Employee, super-admin | Super-admin configures the test office and radius. Employee grants location consent and checks in while physically inside the configured fence with GPS accuracy within the allowed threshold. | Consent is explicit; check-in succeeds only at a configured office; session and live work-time counter appear. The test office/radius is visible to the authorised admin. | AC-M1-01, AC-M1-04, AC-M1-13, AC-M1-18 |
@@ -365,7 +365,7 @@ One row must be completed for every scenario executed. Do not prefill Pass based
 | 4 | UAT tester (session 1) | A 1:1 invite should carry the Teams link | Enhancement | 1:1s still needed a separate Teams invite | Fix: optional meeting link and **Join on Teams** (decision-log #41, AC-M3-13) | PE | Fixed — retest with UAT-022 |
 | 5 | Mentor review | Make the UI a little better | Usability | Same as #3 | Merged with #3 | PM | Open |
 | 6 | Mentor review | Admin should add and change employees | Process gap | HR independent of the super-admin | HR admin manages employees and roles like the super-admin (decision-log #44) | PE | Fixed — retest with UAT-003 |
-| 7 | Mentor review | Add Google login | Enhancement | Brief's M0 sign-in | Continue with Google for `@venxr.tech` (decision-log #42, AC-M0-10) | PE | Fixed — retest with UAT-001 |
+| 7 | Mentor review | Add Google login | Enhancement | Brief's M0 sign-in | Continue with Google for any `@venxr.tech` account (decision-log #42, #46, AC-M0-10) | PE | Fixed — retest with UAT-001 |
 | 8 | Mentor review | Multi-tenancy, so a company other than Venxr can use the app | Enhancement | Product reach beyond Venxr | v2 (decision-log #45; PRD §4) | PM | Deferred |
 | 9 | | | | | | | |
 
@@ -445,7 +445,7 @@ Sign-off applies only to the build SHA and environment recorded in this document
 - [ ] Name the employee testers and confirm team/device coverage.
 - [ ] Confirm whether the existing Google Sheets UAT results tracker remains the official execution log or whether this document will be the source of truth.
 - [ ] Record the exact Preview URL, staging Supabase project and commit SHA.
-- [ ] Confirm Google is enabled in Supabase Auth (staging and production) and that testers' records use their `@venxr.tech` addresses.
+- [ ] Confirm Google is enabled in Supabase Auth on staging (it's live in production), and that people HR already added under a personal email are moved to `@venxr.tech` first, so nobody ends up with two accounts.
 - [ ] Confirm actual company office geofence(s), leave quotas, holiday list, WFH limit and regularisation cap with HR.
 - [ ] Confirm which feature flags/modules are enabled for the acceptance release.
 - [ ] Run all P0 UAT cases with business testers.
@@ -550,7 +550,7 @@ Legend: ✅ built · 🟡 built with a logged difference or partly · ❌ not bu
 
 | Item | Scorecard wording (short) | Type | Expected | UAT evidence |
 |---|---|---|---|---|
-| M0.1 | Login with VenXR email (OTP or Google sign-in) | Must | ✅ **Continue with Google, `@venxr.tech` only** (decision-log #42), password fallback (#33). It only works once Google is enabled in Supabase Auth and the person's employee record uses their `@venxr.tech` address | UAT-001 |
+| M0.1 | Login with VenXR email (OTP or Google sign-in) | Must | ✅ **Continue with Google for any `@venxr.tech` account**, created on first sign-in (decision-log #42, #46); password fallback (#33). Live in production | UAT-001 |
 | M0.2 | Four access levels enforced on the server | Must | ✅ | UAT-002 |
 | M0.3 | Profile: name, photo, designation, department, manager, joining date | Must | ✅ (self-service photo, #38) | UAT-003 |
 | M0.4 | Bulk add employees (CSV or seed) | Must | ✅ | UAT-003 |
@@ -608,4 +608,4 @@ Legend: ✅ built · 🟡 built with a logged difference or partly · ❌ not bu
 | M9.4 | Monthly 1:1 check-in notes | Stretch | 🟡 1:1 scheduling with Teams link (#28, #41); no shared notes | UAT-022 |
 | M9.5–M9.6 | Continuous feedback; team goal dashboard | Stretch | ❌ | — |
 
-**What this means for the score.** Every P0 and P1 must-have is expected to be Done. M0.1 depends on Google sign-in being switched on in Supabase and records using `@venxr.tech` addresses (decision-log #42), so run UAT-001 on the live site before the demo. The GL items (10 pts) depend entirely on adoption on the day, so the onboarding tracker and the UAT log are the evidence. Removing auto check-out gives up a 0.9-pt stretch item (M1.7) to meet a 2.4-pt must-have (M1.6) strictly.
+**What this means for the score.** Every P0 and P1 must-have is expected to be Done. M0.1 is live in production (decision-log #42, #46); run UAT-001 on a phone before the demo to show it. The GL items (10 pts) depend entirely on adoption on the day, so the onboarding tracker and the UAT log are the evidence. Removing auto check-out gives up a 0.9-pt stretch item (M1.7) to meet a 2.4-pt must-have (M1.6) strictly.

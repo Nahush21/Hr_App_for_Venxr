@@ -78,7 +78,7 @@ The product is intended to achieve the following outcomes. Adoption and operatio
 | 2 | UAT (3 testers) | Ask **permission for location** clearly | Consent sheet before the first check-in says exactly when location is read and who sees it; the phone's own permission is asked only on the tap; denied permission shows how to turn it on (AC-M1-04, AC-M1-05) | ✅ Done |
 | 3 | UAT (3 testers) and mentor | **Improve the UI** | After go-live: testers to name the screens that felt off; PM prioritises them against daily-action tap counts | ⏳ Backlog (v1.1 polish) |
 | 4 | UAT | 1:1 invites should carry the Teams link | Optional meeting link with **Join on Teams** (decision-log #41) | ✅ Done |
-| 5 | Mentor | **Google login** | Continue with Google for registered `@venxr.tech` accounts; password kept as a fallback (decision-log #42) | ✅ Done |
+| 5 | Mentor | **Google login** | Continue with Google for any `@venxr.tech` account, no HR pre-registration needed; password kept as a fallback (decision-log #42, #46) | ✅ Done |
 | 6 | Mentor | **Admin can add and change employees** | HR admin adds, edits, moves, deactivates and imports employees, and now manages roles the same as the super-admin (decision-log #44) | ✅ Done |
 | 7 | Mentor | **Multi-tenancy**: let a company other than Venxr use the app | Out of scope for this release; designed as the v2 platform step (decision-log #45, §4 "Explicitly out") | ⏳ v2 |
 
@@ -150,7 +150,7 @@ Venxr People is an installable, mobile-first PWA backed by Supabase. It combines
 
 | Module / capability | What is built or specified | Problem it solves | Status / priority |
 |---|---|---|---|
-| **M0 — Identity, roles and profiles** | **Continue with Google** for registered `@venxr.tech` accounts (decision-log #42), with email + password as a fallback (#33), employee profiles, role-aware access, reporting lines and bulk employee import. | Removes duplicated employee records and ensures each person sees only the information and actions allowed for their role. | P0; built. |
+| **M0 — Identity, roles and profiles** | **Continue with Google** for any `@venxr.tech` account, which creates the employee on first sign-in (decision-log #42, #46), with email + password for people HR adds (#33), employee profiles, role-aware access, reporting lines and bulk employee import. | Removes duplicated employee records and ensures each person sees only the information and actions allowed for their role. | P0; built. |
 | **M1 — Attendance** | Office geofences, consent-based GPS check-in, check-out, multiple sessions, live work-time counter, team attendance, export and HR regularisation. Location is read only on the Check in / Check out tap; automatic check-out was built, then removed after UAT (decision-log #40). | Replaces scattered attendance records and gives employees and HR a controlled way to correct missed/late punches. | P0; built. |
 | **M2 — Leave** | HR-configured leave types and balances, full/half-day requests, weekday and holiday handling, new-joiner proration, earned leave, approval history and notifications. | Removes manual balance calculations and WhatsApp-based leave tracking. | P0; built. |
 | **M3 — WFH** | Date-based WFH requests, monthly limit, manager approval and remote check-in only after approval. | Applies the WFH policy consistently while keeping attendance records complete. | P0; built. |
@@ -223,7 +223,7 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 ### Persona-level stories (discovery-informed; detailed module stories follow)
 
 **Employee — interview-confirmed persona (2 interviews):**
-- As an employee, I want to install the app and sign in with the account HR registered, so I can use one place for everyday HR actions.
+- As an employee, I want to install the app and sign in with my Venxr Google account, so I can use one place for everyday HR actions.
 - As an employee, I want to check in and out with clear location feedback and see my hours, so my attendance is recorded without asking HR to reconcile a spreadsheet.
 - As an employee, I want to see leave balances before applying, request full or half days, request WFH within policy and track each decision, so I do not need to chase people on WhatsApp.
 - As an employee, I want to request a correction for a missed/late punch and be notified when HR decides, so my attendance history can be fixed transparently.
@@ -248,7 +248,7 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 ### Module stories
 
 **M0 Login & profiles (built)**
-- As an employee, I sign in with **Continue with Google** using my `@venxr.tech` account (decision-log #42). Without one, I sign in with the email HR registered and a password; HR gives me a temporary one and I choose my own at first sign-in (decision-log #33).
+- As an employee, I sign in with **Continue with Google** using my `@venxr.tech` account, even if HR hasn't added me yet; I start as an Employee with no manager until HR completes my profile (decision-log #42, #46). Without one, I sign in with the email HR registered and a password; HR gives me a temporary one and I choose my own at first sign-in (decision-log #33).
 - As anyone, I see my profile: name, photo, designation, department, manager, joining date. As an employee, I can add, change or remove my own square profile photo (decision-log #38).
 - As HR, I bulk-load employees from a CSV.
 
@@ -376,6 +376,7 @@ The rules above are the product behavior already specified in this PRD. The tabl
 | Scenario | Expected behavior | Coverage |
 |---|---|---|
 | Duplicate employee email, unknown manager or reporting loop in a CSV | Reject the complete import and report the offending row; do not partially import employees. | Defined and tested (M0). |
+| A `@venxr.tech` person signs in with Google before HR added them | They're created as an Employee with no manager; their requests go to HR until HR sets the manager. HR sees them in the employee list and completes the profile. A leaver's account must be deactivated by HR, or they can sign in again while their Google account is live. | Defined (decision-log #46); **HR follow-up in launch plan §5; covered by UAT-001.** |
 | Employee has no manager / founder submits a request | Route to HR; never leave the request without an eligible approver. | Defined (approval rules / decision log). |
 | Direct manager is on approved leave | Allow the next manager up the chain or HR fallback; do not allow self-approval. | Defined and tested. |
 | Manager/reporting line changes while a request is pending | Re-check authorization against the current reporting chain at decision time; retain who decided and when. Confirm whether the existing implementation follows this rule. | **Validate with PE / add regression test.** |
@@ -420,11 +421,11 @@ The rules above are the product behavior already specified in this PRD. The tabl
 | 5 | Which two teams onboard first on Friday? | Mentor | |
 | 6 | Does proration apply to every leave type or only some (e.g. not Sick)? | HR | Assumed all fixed types; earned leave isn't prorated |
 | 7 | How far back can someone regularise? | HR | **14 days**, with a monthly cap (decision-log #15) |
-| 8 | Which email does each person sign in with until Venxr emails exist? | HR / PM | **Google with their `@venxr.tech` account** (decision-log #42); password with any registered email as a fallback (#33). HR to confirm everyone's record uses the `@venxr.tech` address |
+| 8 | Which email does each person sign in with until Venxr emails exist? | HR / PM | **Google with their `@venxr.tech` account**, no pre-registration needed (decision-log #42, #46); password for anyone HR adds (#33). HR sets the manager, department and joining date for people who signed themselves up |
 
 ## 9. Revision history
 | Version | Date | Changes |
 |---|---|---|
 | v1 | Thu 10 Dec 2026 | First draft after the interviews |
 | v1.1 | Fri 11 Dec 2026 | Product objectives (§1); persona-level research synthesis with manager needs marked as **unvalidated hypotheses**, since no manager was interviewed (§2); holiday calendar moved out of "Explicitly out" because it's built (decision-log #37); solution overview, dependency flow and PM/PE ownership (§4); persona-level stories (§5); profile photo, holidays, leaderboard, appraisal participants and 5 MB receipt stories; cross-module edge-case checklist (§6). Auto check-out rows reflect its removal after UAT (decision-log #40) |
-| v1.2 | Fri 11 Dec 2026 | Mentor review and UAT (3 testers) recorded in §2 with the decision on each point; multi-tenancy added to "Explicitly out" as v2 (decision-log #45); Google sign-in (#42), HR admin employee management (#44) and official policies (#43) reflected |
+| v1.2 | Fri 11 Dec 2026 | Mentor review and UAT (3 testers) recorded in §2 with the decision on each point; multi-tenancy added to "Explicitly out" as v2 (decision-log #45); Google sign-in (#42; any `@venxr.tech` account since #46), HR admin employee management (#44) and official policies (#43) reflected |

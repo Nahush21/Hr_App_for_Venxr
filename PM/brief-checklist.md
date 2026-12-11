@@ -37,7 +37,7 @@ Nothing here has been confirmed on a phone by Claude. Phone checks are the PM's 
 | M9 Performance (goals) | P2 | 0 / 3 | **1.0** | 0 / 3 (1:1s partly) |
 | §5 Definition of done | — | needs the PM's check | — | — |
 
-**Read-out:** the P0 modules (M0–M3) are strong, all four P1 modules are built, and M8 is new. Sign-in now meets the brief with **Continue with Google for `@venxr.tech`** (decision-log #42), once it's switched on in Supabase and tried on a phone. Next comes **getting real people on it**: the definition of done in §5 is about adoption, and the app can't prove that by itself. M9 is the only module not started, and the brief allows leaving it.
+**Read-out:** the P0 modules (M0–M3) are strong, all four P1 modules are built, and M8 is new. Sign-in now meets the brief with **Continue with Google for any `@venxr.tech` account** (decision-log #42, #46), live on the production site. Next comes **getting real people on it**: the definition of done in §5 is about adoption, and the app can't prove that by itself. M9 is the only module not started, and the brief allows leaving it.
 
 ---
 
@@ -65,7 +65,7 @@ The brief allows the PM to change the matrix "but must say why". Each difference
 
 | # | Requirement | Built | Rating | Proof | To make it a 5 |
 |---|---|---|---|---|---|
-| M0-1 | Login with Venxr email (OTP or Google sign-in) | **Continue with Google, limited to `@venxr.tech`** and registered employees; other domains are refused and signed out (decision-log #42). Email + password stays as a fallback (#33) | **4** | unit, code | It only works once Google is enabled in Supabase Auth and the person's employee record uses their `@venxr.tech` address. Confirm both on a phone, then switch remaining records with `npm run emails:switch` |
+| M0-1 | Login with Venxr email (OTP or Google sign-in) | **Continue with Google, limited to `@venxr.tech`**; a first sign-in creates the employee if HR hadn't (role Employee, no manager). Other domains and deactivated people are refused (decision-log #42, #46). Email + password stays for people HR adds (#33) | **4** | unit, DB, code | Confirm on a phone (Android app and iPhone). HR completes self-signed-up profiles (manager, department, joining date); move existing personal-email records to `@venxr.tech` with `npm run emails:switch` so people don't end up with two accounts |
 | M0-2 | Four access levels on the server | See A1 | **5** | DB | — |
 | M0-3 | Profile: name, photo, designation, department, manager, joining date | All fields shown, with manager, reports, badges and today's status. **Add / change / remove my photo** on My profile (cropped to a square, shown on every screen; decision-log #38) | **5** | DB, unit | Confirm the upload on a phone camera photo |
 | M0-4 | Bulk add employees (CSV or seed) | CSV import in Admin and a script; validates duplicates, unknown managers and loops; safe to run again | **5** | unit, DB | — |

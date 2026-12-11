@@ -15,7 +15,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M0-07 | admin | When I open a person's profile and tap **Reset password**, then I see a new temporary password once, to hand over privately, and they must choose their own at next sign-in. HR resets staff; only the super-admin resets the super-admin; nobody resets their own here (decision-log #33) | phone |
 | AC-M0-08 | admin | In Admin → Salaries I record a person's salary and upload payslips. An employee sees only their own, and only from the 25th to the 5th of the month (IST); nobody else's is ever visible to them (decision-log #36) | sql, phone |
 | AC-M0-09 | any | On **My profile**, when I tap **Add photo** (or **Change photo**) and pick or take a picture, then it's cropped to a square and shows on my profile and everywhere my avatar appears; **Remove** goes back to initials. Nobody else can change my photo, and a link to any other picture is refused (decision-log #38) | unit, sql, phone |
-| AC-M0-10 | any | Given my registered email is `@venxr.tech`, when I tap **Continue with Google** and pick that account, then I land on Home. A Google account from another domain is refused with "Only @venxr.tech Google accounts can sign in" and signed out; an unregistered `@venxr.tech` account is told to ask HR. Password sign-in still works (decision-log #42) | unit, phone |
+| AC-M0-10 | any | Given I have a `@venxr.tech` Google account, when I tap **Continue with Google** and pick it, then I land on Home, whether or not HR added me first. If HR hadn't, I'm created as an Employee with no manager, with my name and photo from Google, and HR can complete my profile. A Google account from another domain is refused with "Only @venxr.tech Google accounts can sign in" and signed out; an account HR deactivated is refused. Password sign-in still needs HR to add me (decision-log #42, #46) | unit, sql, phone |
 
 ## M1 GPS attendance
 | ID | Role | Given / When / Then | Test |
@@ -149,7 +149,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 ## Traceability: brief must-haves → AC
 | Brief must-have | AC |
 |---|---|
-| M0 Login with Venxr email (Google sign-in limited to `@venxr.tech`, decision-log #42; password fallback, #33) | M0-01, M0-02, M0-10 |
+| M0 Login with Venxr email (Google sign-in for any `@venxr.tech` account, decision-log #42, #46; password fallback, #33) | M0-01, M0-02, M0-10 |
 | M0 Four access levels on the server | M0-03, M1-12, M2-07 |
 | M0 Profile fields (photo uploaded by the person) | M0-04, M0-09 |
 | M0 Bulk add employees | M0-05 |
