@@ -15,11 +15,15 @@ describe("parseEmployeeForm", () => {
     expect(errors).toHaveLength(5);
   });
 
-  it("only the super-admin may give HR-admin rights", () => {
-    expect(parseEmployeeForm({ ...ok, role: "admin" }, "admin").errors).toEqual(["You can't give that role."]);
+  it("HR admin and the super-admin may give HR rights; HR exec may not; nobody gives super-admin", () => {
+    expect(parseEmployeeForm({ ...ok, role: "admin" }, "admin").errors).toEqual([]);
+    expect(parseEmployeeForm({ ...ok, role: "hr_exec" }, "admin").errors).toEqual([]);
+    expect(parseEmployeeForm({ ...ok, role: "admin" }, "hr_exec").errors).toEqual(["You can't give that role."]);
+    expect(parseEmployeeForm({ ...ok, role: "super_admin" }, "admin").errors).toEqual(["You can't give that role."]);
     expect(parseEmployeeForm({ ...ok, role: "admin" }, "super_admin").errors).toEqual([]);
     expect(parseEmployeeForm({ ...ok, role: "super_admin" }, "super_admin").errors).toEqual(["You can't give that role."]);
-    expect(assignableRoles("admin")).toEqual(["employee", "manager"]);
+    expect(assignableRoles("admin")).toEqual(["employee", "manager", "hr_exec", "admin"]);
+    expect(assignableRoles("hr_exec")).toEqual(["employee", "manager"]);
     expect(assignableRoles("super_admin")).toEqual(["employee", "manager", "hr_exec", "admin"]);
   });
 });

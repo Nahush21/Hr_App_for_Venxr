@@ -154,16 +154,17 @@ begin
   exception when insufficient_privilege then null; end;
 end $$;
 
--- Only the super-admin gives HR exec rights or marks the founder (AC-M1-28).
-select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000021b1","role":"authenticated"}', true);
+-- Only HR admin or the super-admin gives HR exec rights or marks the founder (AC-M1-28; 0030
+-- extended it to HR admin, decision-log #44). An HR exec can do neither.
+select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000021b3","role":"authenticated"}', true);
 do $$
 begin
   begin update public.employees set role = 'hr_exec' where id = '00000000-0000-0000-0000-0000000021a6';
-        raise exception 'CHECK FAILED: HR made someone an HR exec';
-  exception when raise_exception then if sqlerrm not like 'Only the super-admin can give or remove HR admin or HR exec%' then raise exception 'CHECK FAILED: %', sqlerrm; end if; end;
+        raise exception 'CHECK FAILED: HR exec made someone an HR exec';
+  exception when raise_exception then if sqlerrm not like 'Only HR admin or the super-admin can give or remove HR admin or HR exec%' then raise exception 'CHECK FAILED: %', sqlerrm; end if; end;
   begin update public.employees set is_founder = false where id = '00000000-0000-0000-0000-0000000021a5';
-        raise exception 'CHECK FAILED: HR changed the founder';
-  exception when raise_exception then if sqlerrm not like 'Only the super-admin can mark the founder%' then raise exception 'CHECK FAILED: %', sqlerrm; end if; end;
+        raise exception 'CHECK FAILED: HR exec changed the founder';
+  exception when raise_exception then if sqlerrm not like 'Only HR admin or the super-admin can mark the founder%' then raise exception 'CHECK FAILED: %', sqlerrm; end if; end;
   raise notice 'ALL CHECKS PASSED';
 end $$;
 

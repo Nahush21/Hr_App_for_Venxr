@@ -7,6 +7,8 @@ export type { Role };
 const MATRIX = {
   configureCompany: ["super_admin"],
   manageEmployees: ["super_admin", "admin", "hr_exec"],
+  // Give or remove HR admin / HR exec rights and mark the founder (decision-log #44).
+  manageRoles: ["super_admin", "admin"],
   manageLeave: ["super_admin", "admin", "hr_exec"],
   publishPolicies: ["super_admin", "admin", "hr_exec"],
   approveRequests: ["super_admin", "admin", "hr_exec", "manager"],

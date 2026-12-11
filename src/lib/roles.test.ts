@@ -25,6 +25,13 @@ describe("can", () => {
     expect(can("hr_exec", "configureCompany")).toBe(false);
   });
 
+  it("lets HR admin manage roles and the founder as the super-admin does, but not HR exec", () => {
+    expect(can("super_admin", "manageRoles")).toBe(true);
+    expect(can("admin", "manageRoles")).toBe(true);
+    expect(can("hr_exec", "manageRoles")).toBe(false);
+    expect(can("manager", "manageRoles")).toBe(false);
+  });
+
   it("gives employees no elevated capability", () => {
     for (const c of ["configureCompany", "manageEmployees", "manageLeave", "approveRequests", "viewTeam", "awardBadges", "runAppraisalCycle", "rateReports"] as const) {
       expect(can("employee", c)).toBe(false);

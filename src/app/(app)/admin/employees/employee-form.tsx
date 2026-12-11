@@ -71,7 +71,7 @@ export function EmployeeForm({
           {lockedRole ? (
             <>
               <input type="hidden" name="role" value={employee!.role} />
-              <span className="flex h-12 items-center px-1 text-sm font-normal text-graphite/70">{ROLE_LABEL[employee!.role]} (super-admin only)</span>
+              <span className="flex h-12 items-center px-1 text-sm font-normal text-graphite/70">{ROLE_LABEL[employee!.role]} (HR admin or super-admin only)</span>
             </>
           ) : (
             <select name="role" defaultValue={employee?.role ?? "employee"} className={FIELD}>

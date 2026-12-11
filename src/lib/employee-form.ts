@@ -1,6 +1,6 @@
 // Validation for the Admin → Employees form. The database re-checks everything
 // (unique email, reporting loops, who may grant HR-admin rights).
-import type { Role } from "./roles";
+import { can, type Role } from "./roles";
 
 export type EmployeeInput = {
   full_name: string;
@@ -17,9 +17,9 @@ export type EmployeeInput = {
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-/** Roles each editor may assign. HR: employee/manager; super-admin also HR admin and HR exec. */
+/** Roles each editor may assign. HR exec: employee/manager; HR admin and super-admin also HR admin and HR exec. */
 export function assignableRoles(editor: Role): Role[] {
-  return editor === "super_admin" ? ["employee", "manager", "hr_exec", "admin"] : ["employee", "manager"];
+  return can(editor, "manageRoles") ? ["employee", "manager", "hr_exec", "admin"] : ["employee", "manager"];
 }
 
 export function parseEmployeeForm(raw: Record<string, unknown>, editor: Role): { value?: EmployeeInput; errors: string[] } {
