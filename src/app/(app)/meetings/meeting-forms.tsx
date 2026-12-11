@@ -7,8 +7,8 @@ import { DURATIONS, parseMeeting } from "@/lib/meetings";
 import { createClient } from "@/lib/supabase/client";
 
 const INPUT =
-  "h-11 w-full rounded-2xl border border-periwinkle/80 bg-arctic/70 px-3.5 text-sm text-graphite outline-none transition-all focus:border-navy focus:bg-white focus:ring-4 focus:ring-lavender/70";
-const LABEL = "flex flex-col gap-1.5 text-xs font-semibold uppercase tracking-wider text-navy/70";
+  "h-11 w-full min-w-0 max-w-full appearance-none rounded-2xl border border-periwinkle/80 bg-arctic/70 px-3.5 text-sm text-graphite outline-none transition-all focus:border-navy focus:bg-white focus:ring-4 focus:ring-lavender/70";
+const LABEL = "flex min-w-0 flex-col gap-1.5 text-xs font-semibold uppercase tracking-wider text-navy/70";
 
 /** Propose a time to my manager or one of my direct reports. */
 export function ScheduleMeetingForm({ partners, today }: { partners: { id: string; name: string; relation: string }[]; today: string }) {
@@ -56,7 +56,7 @@ export function ScheduleMeetingForm({ partners, today }: { partners: { id: strin
           ))}
         </select>
       </label>
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
         <label className={LABEL}>
           Date
           <input type="date" name="date" required min={today} className={INPUT} />
@@ -65,7 +65,7 @@ export function ScheduleMeetingForm({ partners, today }: { partners: { id: strin
           Time (IST)
           <input type="time" name="time" required step={900} defaultValue="10:00" className={INPUT} />
         </label>
-        <label className={`${LABEL} col-span-2 sm:col-span-1`}>
+        <label className={LABEL}>
           Length
           <select name="minutes" defaultValue="30" className={INPUT}>
             {DURATIONS.map((m) => (

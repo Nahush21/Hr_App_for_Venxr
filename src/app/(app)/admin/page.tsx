@@ -37,9 +37,17 @@ export default async function AdminPage() {
 
   return (
     <div className="flex flex-col gap-5 animate-fade-up">
-      <PageHeader eyebrow="Configuration" title="Admin console" subtitle="People overview, offices, leave policies, and feature rollouts." />
+      <PageHeader
+        eyebrow="Configuration"
+        title="Admin console"
+        subtitle={
+          isSuperAdmin
+            ? "People overview, leave policies, badges, salaries, and feature rollouts."
+            : "People overview, offices, leave policies, and feature rollouts."
+        }
+      />
 
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+      <div className={`grid grid-cols-2 gap-3 ${isSuperAdmin ? "" : "sm:grid-cols-3"}`}>
         <Card className="p-4">
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-navy/50">Active staff</p>
           <p className="mt-1 font-heading text-3xl font-bold text-navy tabular-nums">{active.length}</p>
@@ -48,10 +56,12 @@ export default async function AdminPage() {
           <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-navy/50">Signed in</p>
           <p className="mt-1 font-heading text-3xl font-bold text-navy tabular-nums">{signedIn}</p>
         </Card>
-        <Card className="col-span-2 p-4 sm:col-span-1">
-          <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-navy/50">Offices</p>
-          <p className="mt-1 font-heading text-3xl font-bold text-navy tabular-nums">{offices?.length ?? 0}</p>
-        </Card>
+        {!isSuperAdmin && (
+          <Card className="col-span-2 p-4 sm:col-span-1">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-navy/50">Offices</p>
+            <p className="mt-1 font-heading text-3xl font-bold text-navy tabular-nums">{offices?.length ?? 0}</p>
+          </Card>
+        )}
       </div>
 
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6">
@@ -65,36 +75,28 @@ export default async function AdminPage() {
             </dl>
           </Card>
 
-          <Card>
-            <div className="mb-2 flex items-center justify-between">
-              <h2 className="text-base font-bold">Offices</h2>
-              {isSuperAdmin && (
-                <Link
-                  href="/admin/offices"
-                  className="inline-flex items-center gap-1 rounded-full bg-lavender/75 px-3 py-1 text-xs font-bold text-navy transition-colors hover:bg-navy hover:text-white"
-                >
-                  Manage <ChevronRight className="size-3.5" strokeWidth={2.2} />
-                </Link>
+          {!isSuperAdmin && (
+            <Card>
+              <div className="mb-2 flex items-center justify-between">
+                <h2 className="text-base font-bold">Offices</h2>
+              </div>
+              {offices && offices.length > 0 ? (
+                <ul className="divide-y divide-lavender/75">
+                  {offices.map((o) => (
+                    <li key={o.id} className="flex items-center gap-2.5 py-3 text-sm">
+                      <span className="flex size-8 items-center justify-center rounded-xl bg-arctic text-navy ring-1 ring-lavender">
+                        <MapPin className="size-4" strokeWidth={2} />
+                      </span>
+                      <span className="flex-1 font-medium text-navy">{o.name}</span>
+                      <Chip>{o.radius_m} m</Chip>
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="py-2 text-sm text-graphite/65">A super-admin needs to add one.</p>
               )}
-            </div>
-            {offices && offices.length > 0 ? (
-              <ul className="divide-y divide-lavender/75">
-                {offices.map((o) => (
-                  <li key={o.id} className="flex items-center gap-2.5 py-3 text-sm">
-                    <span className="flex size-8 items-center justify-center rounded-xl bg-arctic text-navy ring-1 ring-lavender">
-                      <MapPin className="size-4" strokeWidth={2} />
-                    </span>
-                    <span className="flex-1 font-medium text-navy">{o.name}</span>
-                    <Chip>{o.radius_m} m</Chip>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="py-2 text-sm text-graphite/65">
-                No office set yet. {isSuperAdmin ? "Add one under Manage." : "A super-admin needs to add one."}
-              </p>
-            )}
-          </Card>
+            </Card>
+          )}
 
           {can(me.role, "manageLeave") && (
             <Link href="/admin/leave" className="group block">

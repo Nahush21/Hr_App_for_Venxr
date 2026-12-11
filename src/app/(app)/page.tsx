@@ -112,7 +112,12 @@ export default async function HomePage() {
           <ShortcutCard href="/today" icon={Users} title="Company today" text={presenceSummary(team, presence)} />
 
           {can(me.role, "manageEmployees") && (
-            <ShortcutCard href="/admin" icon={Settings} title="Admin console" text="Employees, offices, leave setup, and flags" />
+            <ShortcutCard
+              href="/admin"
+              icon={Settings}
+              title="Admin console"
+              text={me.role === "super_admin" ? "Employees, leave setup, policies, and flags" : "Employees, offices, leave setup, and flags"}
+            />
           )}
         </div>
 
