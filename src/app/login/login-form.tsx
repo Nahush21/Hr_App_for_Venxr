@@ -148,6 +148,13 @@ export function LoginForm({ initialError = null }: { initialError?: string | nul
               <GoogleMark />
               <span>{googleBusy ? "Redirecting to Google…" : "Continue with Google"}</span>
             </a>
+            <p className="mt-2.5 text-center text-xs leading-relaxed text-graphite/65">
+              Google says it can&apos;t find your account? Venxr email runs on Outlook, so first{" "}
+              <a href="https://accounts.google.com/signup" target="_blank" rel="noopener noreferrer" className="font-semibold text-navy underline">
+                create a Google account
+              </a>{" "}
+              with your work email: choose <em>Use my current email address instead</em>, then enter the code sent to your Outlook inbox.
+            </p>
 
             <div className="my-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-graphite/45">
               <span className="h-px flex-1 bg-lavender" aria-hidden />
