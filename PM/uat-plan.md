@@ -8,7 +8,7 @@
 | UAT owner / coordinator | Nahush Kale — Product Manager (as recorded in the repository) |
 | Engineering contact | Harshal Nimje — Product Engineer (as recorded in the repository) |
 | Mentor | Rakshit (repository contact; formal sign-off authority not established) |
-| UAT status | **First session held Fri 11 Dec; an employee's three feedback points are logged in §9.2; two were fixed the same day (decision-log #40, #41). Scenario-by-scenario results and business sign-off are not yet in the repository** |
+| UAT status | **Session 1 held Fri 11 Dec with 3 testers; their feedback is logged in §9.2 and summarised in §9.3. Mentor review done the same day (PRD §2). Scenario-by-scenario Pass/Fail and business sign-off are still to be recorded** |
 | Release/build under test | To be recorded from the exact deployed commit and `/api/health` before execution |
 | Test environment | Vercel Preview + Supabase staging (recommended UAT environment) |
 | Planned execution window | To be agreed with Venxr business testers |
@@ -114,10 +114,10 @@ UAT requires people who represent the work being tested, not only the product te
 | Engineering support | Harshal Nimje — PE | Confirm build/environment, keep staging stable, monitor logs, investigate defects, provide fixes and identify regression tests. Do not provide business acceptance. | Named in PRD, README and launch plan. |
 | HR business tester | At least 1 HR Admin; preferably 1 HR Exec as well | Validate employee setup, leave/WFH policy, regularisation, expenses, policies, notifications and appraisal administration. | HR personas and two HR discovery interviews are documented; **actual UAT tester names are missing**. |
 | Manager business tester | At least 1 first-line manager; preferably a skip-level manager too | Validate team presence, approval decisions, absence handoff, attendance exports, team leave and appraisal workflows. | Manager flows exist; **manager was not interviewed in the initial discovery session and UAT tester is not named**. |
-| Employee business testers | At least 2 employees from different teams; one Android and one iPhone user where possible | Complete employee workflows independently and provide usability feedback. | Two employees were interviewed; **UAT tester names and execution evidence are missing**. |
+| Employee business testers | At least 2 employees from different teams; one Android and one iPhone user where possible | Complete employee workflows independently and provide usability feedback. | Two employees were interviewed; **3 people tested the app on Fri 11 Dec** (session 1, §9.3). Record their names, roles, teams and devices in §9. |
 | Super-admin / IT tester | One authorised super-admin | Validate office setup, roles, feature flags and privileged administration. | Synthetic super-admin account is listed in `PM/demo-test-plan.md`; real tester name is not recorded. |
 | Business acceptance approver | Venxr HR/process owner or other authorised business owner — **name to be confirmed** | Accept, reject or conditionally accept the tested business process and known issues for the named build. | **Not identified in the repository.** Rakshit is listed as mentor, but the repo does not explicitly assign formal UAT sign-off to him. |
-| Project sponsor / mentor | Rakshit — mentor | Review readiness, unresolved risks and launch decision if assigned by Venxr. | Named as mentor; approval authority needs confirmation. |
+| Project sponsor / mentor | Rakshit — mentor | Review readiness, unresolved risks and launch decision if assigned by Venxr. | **Reviewed the PRD, flows and app on Fri 11 Dec**; suggestions and decisions are in PRD §2. Formal UAT sign-off authority still to confirm. |
 
 ### 4.1 Minimum tester coverage
 
@@ -359,10 +359,28 @@ One row must be completed for every scenario executed. Do not prefill Pass based
 
 | # | Tester role/team | Observation / quote | Type (Bug / Usability / Process gap / Enhancement) | Impact | Action (Fix / Backlog / No action) | Owner | Status |
 |---|---|---|---|---|---|---|---|
-| 1 | Employee | Worried that location had to stay on during the day and would drain the battery; asked for auto check-out to be removed | Usability / Process gap | Trust in location consent; battery | Fix: auto check-out removed, location read only on tap (decision-log #40, migration `0029`) | PE | Fixed — retest with UAT-007 |
-| 2 | Employee | A 1:1 invite should carry the Teams link | Enhancement | 1:1s still needed a separate Teams invite | Fix: optional meeting link and **Join on Teams** (decision-log #41, AC-M3-13) | PE | Fixed — retest with UAT-022 |
-| 3 | Same employee | "Focus on the UI" | Usability | Not yet specific | Backlog: ask which screens felt off; polish after go-live (launch plan §6) | PM | Open |
-| 4 | | | | | | | |
+| 1 | UAT testers (session 1) | Location should be read only at check-in and check-out, not all the time; one worried it would drain the battery | Usability / Process gap | Trust in location consent; battery | Fix: auto check-out removed, location read only on tap (decision-log #40, migration `0029`) | PE | Fixed — retest with UAT-007 |
+| 2 | UAT testers (session 1) | Ask permission for location clearly | Usability | Consent must be explicit before any location read | Consent sheet before the first check-in; the phone's permission asked only on the tap; steps shown if denied (AC-M1-04, AC-M1-05) | PE | Fixed — retest with UAT-004, UAT-006 |
+| 3 | UAT testers (session 1) | Improve the UI | Usability | Not yet specific | Backlog: ask each tester which screens felt off; polish after go-live (launch plan §6) | PM | Open |
+| 4 | UAT tester (session 1) | A 1:1 invite should carry the Teams link | Enhancement | 1:1s still needed a separate Teams invite | Fix: optional meeting link and **Join on Teams** (decision-log #41, AC-M3-13) | PE | Fixed — retest with UAT-022 |
+| 5 | Mentor review | Make the UI a little better | Usability | Same as #3 | Merged with #3 | PM | Open |
+| 6 | Mentor review | Admin should add and change employees | Process gap | HR independent of the super-admin | HR admin manages employees and roles like the super-admin (decision-log #44) | PE | Fixed — retest with UAT-003 |
+| 7 | Mentor review | Add Google login | Enhancement | Brief's M0 sign-in | Continue with Google for `@venxr.tech` (decision-log #42, AC-M0-10) | PE | Fixed — retest with UAT-001 |
+| 8 | Mentor review | Multi-tenancy, so a company other than Venxr can use the app | Enhancement | Product reach beyond Venxr | v2 (decision-log #45; PRD §4) | PM | Deferred |
+| 9 | | | | | | | |
+
+### 9.3 Session 1 summary (Fri 11 Dec)
+
+| Measure | Figure |
+|---|---|
+| People who tested the app | **3** |
+| Feedback themes from testers | **4** (location only on tap, location permission, UI, Teams link) |
+| Fixed the same day | **3 of 4** (#40, consent/permission, #41); UI polish is in the backlog |
+| Mentor suggestions | **4**: 2 already built (#42, #44), 1 merged with UI polish, 1 deferred to v2 (#45) |
+| Scenarios that need a retest because of the fixes | UAT-001, UAT-003, UAT-004, UAT-006, UAT-007, UAT-022 |
+| Scenario-by-scenario Pass/Fail for session 1 | **Not recorded yet**: fill §9 per tester and scenario |
+
+**Engineering gate, not UAT:** on Fri 11 Dec at 13:18 IST, all 176 unit tests in 24 files passed (`npm test`). That run included the #40/#41 changes, which weren't committed yet. Database/RLS checks (`npm run test:db`) are run by the team and recorded separately. These are automated checks and don't count as user acceptance.
 
 ---
 
@@ -388,8 +406,8 @@ Complete this section only after execution and retesting are finished.
 | Fixes retested and passed | |
 | Android coverage | |
 | iPhone coverage | |
-| Business tester roles represented | |
-| Deferred items / accepted risks | |
+| Business tester roles represented | 3 testers in session 1 (roles to record in §9) |
+| Deferred items / accepted risks | UI polish (feedback #3/#5); multi-tenancy (v2, decision-log #45) |
 
 ### 10.2 Acceptance decision
 
@@ -422,6 +440,7 @@ Sign-off applies only to the build SHA and environment recorded in this document
 ## 11. UAT completion checklist for Venxr People
 
 - [ ] Name the Venxr HR/business approver.
+- [x] Mentor review held (Fri 11 Dec); suggestions logged in §9.2.
 - [ ] Name at least one manager tester; this also closes the current discovery gap (no manager interview is recorded in the original research session).
 - [ ] Name the employee testers and confirm team/device coverage.
 - [ ] Confirm whether the existing Google Sheets UAT results tracker remains the official execution log or whether this document will be the source of truth.

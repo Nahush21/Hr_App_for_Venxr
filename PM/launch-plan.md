@@ -108,10 +108,14 @@ A short test of each role's main path, run by the PM on 1 Android + 1 iPhone. Ea
 **Feedback log**:
 | # | Who (role/team) | What they said / what I saw | Type (bug / UX / request) | Action (fix now / later / no) | Done |
 |---|---|---|---|---|---|
-| 1 | Employee (Fri, before UAT) | Worried location must stay on and drain the battery; asked whether it's background or foreground (it was foreground only, while checked in with the app open) | UX / privacy | **Fixed now:** auto check-out removed; location read only on tap (decision-log #40) | ✅ |
-| 2 | Same employee | 1:1 invites should carry the Microsoft Teams link | Request | **Fixed now:** optional Teams link on 1:1s, Join button (decision-log #41) | ✅ |
-| 3 | Same employee | "Focus on the UI" | UX | **Later:** ask which screens felt off; polish after go-live | ⏳ |
-| 4 | | | | | |
+| 1 | UAT testers (3 people, Fri) | Location should be read only at check-in and check-out, not the whole time; one worried about the battery (it was foreground only, while checked in with the app open) | UX / privacy | **Fixed now:** auto check-out removed; location read only on tap (decision-log #40) | ✅ |
+| 2 | UAT testers | Ask permission for location clearly | UX / privacy | **Done:** consent sheet before the first check-in; phone permission asked only on the tap; steps shown if denied (AC-M1-04, AC-M1-05) | ✅ |
+| 3 | UAT tester | 1:1 invites should carry the Microsoft Teams link | Request | **Fixed now:** optional Teams link on 1:1s, Join button (decision-log #41) | ✅ |
+| 4 | UAT testers and mentor | Improve the UI | UX | **Later:** ask which screens felt off; polish after go-live | ⏳ |
+| 5 | Mentor (Rakshit) | Add Google login | Request | **Done:** Continue with Google for `@venxr.tech` (decision-log #42) | ✅ |
+| 6 | Mentor | Admin should add and change employees | Request | **Done:** HR admin manages employees and roles like the super-admin (decision-log #44) | ✅ |
+| 7 | Mentor | Multi-tenancy: other companies could use the app | Request | **v2:** after Venxr's first month (decision-log #45) | ⏳ |
+| 8 | | | | | |
 
 Rule: a **bug that blocks a P0 flow** is fixed now. A UX tweak gets fixed now only if it takes under 15 minutes. Feature requests go to the next-phase list (goals and KPI ratings, M9, are already on it).
 

@@ -1,4 +1,4 @@
-# Venxr People — Product Requirements (v1.1)
+# Venxr People — Product Requirements (v1.2)
 
 | | |
 |---|---|
@@ -8,7 +8,7 @@
 | Kick-off | Thu 10 Dec 2026, 11:00 AM IST |
 | Venxr mentor | Rakshit |
 | Owner | Nahush (PM) |
-| Status | v1.1 — updated Fri 11 Dec 2026 (changes in §9) |
+| Status | v1.2 — reviewed by the mentor and updated after UAT, Fri 11 Dec 2026 (changes in §9) |
 | Go-live | Fri 11 Dec 2026, 2:00 PM IST |
 | Designs | [Hi-fi screens](https://www.figma.com/design/Uxzq11TVw9sYSZu8OS0g3g) (page *Screens · as built (Fri 11 Dec)* is current; Thursday's P0 designs are kept as superseded) · [User-flow diagrams (FigJam)](https://www.figma.com/board/K7NAMveK1hyhiH35R4WcL0) · [PRD as Figma spec](https://www.figma.com/spec/hnPzCBkF1QMcEMId169YvF) |
 | Related | [Acceptance criteria](acceptance-criteria.md) · [Decision log](decision-log.md) · [UAT plan](uat-plan.md) · [Testing](../docs/TESTING.md) |
@@ -29,7 +29,7 @@ The product is intended to achieve the following outcomes. Adoption and operatio
 5. **Give each role the information and controls it needs.** Employees manage their own workday and requests; managers see their reporting chain and pending decisions; HR maintains company policy and employee data; privileged access is enforced by the database.
 6. **Keep the experience practical on real phones.** Deliver an installable PWA with short daily-action flows, clear error states and release gates that require automated checks and phone validation.
 
-**Non-goals for the first release:** replacing payroll/accounting systems, building a full chat platform, detecting mock GPS in a PWA, reading location in the background or checking people out automatically (built, then removed after UAT, decision-log #40), supporting recurring WFH schedules, or implementing goal-level KPI management (M9). Salary/payslips are an additional module and remain subject to HR confirmation.
+**Non-goals for the first release:** serving companies other than Venxr (multi-tenancy is v2, decision-log #45), replacing payroll/accounting systems, building a full chat platform, detecting mock GPS in a PWA, reading location in the background or checking people out automatically (built, then removed after UAT, decision-log #40), supporting recurring WFH schedules, or implementing goal-level KPI management (M9). Salary/payslips are an additional module and remain subject to HR confirmation.
 
 ## 2. What we heard (interviews, Thu 10 Dec, 12:10–13:00)
 
@@ -67,6 +67,22 @@ The product is intended to achieve the following outcomes. Adoption and operatio
 - When you are away, who should take over approvals, and what notification or escalation would prevent requests from being missed?
 
 **Research limitation:** the 10 Dec session included 2 HR people and 2 employees, not a manager. The manager stories in §5 are workflow-derived hypotheses until a manager validates them. Do not retrospectively attribute quotes or findings to a manager.
+
+### Mentor review and UAT (Fri 11 Dec)
+
+**Mentor review (Rakshit, Fri 11 Dec)** of the PRD, flows and the running app, and **UAT with 3 people** on the live app the same day. What they asked for and what we did:
+
+| # | From | Feedback | Decision | Status |
+|---|---|---|---|---|
+| 1 | UAT (3 testers) | Location should be read **only at check-in and check-out**, not the whole time the person is checked in | Auto check-out removed; location read only on the tap (decision-log #40) | ✅ Done |
+| 2 | UAT (3 testers) | Ask **permission for location** clearly | Consent sheet before the first check-in says exactly when location is read and who sees it; the phone's own permission is asked only on the tap; denied permission shows how to turn it on (AC-M1-04, AC-M1-05) | ✅ Done |
+| 3 | UAT (3 testers) and mentor | **Improve the UI** | After go-live: testers to name the screens that felt off; PM prioritises them against daily-action tap counts | ⏳ Backlog (v1.1 polish) |
+| 4 | UAT | 1:1 invites should carry the Teams link | Optional meeting link with **Join on Teams** (decision-log #41) | ✅ Done |
+| 5 | Mentor | **Google login** | Continue with Google for registered `@venxr.tech` accounts; password kept as a fallback (decision-log #42) | ✅ Done |
+| 6 | Mentor | **Admin can add and change employees** | HR admin adds, edits, moves, deactivates and imports employees, and now manages roles the same as the super-admin (decision-log #44) | ✅ Done |
+| 7 | Mentor | **Multi-tenancy**: let a company other than Venxr use the app | Out of scope for this release; designed as the v2 platform step (decision-log #45, §4 "Explicitly out") | ⏳ v2 |
+
+Five of the seven points are already in the build; UI polish and multi-tenancy are planned, with reasons. The UAT testers' roles are recorded in the [UAT plan](uat-plan.md) §9; if none of them was a manager, the manager stories in §5 stay hypotheses.
 
 **Inputs promised by HR** (plus what we asked the mentor for) (tracked in the [launch plan](launch-plan.md#1-inputs-we-need-from-hr--mentor)): office coordinates and radius, employee CSV, leave types and quotas, logo files, Supabase + Vercel account, and each tester's sign-in email (personal emails for now; decision-log #33).
 
@@ -120,6 +136,7 @@ The brief's matrix (§3) is the starting point. Changes are in **bold**, with th
 | Auto check-out | **Built, then removed after UAT** (decision-log #40): an employee worried about location staying on and the battery. A forgotten check-out is a missed punch at 23:59, fixed with a regularisation |
 | Multi-level approval for long leaves | One approver keeps the flow simple; skip-level covers absence |
 | Carry-forward and encashment | Year 1 has no carry-forward to compute. **Company holidays are now supported** in Admin → Holidays; leave and WFH exclude configured holidays (decision-log #37) |
+| Multi-tenancy (other companies on the same app) | Mentor's suggestion (decision-log #45). Today the data model is one company: a single settings row, no company id on any table, and Google sign-in fixed to `venxr.tech`. Making it multi-company means a company id on every table, row-level security by company, per-company settings, offices and Google domain, and a sign-up flow for a new company. That touches every query and security rule, so it waits until Venxr itself is using the app daily (§7) |
 | Recurring WFH (e.g. every Friday) | The monthly limit covers the policy; recurring is a convenience for v2 |
 | Team monthly attendance report with late flags | Each person sees their own monthly summary with late check-ins; a team/HR report is v2 |
 | ~~Push notifications~~ | **Now built** as opt-in pop-ups (decision-log #30). On iPhone they need the app on the Home Screen |
@@ -410,3 +427,4 @@ The rules above are the product behavior already specified in this PRD. The tabl
 |---|---|---|
 | v1 | Thu 10 Dec 2026 | First draft after the interviews |
 | v1.1 | Fri 11 Dec 2026 | Product objectives (§1); persona-level research synthesis with manager needs marked as **unvalidated hypotheses**, since no manager was interviewed (§2); holiday calendar moved out of "Explicitly out" because it's built (decision-log #37); solution overview, dependency flow and PM/PE ownership (§4); persona-level stories (§5); profile photo, holidays, leaderboard, appraisal participants and 5 MB receipt stories; cross-module edge-case checklist (§6). Auto check-out rows reflect its removal after UAT (decision-log #40) |
+| v1.2 | Fri 11 Dec 2026 | Mentor review and UAT (3 testers) recorded in §2 with the decision on each point; multi-tenancy added to "Explicitly out" as v2 (decision-log #45); Google sign-in (#42), HR admin employee management (#44) and official policies (#43) reflected |

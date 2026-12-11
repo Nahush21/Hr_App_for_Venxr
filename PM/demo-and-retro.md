@@ -34,14 +34,15 @@
 | Why not build goals/KPIs too? | Not a daily action, not in the definition of done, and it's the biggest piece left. It's specified in p2-designs.md; appraisal uses one overall rating until then |
 | Why passwords as well as Google sign-in? | Google sign-in is limited to `@venxr.tech` and to registered employees (#42), which is what the brief asks for. We started with passwords because Venxr emails didn't exist yet (#33), and kept them as a fallback so nobody without a `@venxr.tech` account is locked out |
 | Didn't you have auto check-out? | We built it (#34): it ran only in the foreground, while checked in with the app open. At UAT an employee worried it meant location was always on and would drain the battery, so we removed it the same morning (#40). Location is now read only on the tap; a forgotten check-out becomes a missed punch and is fixed with a regularisation |
-| What feedback changed the product? | An employee's three points: remove auto check-out (done, #40), send the Teams link with 1:1s (done, #41), and focus on the UI (scheduled after go-live, once he tells us which screens) |
+| What feedback changed the product? | 3 UAT testers: read location only at check-in/out (done, #40), ask permission clearly (done: consent sheet), send the Teams link with 1:1s (done, #41), and improve the UI (after go-live, once they name the screens). The mentor asked for Google login (done, #42), HR adding and changing employees (done, #44) and multi-tenancy (v2, #45) |
 | Why is there a salary section? It isn't in the brief | The PE added it; it's logged as #36. HR keeps salary and payslips in one private place, and each person sees only their own, from the 25th to the 5th. _Confirm the reason with HR before the demo_ |
 | Who did you talk to? | 2 HR people and 2 employees on Thursday; the mentor wasn't part of the interviews. UAT on Friday adds more employee feedback |
 | Why add regularisation when it was a stretch item? | HR said it's essential, and without it one forgotten check-out makes attendance wrong. It reuses the approval engine, so it cost little (#7) |
 | What happens when a manager is on leave? | Approval goes up the reporting chain, and HR can always act (#3) |
 | What about half days, new joiners and the WFH limit? | Half = 0.5 with first/second half. Joining after the 15th gets half that month. One company-wide WFH limit per month (PRD §6) |
 | How do you know people will keep using it? | First-month metrics: ≥ 80% daily check-in, 100% of requests in the app, approval < 24 h, < 5% missed punches. Plus HR stops accepting WhatsApp requests in week 2 |
-| What feedback changed the product on Friday? | _Fill in from the feedback log_ |
+| Why not multi-tenant now? | The mentor asked for it, and we agree it's the platform step. Today every table belongs to one company; adding a company id and company-aware security rules touches every query, so it comes after Venxr's own first month (#45) |
+| What feedback changed the product on Friday? | 8 points from 3 UAT testers and the mentor; 6 done the same day, UI polish next, multi-tenancy in v2 (launch plan §6) |
 | Why a PWA instead of an app-store app? | Installs from a link on Android and iPhone with no store review, and updates on every deploy (#2) |
 
 **Engineering (the PM must also be able to explain this)**
