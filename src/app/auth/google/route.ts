@@ -14,9 +14,10 @@ export async function GET(request: NextRequest) {
     options: {
       redirectTo: `${origin}/auth/callback`,
       skipBrowserRedirect: true,
-      // hd takes a single domain; "*" shows only company (Workspace) accounts, so both
-      // @venxr.tech and @venxr.io appear. The domain itself is checked on the server.
-      queryParams: { hd: "*", prompt: "select_account" },
+      // No hd hint: company emails here are ordinary Google accounts (the mail is on
+      // Microsoft 365), which a Workspace-only hint would hide. The picker shows every
+      // Google account on the device; the domain is checked on the server.
+      queryParams: { prompt: "select_account" },
     },
   });
 

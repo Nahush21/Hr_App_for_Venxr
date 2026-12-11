@@ -6,8 +6,8 @@ import { createClient } from "@/lib/supabase/server";
 
 /**
  * Handles Google OAuth callback from Supabase Auth.
- * Only `@venxr.tech` / `@venxr.io` Google accounts get in; their employee record is
- * linked or created here on sign-in (ensureGoogleEmployee), not in the auth trigger (0032).
+ * Only `@venxr.tech` / `@venanalytics.io` Google accounts get in; their employee record is
+ * linked or created here on sign-in (ensureGoogleEmployee), not in the auth trigger (0033).
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
@@ -45,7 +45,7 @@ export async function GET(request: NextRequest) {
     return toLogin("domain");
   }
 
-  // Any @venxr.tech / @venxr.io Google account gets in: link or create their employee
+  // Any @venxr.tech / @venanalytics.io Google account gets in: link or create their employee
   // record (HR doesn't need to add them first) and use their Google photo.
   let allowed = false;
   try {

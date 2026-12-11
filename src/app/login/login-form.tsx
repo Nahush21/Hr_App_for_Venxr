@@ -130,7 +130,7 @@ export function LoginForm({ initialError = null }: { initialError?: string | nul
           <h1 className="mt-4 font-heading text-4xl font-bold tracking-tight text-navy">Sign in</h1>
           <p className="mt-2.5 text-sm leading-relaxed text-graphite/75">
             Sign in with your <strong className="font-semibold text-navy">@venxr.tech</strong> or{" "}
-            <strong className="font-semibold text-navy">@venxr.io</strong> Google account, or your HR work email.
+            <strong className="font-semibold text-navy">@venanalytics.io</strong> Google account, or your HR work email.
           </p>
 
           {/* White elevated sign-in card */}

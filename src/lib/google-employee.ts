@@ -16,7 +16,7 @@ export function googleProfile(user: Pick<User, "email" | "user_metadata">) {
 }
 
 /**
- * After a verified Google sign-in from @venxr.tech / @venxr.io: make sure the person has an
+ * After a verified Google sign-in from @venxr.tech / @venanalytics.io: make sure the person has an
  * active employee record linked to this login, creating one if HR hasn't added them, and
  * fill in their Google photo if they have none. Returns false if they must not get in
  * (e.g. HR deactivated them).
