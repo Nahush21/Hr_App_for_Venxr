@@ -2,15 +2,15 @@
 
 | | |
 |---|---|
-| Team name | _to fill_ |
+| Team name | Nahush Kale & Harshal Nimje |
 | Product Manager | Nahush Kale |
-| Product Engineer | _to fill_ |
+| Product Engineer | Harshal Nimje |
 | Kick-off | Thu 10 Dec 2026, _time to fill_ |
-| Venxr mentor | _to fill_ |
+| Venxr mentor | Rakshit |
 | Owner | Nahush (PM) |
 | Status | Draft v1, Thu 10 Dec 2026 |
 | Go-live | Fri 11 Dec 2026, 2:00 PM IST |
-| Designs | [Hi-fi screens](https://www.figma.com/design/Uxzq11TVw9sYSZu8OS0g3g) · [User-flow diagrams (FigJam)](https://www.figma.com/board/K7NAMveK1hyhiH35R4WcL0) · [PRD as Figma spec](https://www.figma.com/spec/hnPzCBkF1QMcEMId169YvF) |
+| Designs | [Hi-fi screens](https://www.figma.com/design/Uxzq11TVw9sYSZu8OS0g3g) (page *Screens · as built (Fri 11 Dec)* is current; Thursday's P0 designs are kept as superseded) · [User-flow diagrams (FigJam)](https://www.figma.com/board/K7NAMveK1hyhiH35R4WcL0) · [PRD as Figma spec](https://www.figma.com/spec/hnPzCBkF1QMcEMId169YvF) |
 | Related | [Acceptance criteria](acceptance-criteria.md) · [Decision log](decision-log.md) · [Testing](../docs/TESTING.md) |
 
 ## 1. Problem
@@ -18,7 +18,9 @@ Venxr runs HR on spreadsheets, WhatsApp messages and memory. Attendance isn't re
 
 **Goal for Friday:** one installed app that every employee opens daily to check in, and that replaces WhatsApp for leave and WFH. We are building a small app that works, not a large app that half-works.
 
-## 2. What we heard (stakeholder interview, Thu 10 Dec, 12:10–13:00)
+## 2. What we heard (interviews, Thu 10 Dec, 12:10–13:00)
+
+**Who we spoke to:** 2 HR people and 2 employees. The mentor (Rakshit) wasn't part of the interviews. The brief suggests 3–4 employees plus HR, so we're one or two employees short; UAT on Friday adds more employee voices (launch plan §6).
 
 | # | Topic | What they said | What we do with it |
 |---|---|---|---|
@@ -38,7 +40,7 @@ Venxr runs HR on spreadsheets, WhatsApp messages and memory. Attendance isn't re
 3. **Simple beats feature-rich.** "Simple UI and user friendly" was said directly, which supports a small P0.
 4. **There is interest in recognition and performance**, but nobody needs it on day one. It's the next phase after attendance and leave work.
 
-**Inputs HR/mentor promised** (tracked in the [launch plan](launch-plan.md#1-inputs-we-need-from-hr--mentor)): office coordinates and radius, employee CSV, leave types and quotas, logo files, Supabase + Vercel account, and each tester's sign-in email (personal emails for now; decision-log #33).
+**Inputs promised by HR** (plus what we asked the mentor for) (tracked in the [launch plan](launch-plan.md#1-inputs-we-need-from-hr--mentor)): office coordinates and radius, employee CSV, leave types and quotas, logo files, Supabase + Vercel account, and each tester's sign-in email (personal emails for now; decision-log #33).
 
 ## 3. Users
 | Persona | Role in app | Daily job in the app |

@@ -13,7 +13,7 @@
 ## Demo script (15 min)
 | Time | Who | What | Show |
 |---|---|---|---|
-| 0:00–1:30 | PM | **The problem.** HR runs on spreadsheets and WhatsApp. Quote from the interview: regularisation is "essential", "simple UI and user friendly" | 1 slide |
+| 0:00–1:30 | PM | **The problem.** HR runs on spreadsheets and WhatsApp. Quotes from the interviews (2 HR, 2 employees): regularisation is "essential", "simple UI and user friendly" | 1 slide |
 | 1:30–3:30 | PM | **What we built first, and what came after.** P0 = login, attendance + regularisation, leave, WFH, built and gated slice by slice. Only once every P0 flow was green did badges, expenses and appraisal follow (expenses and badges can be switched off in seconds). Goals/KPIs were cut. **Show the scope changing**: regularisation, WFH limit and proration moved in after the interview (#7–#9); auto check-out (#34) and password sign-in (#33) when reality changed | PRD scope table + decision log |
 | 3:30–6:30 | PM | **Live: employee's day.** Open from home-screen icon → Check in (inside the geofence) → counter → Requests → apply half-day leave, balance preview | Employee phone |
 | 6:30–8:30 | PM | **Live: manager.** Home banner → *Waiting for you* → approve → switch to the employee phone → notification + balance updated. Team today → Export CSV | Manager phone |
@@ -57,6 +57,6 @@ Fill in Friday afternoon. Both of us, in turns.
 |---|---|
 | **What went well** | _e.g. cutting scope early; acceptance criteria let the PE build without waiting_ |
 | **What went badly** | _e.g. waited on HR inputs; Figma behind the build; hit the Figma free-plan limit_ |
-| **What we'd do differently** | _e.g. ask for HR data at kick-off; interview employees, not just HR; onboard a friendly user on Day 1_ |
+| **What we'd do differently** | _e.g. ask for HR data at kick-off; interview more employees (we spoke to 2 HR and 2 employees); onboard a friendly user on Day 1_ |
 | **How we split work, and one disagreement + how we decided** | _graded: "Collaboration"_ |
 | **How we used AI tools** | See [ai-use-and-walkthrough.md](ai-use-and-walkthrough.md) |

@@ -15,7 +15,7 @@
 ---
 
 ## 1. Inputs we need from HR / mentor
-These were promised in the interview (Thu 12:10). Without them we can't launch with real data.
+These were promised in the HR interviews (Thu 12:10). Without them we can't launch with real data.
 
 | # | Input | From | Needed by | Status |
 |---|---|---|---|---|

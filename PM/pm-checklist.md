@@ -27,11 +27,11 @@ The living list of everything the brief asks of the Product Manager, with where 
 | Area (weight) | Score | Main reason |
 |---|---|---|
 | Prioritisation & scope (25%) | **4.8** | Every scope change is logged (#1–#36); the PRD shows P0 first, then what was built once it was green |
-| User understanding (20%) | **3.7** | Flows match the build; still only HR interviewed |
-| Design quality (20%) | **3.8** | All P0 screens exist in Figma, but they show Thursday's sign-in and 5-tab nav; no org chart or P1 design |
+| User understanding (20%) | **4.3** | Flows match the build; 2 HR and 2 employees interviewed (brief suggests 3–4 employees) |
+| Design quality (20%) | **4.2** | Figma now holds the as-built screens from the live app; Admin and Documents screens still to capture |
 | Specs & communication (15%) | **3.3** | Criteria now cover everything built; nobody outside the team has reviewed the PM docs yet |
 | Launch & adoption (20%) | **3.6** | Launch plan and guide match the build; HR data and the UAT sheet still to update; adoption happens today |
-| **Weighted total** | **≈ 3.9 / 5** | Back up from ≈ 3.4 now the docs match the build. Next gains: employee interviews, mentor review, Figma refresh, UAT |
+| **Weighted total** | **≈ 4.1 / 5** | Back up from ≈ 3.4 now the docs match the build. Next gains: employee interviews, mentor review, Figma refresh, UAT |
 
 ---
 
@@ -50,7 +50,7 @@ The living list of everything the brief asks of the Product Manager, with where 
 
 | # | Task | Scope | Status | Score | Evidence / what's missing | Next action | Owner |
 |---|---|---|---|---|---|---|---|
-| 2.1 | Interview 3–4 employees + HR | Must | 🟡 | 2 | HR session only (PRD §2) | 5–10 min with 3 employees from 2 teams; send notes | PM |
+| 2.1 | Interview 3–4 employees + HR | Must | 🟡 | 4 | Interviewed 2 HR people and 2 employees on Thu (the mentor wasn't present); PRD §2 | Talk to 1–2 more employees during UAT and add what they say to PRD §2 | PM |
 | 2.2 | Flows for all four roles | Must | 🟡 | 4 | `user-flows.md` matches the build (3 tabs + menu, password, auto check-out, expenses, nominations). FigJam regularisation and navigation diagrams still show Thursday's version | Update the two FigJam diagrams | Claude |
 | 2.3 | Edge cases (half days, missed punches, manager on leave) | Must | ✅ | 5 | PRD §6, flows; auto check-out added (F-E3, AC-M1-29) | — | — |
 
@@ -59,10 +59,10 @@ The living list of everything the brief asks of the Product Manager, with where 
 | # | Task | Scope | Status | Score | Evidence / what's missing | Next action | Owner |
 |---|---|---|---|---|---|---|---|
 | 3.1 | Wireframes | Should | 🟡 | 3 | Skipped on purpose (decision #12) | Be ready to explain | PM |
-| 3.2 | Hi-fi screens for every P0 module | Must | ⚠️ | 3 | 19 screens in Figma. Built app now differs: 3-tab nav, sidebar, Requests hub, password login, Venxr logo | Re-sync key screens (login, home, nav) once Figma limit resets | Claude |
+| 3.2 | Hi-fi screens for every P0 module | Must | ✅ | 4 | Figma page "Screens · as built (Fri 11 Dec)": 12 screens captured from the live app (sign-in, home ×2, attendance, leave, WFH, expenses, notifications, Company today, org chart, approvals, team). Thursday's designs kept as superseded. Admin screens (offices, leave setup) not captured: they need an HR or super-admin sign-in | Capture the Admin screens with an HR sign-in | Claude |
 | 3.3 | Venxr theme (Appendix A) | Must | 🟡 | 4 | Colours, fonts, pills, icons fine. Spacing off the 8 px grid; logo now added in app (`dcd0160`) | Spacing fix in Figma | Claude |
 | 3.4 | Few taps for daily actions | Must | ✅ | 5 | Tap counts in user flows | Re-check with the 3-tab nav on a phone | PM |
-| 3.5 | P1 designs (org chart, policies) | Should | ❌ | 1 | Org chart is **built** (`/org`) with no design | Design S-41 from the built page | Claude |
+| 3.5 | P1 designs (org chart, policies) | Should | 🟡 | 3 | Org chart captured from the built app; policies not yet | Capture Documents | Claude |
 | 3.6 | Figma links in the PRD | Must | ✅ | 5 | PRD header | — | — |
 
 ## 4. Specs & communication (15%)
@@ -95,7 +95,7 @@ The living list of everything the brief asks of the Product Manager, with where 
 | 6.3 | Honest retro | Must | ⏳ | N/A | Template ready | — | Both |
 | 6.4 | AI-use statement + PM walkthrough | Must | ✅ | 4 | Walkthrough answers match today's rules (14 days, HR decides, passwords) | Do the 20-min walkthrough | PM |
 | 6.5 | **Data & consent: collect only what's needed, honest consent screen** | Must | ✅ | 4 | Consent sheet, settings card, guide, PRD and AC-M1-04/14/29 all say: read at check-in/out and while checked in with the app open; stored only at check-in/out | Settings-card wording needs a deploy to go live | PE |
-| 6.6 | Cover fields (team, PE, mentor, kick-off time) | Nice | 🟡 | 3 | PRD header says "to fill" | Fill in | PM |
+| 6.6 | Cover fields (team, PE, mentor, kick-off time) | Nice | ✅ | 4 | Team Nahush Kale & Harshal Nimje, PE Harshal Nimje, mentor Rakshit (PRD, README, guide, slides) | Add the kick-off time | PM |
 
 ## 7. Housekeeping
 
@@ -124,3 +124,4 @@ The living list of everything the brief asks of the Product Manager, with where 
 | Thu 10 Dec, 21:45 | Re-rated after moving to `venxr_pune`: build added password sign-in, auto check-out, 3-tab nav, org chart; PM docs now out of date in those places | ≈ 3.4 |
 | Thu 10 Dec, 22:00 | All PM files moved from `docs/product/` to `PM/`, with a README index of repo, Drive and Figma items | ≈ 3.4 |
 | Fri 11 Dec, morning | Docs brought up to the build: decisions #34–#36; PRD scope and stories; criteria for password reset, salary, auto check-out, nominations and expenses; flows (3 tabs + menu, expenses, nominations); launch plan (passwords, cleanup, dry run); demo script, Q&A and slides; P2 designs reframed around M9; AI walkthrough; consent wording. Still open: Figma/FigJam, employee interviews, mentor review, UAT | ≈ 3.9 |
+| Fri 11 Dec, late morning | Names filled (team Nahush Kale & Harshal Nimje, PE Harshal Nimje, mentor Rakshit); interviews recorded as 2 HR + 2 employees; Figma "Screens · as built" page with 12 captured screens; FigJam flows updated; all PM docs re-uploaded to Drive | ≈ 4.1 |

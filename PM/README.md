@@ -2,7 +2,7 @@
 
 Everything the Product Manager owns for the Venxr People HR app: what we're building and why, how each role uses it, how we launch it, and how we'll present it. Start with the **[PM checklist](pm-checklist.md)**: it lists every PM task from the brief with its status and score.
 
-**Owner:** Nahush Kale (PM) · **Repo:** [hnimje14/venxr_pune](https://github.com/hnimje14/venxr_pune) · **Go-live:** Fri 11 Dec 2026, 2:00 PM IST
+**Team:** Nahush Kale (PM) and Harshal Nimje (PE) · **Mentor:** Rakshit · **Repo:** [hnimje14/venxr_pune](https://github.com/hnimje14/venxr_pune) · **Go-live:** Fri 11 Dec 2026, 2:00 PM IST
 
 ## In this folder
 
@@ -29,7 +29,7 @@ The PE's build plan, which follows these docs slice by slice, is in [docs/IMPLEM
 **Figma**
 - [User-flow diagrams (FigJam)](https://www.figma.com/board/K7NAMveK1hyhiH35R4WcL0): check-in, approvals, request lifecycle, regularisation, navigation map
 - [PRD as a Figma spec](https://www.figma.com/spec/hnPzCBkF1QMcEMId169YvF)
-- [Hi-fi screens](https://www.figma.com/design/Uxzq11TVw9sYSZu8OS0g3g): Venxr components on "Foundations", 19 P0 screens on "P0 screens"
+- [Hi-fi screens](https://www.figma.com/design/Uxzq11TVw9sYSZu8OS0g3g): **"Screens · as built (Fri 11 Dec)"** has 12 screens captured from the live app (employee and manager); Venxr components on "Foundations"; Thursday's 19 P0 designs kept on "P0 screens · Thu 10 Dec design (superseded)"
 
 **Google Drive** ([PM docs folder](https://drive.google.com/drive/folders/1Dli6Hqd1EmaaOxP1o2VNT557UkeGYB3t)), for the mentor to read and comment on
 - Docs (copies of the files above): [Demo test plan](https://docs.google.com/document/d/1wSH-GNTpYQA-SHGATnCR_-HWdtMfEhgG052fYxjHlIg/edit) · [Build checklist against the brief](https://docs.google.com/document/d/1rq6jn3y22LDBDBooxGzEEoAiHcXrG7710ooU4b6gqTs/edit) · [PRD](https://docs.google.com/document/d/17SxeTDbXBXbzjZp3l1qJ4ZekrqTswJWY5enbS1nZn1Q/edit) · [Acceptance criteria](https://docs.google.com/document/d/1phS4kWEsIpKaKgYTSEZresbp49vXWSdBPS8y2rbANtU/edit) · [User flows](https://docs.google.com/document/d/1QgokdISU48hEjF7-P-NOB7_rSoocLTj1EqvVSvqW3r0/edit) · [Decision log](https://docs.google.com/document/d/1fC_hXnJtUba0RFP2KxQ34T2TicY6ntDY_GC4s3Sm0bs/edit) · [Launch plan](https://docs.google.com/document/d/1jKlSvvXr2P4njzprYH6a2KshzxXdBXDqBXz0B1nKrbo/edit) · [How to start](https://docs.google.com/document/d/1EQZzbVEaUkHeUkGsIyLLwFW0W1qWBHxUpPmEPfp2Ryw/edit) · [Demo & retro](https://docs.google.com/document/d/17fQuD8N91mMy6L-G_ikHv0rNuQQLokjSHAsrNzLLulc/edit) · [P2 designs](https://docs.google.com/document/d/1CW6AjYaf4ukdaecuC-RBA92CJBSo_6yhFQCVta6zy5Q/edit) · [AI use & walkthrough](https://docs.google.com/document/d/1UDFchGlQRARROMTKrSGcXbxyRYGEiV1YyeWNr4W1tgc/edit)

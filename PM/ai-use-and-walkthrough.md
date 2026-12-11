@@ -7,7 +7,7 @@ The brief says: *"AI tools are allowed. Use them openly and tell us how. You mus
 **Tool:** Claude (Anthropic), via Claude Code, connected to our GitHub repo, Google Drive and Figma.
 
 **What the PM did (decisions and inputs):**
-- Ran the stakeholder interview and brought back the findings (regularisation is essential, WFH limit, new-joiner rule, badges/KPIs interest).
+- Ran the interviews (2 HR people and 2 employees; the mentor wasn't present) and brought back the findings (regularisation is essential, WFH limit, new-joiner rule, badges/KPIs interest).
 - Chose the scope and the trade-offs: what's P0, what's cut, when scope changes.
 - Reviewed every document and screen, and asked for changes where they didn't match Venxr.
 - Owns onboarding, UAT and the feedback on Friday.
