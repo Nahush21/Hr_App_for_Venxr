@@ -5,7 +5,7 @@
 | Team name | Nahush Kale & Harshal Nimje |
 | Product Manager | Nahush Kale |
 | Product Engineer | Harshal Nimje |
-| Kick-off | Thu 10 Dec 2026, _time to fill_ |
+| Kick-off | Thu 10 Dec 2026, 11:00 AM IST |
 | Venxr mentor | Rakshit |
 | Owner | Nahush (PM) |
 | Status | Draft v1, Thu 10 Dec 2026 |

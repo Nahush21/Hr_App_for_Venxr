@@ -40,7 +40,7 @@ The living list of everything the brief asks of the Product Manager, with where 
 | # | Task | Scope | Status | Score | Evidence / what's missing | Next action | Owner |
 |---|---|---|---|---|---|---|---|
 | 1.1 | P0 scope with reasons | Must | ✅ | 5 | PRD §4 | — | — |
-| 1.2 | PRD: problem, users, scope, stories, metrics, matrix | Must | ✅ | 5 | PRD matches the build: password sign-in (#33), auto check-out (#34), M5/salary stories, scope table shows what was built after P0 went green; names filled | Add the kick-off time | PM |
+| 1.2 | PRD: problem, users, scope, stories, metrics, matrix | Must | ✅ | 5 | PRD matches the build: password sign-in (#33), auto check-out (#34), M5/salary stories, scope table shows what was built after P0 went green; names and kick-off (Thu 10 Dec, 11:00) filled | — | — |
 | 1.3 | Cut modules designed (M4, M5, M8, M9) | Must | ✅ | 4 | `p2-designs.md`: M4, M5, M8 now built (differences noted); M9 is the live spec. No Figma hero screen for M9 | Figma hero screen for M9 if time allows | Claude |
 | 1.4 | Scope changes logged when reality changes | Must | ✅ | 5 | Decisions #1–#36, incl. password sign-in (#33), auto check-out (#34), 3 tabs + menu (#35), salary (#36) | Confirm #36's reason with HR | PM |
 | 1.5 | Access matrix changes explained | Must | ✅ | 5 | PRD §3 table | Add "single super-admin" (`0010`) if it changes the matrix | PM |
@@ -95,7 +95,7 @@ The living list of everything the brief asks of the Product Manager, with where 
 | 6.3 | Honest retro | Must | ⏳ | N/A | Template ready | — | Both |
 | 6.4 | AI-use statement + PM walkthrough | Must | ✅ | 4 | Walkthrough answers match today's rules (14 days, HR decides, passwords) | Do the 20-min walkthrough | PM |
 | 6.5 | **Data & consent: collect only what's needed, honest consent screen** | Must | ✅ | 4 | Consent sheet, settings card, guide, PRD and AC-M1-04/14/29 all say: read at check-in/out and while checked in with the app open; stored only at check-in/out | Settings-card wording needs a deploy to go live | PE |
-| 6.6 | Cover fields (team, PE, mentor, kick-off time) | Nice | ✅ | 4 | Team Nahush Kale & Harshal Nimje, PE Harshal Nimje, mentor Rakshit (PRD, README, guide, slides) | Add the kick-off time | PM |
+| 6.6 | Cover fields (team, PE, mentor, kick-off time) | Nice | ✅ | 5 | Team Nahush Kale & Harshal Nimje, PE Harshal Nimje, mentor Rakshit, kick-off Thu 10 Dec 11:00 (PRD, README, guide, slides) | — | — |
 
 ## 7. Housekeeping
 
