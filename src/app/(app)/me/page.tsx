@@ -56,9 +56,9 @@ export default async function MePage() {
         </div>
 
         <div className="flex flex-col gap-4 lg:col-span-5">
-          {isHr && (
+          {isHr && !isSuperAdmin && (
             <Card className="border border-periwinkle bg-white">
-              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-navy/55">{isSuperAdmin ? "Super-admin" : "HR admin"}</p>
+              <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-navy/55">HR admin</p>
               <h2 className="mt-0.5 text-base font-bold text-navy">Admin tools</h2>
               <p className="mt-1 text-xs text-graphite/65">Employees, salaries, leave setup, policies, badges and offices are all in the Admin console.</p>
               <div className="mt-3 flex flex-col gap-2">

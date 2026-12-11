@@ -26,11 +26,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     (h): h is string => Boolean(h),
   );
   const watch = isVisible(flags, "attendance", me.role) ? await openOfficeSession(me.id) : null;
+  const isSuperAdmin = me.role === "super_admin";
   const extras = {
     team: can(me.role, "viewTeam"),
     approvals: (requestsOn && can(me.role, "approveRequests")) || me.is_founder,
     admin: can(me.role, "manageEmployees"),
     badges: isVisible(flags, "badges", me.role) && badgeAction(me.role),
+    offices: isSuperAdmin,
   };
 
   return (
@@ -58,7 +60,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       </HideOnHome>
 
       <main className="mx-auto max-w-lg px-4 py-5 sm:max-w-2xl lg:max-w-4xl lg:px-8 lg:py-8">{children}</main>
-      <BottomNav hidden={hidden} />
+      <BottomNav hidden={hidden} isSuperAdmin={isSuperAdmin} />
       {watch && <GeofenceWatcher sessionId={watch.sessionId} offices={watch.offices} />}
       <ServiceWorkerBridge />
     </div>

@@ -14,6 +14,7 @@ import {
   FileText,
   Home,
   LogOut,
+  MapPin,
   Menu,
   Network,
   Search,
@@ -26,7 +27,7 @@ import { Logo } from "./logo";
 import { BADGE_MENU_LABEL } from "@/lib/roles";
 import { Avatar } from "./ui";
 
-export type SidebarExtras = { team: boolean; approvals: boolean; admin: boolean; badges: false | "award" | "nominate" };
+export type SidebarExtras = { team: boolean; approvals: boolean; admin: boolean; badges: false | "award" | "nominate"; offices?: boolean };
 
 type NavItem = { href: string; label: string; icon: LucideIcon; match?: (p: string) => boolean };
 
@@ -61,6 +62,7 @@ function getMoreItems(extras: SidebarExtras): NavItem[] {
   return [
     { href: "/people", label: "People directory", icon: Search },
     extras.approvals && { href: "/approvals", label: "Approvals", icon: ClipboardCheck },
+    extras.offices && { href: "/admin/offices", label: "Manage offices", icon: MapPin },
     extras.admin && { href: "/admin", label: "Admin", icon: Settings },
   ].filter(Boolean) as NavItem[];
 }

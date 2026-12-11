@@ -3,9 +3,9 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { CalendarRange, Clock, Home } from "lucide-react";
+import { CalendarRange, Clock, Home, MapPin } from "lucide-react";
 
-const ITEMS = [
+const BASE_ITEMS = [
   { href: "/", label: "Home", icon: Home, match: (p: string) => p === "/" },
   { href: "/attendance", label: "Attendance", icon: Clock, match: (p: string) => p.startsWith("/attendance") },
   {
@@ -16,8 +16,15 @@ const ITEMS = [
   },
 ];
 
+const OFFICE_MANAGE_ITEM = {
+  href: "/admin/offices",
+  label: "Offices",
+  icon: MapPin,
+  match: (p: string) => p.startsWith("/admin/offices"),
+};
+
 /** Deep Navy mobile bottom bar that hides on scroll down and reappears on scroll up; hidden on desktop (`lg+`). */
-export function BottomNav({ hidden = [] }: { hidden?: string[] }) {
+export function BottomNav({ hidden = [], isSuperAdmin = false }: { hidden?: string[]; isSuperAdmin?: boolean }) {
   const pathname = usePathname();
   const [visible, setVisible] = useState(true);
   const lastY = useRef(0);
@@ -43,6 +50,11 @@ export function BottomNav({ hidden = [] }: { hidden?: string[] }) {
     return () => window.removeEventListener("scroll", onScroll);
   }, [pathname]);
 
+  const items = [
+    ...BASE_ITEMS.filter((item) => !hidden.includes(item.href)),
+    ...(isSuperAdmin ? [OFFICE_MANAGE_ITEM] : []),
+  ];
+
   return (
     <nav
       aria-label="Mobile navigation"
@@ -51,8 +63,8 @@ export function BottomNav({ hidden = [] }: { hidden?: string[] }) {
         visible ? "translate-y-0" : "pointer-events-none translate-y-[calc(100%+1.5rem)]"
       }`}
     >
-      <ul className="mx-auto grid max-w-md grid-cols-3 items-center gap-2">
-        {ITEMS.filter((item) => !hidden.includes(item.href)).map(({ href, label, icon: Icon, match }) => {
+      <ul className={`mx-auto grid max-w-md items-center gap-2 ${items.length === 2 ? "grid-cols-2" : "grid-cols-3"}`}>
+        {items.map(({ href, label, icon: Icon, match }) => {
           const active = match(pathname);
           return (
             <li key={href}>

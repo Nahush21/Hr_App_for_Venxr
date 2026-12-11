@@ -621,7 +621,7 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
             </Card>
           </div>
         </div>
-        {viewport === "mobile" && <SandboxBottomNav active="requests" />}
+        {viewport === "mobile" && <SandboxBottomNav active="requests" role={role} />}
       </div>
     );
   }
@@ -803,7 +803,7 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
             )}
           </div>
         </div>
-        {viewport === "mobile" && <SandboxBottomNav active="attendance" />}
+        {viewport === "mobile" && <SandboxBottomNav active="attendance" role={role} />}
       </div>
     );
   }
@@ -955,19 +955,6 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
             {isSuperAdmin ? "Super-admin" : isHr ? "Admin (HR)" : role === "manager" ? "Manager" : "Employee"}
           </Chip>
         </Card>
-
-        {isSuperAdmin && (
-          <Card className="border-0 bg-gradient-to-br from-navy via-[#121f6e] to-[#2347b8] p-3.5 text-white">
-            <p className="text-[10px] font-bold uppercase tracking-wider text-sky">Super Admin Authority</p>
-            <p className="mt-0.5 text-xs font-bold">Offices on map · Role assignment · Feature flags · All HR</p>
-            <div className="mt-2.5 grid grid-cols-2 gap-1.5 text-[10px] font-semibold">
-              <span className="rounded-xl bg-white/12 px-2.5 py-1.5">Office geofences (2)</span>
-              <span className="rounded-xl bg-white/12 px-2.5 py-1.5">Assign HR roles</span>
-              <span className="rounded-xl bg-white/12 px-2.5 py-1.5">Feature rollouts</span>
-              <span className="rounded-xl bg-white/12 px-2.5 py-1.5">Leave &amp; WFH policy</span>
-            </div>
-          </Card>
-        )}
 
         {!isSuperAdmin && isHr && (
           <Card className="border border-periwinkle bg-white p-3.5">
@@ -1154,7 +1141,7 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
         </div>
       </div>
 
-      {viewport === "mobile" && <SandboxBottomNav active="home" />}
+      {viewport === "mobile" && <SandboxBottomNav active="home" role={role} />}
     </div>
   );
 }
@@ -1326,7 +1313,7 @@ function SandboxCheckInCard({ checkedIn, onToggle }: { checkedIn: boolean; onTog
   );
 }
 
-function SandboxBottomNav({ active }: { active: "home" | "attendance" | "requests" }) {
+function SandboxBottomNav({ active, role }: { active: "home" | "attendance" | "requests" | "offices"; role: RoleKey }) {
   const navRef = useRef<HTMLDivElement>(null);
   const [visible, setVisible] = useState(true);
   const lastY = useRef(0);
@@ -1354,7 +1341,9 @@ function SandboxBottomNav({ active }: { active: "home" | "attendance" | "request
   const tabs = [
     { key: "home", label: "Home", icon: Home },
     { key: "attendance", label: "Attendance", icon: Clock },
-    { key: "requests", label: "Requests", icon: CalendarRange },
+    role === "super_admin"
+      ? { key: "offices", label: "Offices", icon: MapPin }
+      : { key: "requests", label: "Requests", icon: CalendarRange },
   ] as const;
 
   return (
