@@ -20,7 +20,8 @@
     "backup": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/backup.ts",
     "policies:seed": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/seed-policies.ts",
     "passwords": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/set-passwords.ts",
-    "build:check": "NEXT_DIST_DIR=.next-check next build"
+    "build:check": "NEXT_DIST_DIR=.next-check next build",
+    "emails:switch": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/switch-emails.ts"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",

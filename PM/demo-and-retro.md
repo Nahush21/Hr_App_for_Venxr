@@ -14,13 +14,13 @@
 | Time | Who | What | Show |
 |---|---|---|---|
 | 0:00–1:30 | PM | **The problem.** HR runs on spreadsheets and WhatsApp. Quote from the interview: regularisation is "essential", "simple UI and user friendly" | 1 slide |
-| 1:30–3:30 | PM | **What we built and what we cut.** P0 = login, attendance + regularisation, leave, WFH. Cut badges, expenses, appraisal, goals, and why. **Show the scope changing**: regularisation, WFH limit and proration moved in after the interview (decision log #7–#9) | PRD scope table + decision log |
+| 1:30–3:30 | PM | **What we built first, and what came after.** P0 = login, attendance + regularisation, leave, WFH, built and gated slice by slice. Only once every P0 flow was green did badges, expenses and appraisal follow (expenses and badges can be switched off in seconds). Goals/KPIs were cut. **Show the scope changing**: regularisation, WFH limit and proration moved in after the interview (#7–#9); auto check-out (#34) and password sign-in (#33) when reality changed | PRD scope table + decision log |
 | 3:30–6:30 | PM | **Live: employee's day.** Open from home-screen icon → Check in (inside the geofence) → counter → Requests → apply half-day leave, balance preview | Employee phone |
-| 6:30–8:30 | PM | **Live: manager.** Home → Pending approvals → approve → switch to the employee phone → notification + balance updated. Team today → Export CSV | Manager phone |
-| 8:30–9:30 | PM | **Edge cases.** Check-in refused outside the fence (pre-recorded clip if needed). Missed punch → Regularise → approved | Phone / clip |
+| 6:30–8:30 | PM | **Live: manager.** Home banner → *Waiting for you* → approve → switch to the employee phone → notification + balance updated. Team today → Export CSV | Manager phone |
+| 8:30–9:30 | PM | **Edge cases.** Check-in refused outside the fence (pre-recorded clip if needed). Missed punch → Regularise → **HR** approves (not the manager, #15) | Phone / clip |
 | 9:30–12:30 | PE | **How it works.** Stack, data model, roles enforced in the database (RLS), geofence check on the server, location consent, tests and CI | Architecture note |
 | 12:30–14:30 | PM | **Launch results.** X employees, Y teams, Z check-ins, N requests approved. Top 3 pieces of feedback and what we did about them | Adoption slide + feedback log |
-| 14:30–15:00 | PM | **What's next.** Badges and KPI ratings (HR asked), then policies and expenses | 1 slide |
+| 14:30–15:00 | PM | **What's next.** Prove the daily habit (first-month metrics), then goals/KPIs (M9, HR asked), Venxr email or Google sign-in once Venxr emails exist, and a team monthly attendance report | 1 slide |
 
 **If something breaks live:** say so, switch to the backup recording, and keep going. Don't debug in front of the panel.
 
@@ -28,7 +28,11 @@
 **Product (PM answers)**
 | Likely question | Answer |
 |---|---|
-| Why cut badges and performance when HR asked for them? | They're not needed for Friday and aren't daily actions. Attendance, leave and WFH being reliable mattered more. Their flows and screens are specified in p2-designs.md, and they're first in the next phase (decision-log #10, #13) |
+| The brief says a small app that works beats a large one. Why build so much? | We didn't start large. P0 (M0–M3) was built slice by slice, each with a gate, and nothing else started until every P0 flow was green (#1, IMPLEMENTATION_MAP). After that there was time before go-live, so the next phase started early: policies (#19), badges (#22), appraisal (#27), expenses. Expenses and badges have feature flags, so if one breaks during onboarding we switch it off, not debug it. Goals (M9) stayed cut |
+| Why not build goals/KPIs too? | Not a daily action, not in the definition of done, and it's the biggest piece left. It's specified in p2-designs.md; appraisal uses one overall rating until then |
+| Why passwords and not OTP or Google sign-in? | Venxr email addresses don't exist yet, so OTP to a Venxr inbox or Google sign-in limited to the Venxr domain can't work today. HR issues a temporary password privately, people choose their own at first sign-in, and HR can reset it. When Venxr emails exist we switch each login's email or add Google sign-in (#33) |
+| Isn't auto check-out tracking people? | Only while they're checked in at the office **and** the app is open; a web app can't do it in the background. It's explained on the consent screen before anyone allows location, and only the check-out point is stored. It exists because forgotten check-outs were the main way the minutes went wrong (#34) |
+| Why is there a salary section? It isn't in the brief | The PE added it; it's logged as #36. HR keeps salary and payslips in one private place, and each person sees only their own, from the 25th to the 5th. _Confirm the reason with HR before the demo_ |
 | Why add regularisation when it was a stretch item? | HR said it's essential, and without it one forgotten check-out makes attendance wrong. It reuses the approval engine, so it cost little (#7) |
 | What happens when a manager is on leave? | Approval goes up the reporting chain, and HR can always act (#3) |
 | What about half days, new joiners and the WFH limit? | Half = 0.5 with first/second half. Joining after the 15th gets half that month. One company-wide WFH limit per month (PRD §6) |
@@ -42,7 +46,7 @@
 | How are roles enforced? | In the database with row-level security, not only by hiding buttons. An employee calling the API directly to approve is refused. There are SQL tests for each role |
 | How does approval know the chain? | `is_in_chain(manager, employee)` walks `manager_id` upward, so it covers direct and indirect reports. It stops on loops |
 | How is the geofence checked? | Distance from the phone's GPS point to the office (haversine formula) ≤ radius, and accuracy ≤ 100 m. The server re-checks, so a modified app can't skip it |
-| What location data do you store? | Lat, long and accuracy at check-in and check-out only, after consent. Visible to the employee, their managers and HR |
+| What location data do you store? | Lat, long and accuracy at check-in and check-out only (auto check-out included), after consent. While checked in at the office with the app open, the phone also watches location to auto check-out after 30 min away, but doesn't store it. Visible to the employee, their managers and HR |
 | Can someone fake GPS? | Yes, with a mock-location app. Detection was a stretch item we cut. Regularisation and manager review are the safeguard |
 | What if the server goes down? | Hosted on Vercel + Supabase free tier. Rollback = promote the last good deployment |
 

@@ -64,7 +64,7 @@ The brief's matrix (§3) is the starting point. Changes are in **bold**, with th
 | **Give HR exec rights, mark the founder** | ✅ | — | — | — | **New row** (decision-log #16). Same rule as HR admin rights |
 | View team attendance and reports | ✅ | ✅ | Own team (direct + indirect) | **Own only** | Employees see their own history so they can spot missed punches |
 | Mark attendance, apply leave / WFH, **regularise own day**, claim expenses | **—** | ✅ | ✅ | ✅ | **Regularisation added** (HR: "essential"). **The super-admin account makes no requests** (decision-log #17); it only approves |
-| Award badges · Run appraisal cycle · Rate reports · Claim expenses · Self-review | as brief | as brief | as brief | as brief | Badges, expenses and **appraisal cycles** are built after go-live (decision-log #22, #27). HR (and HR exec) schedules and closes cycles but **sees progress only, not review content**; the direct manager rates; everyone self-reviews. The matrix applies as built |
+| Award badges · Run appraisal cycle · Rate reports · Claim expenses · Self-review | as brief | as brief | as brief | as brief | Badges, expenses and **appraisal cycles** are built (once P0 was green) (decision-log #22, #27). HR (and HR exec) schedules and closes cycles but **sees progress only, not review content**; the direct manager rates; everyone self-reviews. The matrix applies as built |
 | **1:1 meetings** | — | with own manager / direct reports | with direct reports and own manager | with own manager | **New row** (decision-log #28). Only the two people see a 1:1 |
 
 
@@ -79,7 +79,9 @@ The brief's matrix (§3) is the starting point. Changes are in **bold**, with th
 | P0 | M3 WFH **+ monthly limit** | ✅ must-haves | Part of the definition of done; unlocks remote check-in; reuses M2's request engine. The limit is HR policy |
 | P1 | M7 Org hierarchy | ✅ as a simple reporting tree | The data already exists, so it's cheap, and it makes the approval routing visible |
 | P1 | M6 Policy centre | ✅ built, with six starter policies (decision-log #19) | Low risk; gives the leave, attendance, WFH and expense rules a home |
-| P2 | M4 Badges (✅ built after go-live, with appraisal evidence: decision-log #22), M5 Expenses (✅ built, PDF proof: #31), M8 Appraisal (✅ built: half-yearly cycles, #27), M9 Goals | ❌ Design only (except M4, M5, M8): flows and screens specified in [p2-designs.md](p2-designs.md); Figma hero screens to follow | Not daily or not needed Friday. Expenses add receipts, a finance step and a paid workflow, which is too much to test well. HR is interested in badges and KPI ratings, so they're the first phase after go-live |
+| P2 → built | M4 Badges (with appraisal evidence, decision-log #22), M5 Expenses (PDF proof, #31), M8 Appraisal (half-yearly cycles, #27) | ✅ Built on Fri morning, **after** every P0 flow was green. Expenses and badges have feature flags the super-admin can switch off in Admin; appraisal doesn't yet | Planned as design only (decision-log #1, #10). Once P0 passed its gates there was time left before go-live, so the next phase started early instead of after launch. The P0 rule still applies: if expenses or badges break during onboarding, they're switched off, not debugged live |
+| P2 | M9 Goals / KPIs | ❌ Design only: flows and screens in [p2-designs.md](p2-designs.md) | Not daily and not needed Friday. Appraisal uses one overall rating until goals exist |
+| Extra | Salary and payslips (decision-log #36) | ✅ Built by the PE | Not a brief module. Reason and visibility window to confirm with HR |
 
 ### Explicitly out (with reason)
 | Item | Why it's out |
@@ -132,12 +134,21 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 - As a manager, I see who is in the office, WFH or on leave today.
 - As anyone, I tap **Company today** on Home to see who is in the office, WFH, on leave or not checked in (everyone, or just my team), and every linked person carries a status dot with a legend (decision-log #21, #23).
 
-**M4 Badges (built after go-live)**
+**M5 Expenses (built once P0 was green)**
+- As an employee, I claim an expense with category, amount, date, what it was for and a receipt photo or PDF, and follow it Submitted → Approved → Paid (or Rejected with the reason).
+- As a manager, I approve or reject my reports' claims, with the same routing as leave.
+- As HR, I see all claims filtered by month and status, export them to CSV and mark approved ones paid.
+
+**Salary and payslips (built by the PE, decision-log #36)**
+- As HR, I keep each person's salary and upload their payslips in the Admin console.
+- As an employee, I see my own salary and payslips from the 25th to the 5th of the month.
+
+**M4 Badges (built once P0 was green)**
 - As HR, I create badges in Admin → **Create Badges**.
 - As a manager or HR, I give a badge with a citation from **Award badges**; as an employee I suggest one from **Nominate for badge** (decision-log #26); it shows on the person's profile and in the company-wide feed.
 - As anyone, my badges from the half under review appear in my appraisal as evidence; a manager sees them when opening a report's appraisal (decision-log #22, #27).
 
-**M8 Appraisal (built after go-live)**
+**M8 Appraisal (built once P0 was green)**
 - As HR, I schedule an appraisal cycle for a half of the financial year (H1 Apr–Sep, H2 Oct–Mar) with a review week or month; everyone is notified and sees it on their calendar. I can extend it, close it, and follow who has submitted (decision-log #27).
 - As an employee, I write my self-review (1–5 and a few lines) in the window; I see my manager's rating once HR closes the cycle.
 - As a manager, I review each direct report after their self-review, and I can read the appraisals of everyone below me. Nobody else can.
@@ -178,6 +189,7 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 - A session still open at 23:59 is closed as a **missed punch** worth 0 minutes and flagged for the manager. The employee fixes it with a regularisation.
 - If location permission is denied, the app shows how to turn it on, and check-in stays disabled.
 - Location (lat, long, accuracy) is stored only at check-in and check-out. Consent is recorded in `employees.location_consent_at`.
+- **Auto check-out** (decision-log #34): while an office session is open **and the app is open**, the phone watches location. After 30 minutes outside every office it checks the person out at the time they left, tagged *Auto out*; the server re-checks first. WFH sessions are never auto-closed, and nothing is read while the app is closed.
 
 **Regularisation**
 - The employee picks a past date (up to 14 days back), enters the actual check-in and check-out times and a reason, and submits it. Managers aren't involved (decision-log #15).

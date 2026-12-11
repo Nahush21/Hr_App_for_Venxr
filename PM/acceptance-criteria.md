@@ -12,6 +12,8 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M0-04 | any | When I open a profile, then I see name, photo (or initials), designation, department, manager, joining date | phone |
 | AC-M0-05 | admin | Given a CSV with a duplicate email, unknown manager or reporting loop, when I import it, then the whole file is refused with the row number | unit |
 | AC-M0-06 | admin | HR and super-admin tools live in the **Admin console** (employees and roles, salaries and payslips, leave setup, policies, Create Badges, offices, feature flags). My profile shows only a link to it. There's no "download today's attendance CSV" shortcut (per-date export stays in Team attendance) and no separate "All pending approvals" link (the Home banner and Approvals cover it) | phone |
+| AC-M0-07 | admin | When I open a person's profile and tap **Reset password**, then I see a new temporary password once, to hand over privately, and they must choose their own at next sign-in. HR resets staff; only the super-admin resets the super-admin; nobody resets their own here (decision-log #33) | phone |
+| AC-M0-08 | admin | In Admin → Salaries I record a person's salary and upload payslips. An employee sees only their own, and only from the 25th to the 5th of the month (IST); nobody else's is ever visible to them (decision-log #36) | sql, phone |
 
 ## M1 GPS attendance
 | ID | Role | Given / When / Then | Test |
@@ -19,7 +21,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M1-01 | employee | Given I'm within the office radius and GPS accuracy is ≤ 100 m, when I tap **Check in**, then a session starts and the counter shows `0:00` and ticks every minute (h:mm) | phone |
 | AC-M1-02 | employee | Given I'm outside the radius and have no approved WFH today, when I tap **Check in**, then I see "You're 1.2 km from <office name>" with a **Request WFH** link, and no session is created. A direct insert from outside is also refused | sql, phone |
 | AC-M1-03 | employee | Given accuracy is > 100 m, when I tap **Check in**, then I see "Location isn't precise enough. Move near a window and try again", and no session is created | phone |
-| AC-M1-04 | employee | Given it's my first check-in, when I tap **Check in**, then a consent sheet explains that location is read only when I check in/out and is visible to HR and my managers. **Allow** records `location_consent_at`; **Not now** cancels. It's never shown again after I allow | phone |
+| AC-M1-04 | employee | Given it's my first check-in, when I tap **Check in**, then a consent sheet explains that location is read when I check in or out, and also while I'm checked in at the office with the app open (for auto check-out, AC-M1-29), never while the app is closed, and that it's visible to HR and my managers. **Allow** records `location_consent_at`; **Not now** cancels. It's never shown again after I allow | phone |
 | AC-M1-05 | employee | Given the browser denies location permission, when I tap **Check in**, then I see steps to enable location for my phone (Android/iOS), and check-in is disabled | phone |
 | AC-M1-06 | employee | Given I'm checked in, when I tap **Check out** from anywhere, then the session closes and today's total = sum of all my closed sessions today | unit, phone |
 | AC-M1-07 | employee | Given I've checked out, when I tap **Check in** again in the office, then a new session starts and today's total keeps adding up | phone |
@@ -44,6 +46,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M1-26 | founder | Given HR sends a regularisation, then only the founder and the super-admin are notified and can approve it; another HR or an HR exec can't. The founder sees the request and that day's attendance, but no other HR rights | sql, phone |
 | AC-M1-27 | hr_exec | Given an HR exec's regularisation, then HR and the super-admin get it and another HR exec can't decide or correct it. An HR exec can correct a manager's or employee's day | sql, phone |
 | AC-M1-28 | super_admin | Only I can give or remove HR exec rights and mark the founder (one founder at a time) | sql, phone |
+| AC-M1-29 | employee | Given I'm checked in at the office and the app is open, when the phone has seen me outside every office for 30 minutes, then I'm checked out at the time I left, the session is tagged **Auto out**, and the server re-checks the location first. With the app closed nothing happens; a session still open at 23:59 becomes a missed punch (AC-M1-08). WFH sessions are never auto-closed (decision-log #34) | unit, sql, phone |
 
 ## M2 Leave
 | ID | Role | Given / When / Then | Test |
@@ -90,17 +93,22 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M3-11 | any | When I'm invited to a 1:1, I can **Accept** or **Decline** with a note; the other person is notified. Once accepted it shows on **both** calendars with date and time. Either of us can cancel before it starts, and the other is told | sql, phone |
 | AC-M3-12 | any | Only the two people in a 1:1 see it (not HR, not other managers) | sql |
 
-## M4 Badges (built after go-live, decision-log #22)
+## M4 Badges (built once P0 was green, decision-log #22)
 | ID | Role | Given / When / Then | Test |
 |---|---|---|---|
 | AC-M4-01 | admin | In Admin, the **Create Badges** tab is where I create, edit and switch off badges (name, icon, what it's for). The menu item where badges are given is **Award badges** for HR, HR exec, super-admin and managers, and **Nominate for badge** for employees; the page title matches | phone |
 | AC-M4-02 | manager | When I give a badge with a citation, then it appears in the company-wide feed on Badges and on the person's profile | sql, phone |
 | AC-M4-03 | any | My profile lists every badge I've received, however old (not only the latest 100 in the feed) | sql, phone |
 | AC-M4-04 | any | When I open Appraisal, then my badges from the half under review show as evidence: per-badge totals and each citation. A manager sees the same for anyone below them when opening their appraisal (HR no longer browses everyone's, decision-log #27) | unit, sql, phone |
+| AC-M4-05 | employee | When I nominate a colleague for a badge with a citation, then it isn't public: the colleague's manager and HR are notified, and a manager, HR or the super-admin either awards it (it then appears as in AC-M4-02) or declines it. I can't nominate myself, and only the nominator, the deciders and HR see a nomination | sql, phone |
 
-## M5 Expenses (built after go-live)
+## M5 Expenses (built once P0 was green)
 | ID | Role | Given / When / Then | Test |
 |---|---|---|---|
+| AC-M5-02 | employee | When I submit a claim with category, amount (₹, up to two decimals), date, what it was for and the receipt, then it's **Submitted** and my approver is notified. A future date, a date more than 90 days back, a missing receipt or description, or more than ₹2,00,000 is refused with the reason | sql, phone |
+| AC-M5-03 | manager | The claim goes to the same approver as leave (direct manager; the next one up if they're on leave today; HR always). **Approve** makes it Approved; **Reject** needs a reason. Nobody decides their own claim | sql, phone |
+| AC-M5-04 | admin | When I open **All claims**, I can filter by month and status, **Export CSV**, and **Mark paid** an approved claim; the claimant is notified. Only approved claims can be paid, and someone else has to pay my own | sql, phone |
+| AC-M5-05 | employee | My claim shows a tracker **Submitted → Approved → Paid** (or Rejected with the reason). I can cancel it only while it's still Submitted. Receipts are private to me, my reporting line and HR | sql, phone |
 | AC-M5-01 | employee | When I claim an expense, I can attach the proof as a photo (camera or gallery) or with **Upload PDF** (e-invoice, e-ticket), up to 5 MB. The approver opens the PDF from the claim | phone |
 
 ## M8 Appraisal cycles (built, decision-log #27)
@@ -161,6 +169,13 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | M8 HR opens a cycle; self-review → manager review; each sees own, managers their reports' | M8-01, M8-02, M8-03, M8-04, M8-05 |
 | PM request: 1:1 meetings on both calendars | M3-10, M3-11, M3-12 |
 | PM request: notifications only to the right person; pop-ups that open the detail | M2-23, M2-24, M2-25 |
+| M5 Submit claim: category, amount, date, description, receipt | M5-01, M5-02 |
+| M5 Manager approves, then Admin/Finance marks paid | M5-03, M5-04 |
+| M5 Status tracker Submitted → Approved → Paid / Rejected | M5-05 |
+| M5 Admin view filterable by month and status, CSV | M5-04 |
+| M4 Admin defines badges; managers/admins award with citation; profile + feed | M4-01, M4-02, M4-03 |
+| M4 stretch: peer nominations approved by a manager | M4-05 |
+| M1 stretch: auto check-out | M1-29 |
 | PM request: PDF proof on expenses | M5-01 |
 | M7 Browsable, searchable; tap opens profile | M7-01, M7-02, M7-03 |
 | M6 Upload, browse/search/read, version history | M6-01, M6-02, M6-03, M6-04, M6-05 |

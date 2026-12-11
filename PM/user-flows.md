@@ -9,20 +9,28 @@ Screens have ids (`S-xx`) that match the Figma frame names. Flows reference the 
 
 ## 1. Navigation map
 
-Bottom nav (every role): **Home · Attendance · Requests · People · Me**. This already exists in `src/components/bottom-nav.tsx`.
-Managers, HR and the super-admin see a **Team** section at the bottom of Attendance (decision-log #18), and HR/super-admin see an **Admin** card. Every tab's top right shows **Notifications, then Profile**. Roles are checked on the server as well as hidden in the UI.
+Bottom nav (every role): **Home · Attendance · Requests** (decision-log #35, `src/components/bottom-nav.tsx`). Requests holds Leave, WFH and Expenses. Everything else is in the **menu** (`src/components/sidebar.tsx`), shown by role: Documents, Org chart, Appraisal, 1:1 meetings, Badges (*Award badges* or *Nominate for badge*), People directory, Approvals (approvers), Admin (HR, super-admin), Notifications.
+Managers, HR and the super-admin see a **Team** section at the bottom of Attendance (decision-log #18). Every tab's top right shows **Notifications, then Profile**. Roles are checked on the server as well as hidden in the UI.
 
 ```mermaid
 flowchart TD
   Login[S-01 Sign in: email + password] --> Code[S-02 Set your own password, first time] --> Home[S-03 Home]
   Home --> Att[S-10 Attendance]
   Home --> Req[S-20 Requests]
-  Home --> People[S-40 People / Org]
-  Home --> Me[S-50 Me / profile]
+  Req --> Exp[S-25 Expenses]
+  Home --> Today[S-44 Company today]
+  Home --> Menu[Menu]
+  Menu --> Docs[S-64 Documents]
+  Menu --> Org[S-41 Org chart]
+  Menu --> Appr[S-43 Appraisal]
+  Menu --> OneOne[S-45 1:1 meetings]
+  Menu --> Badges[S-46 Badges]
+  Menu --> People[S-40 People directory]
+  Menu -->|approvers| Approvals[S-31 Approvals]
+  Menu -->|HR, super-admin| Admin[S-60 Admin]
+  Home -->|top right| Notif[S-04 Notifications]
+  Home -->|top right| Me[S-50 Me / profile]
   Att -->|manager, HR| Team[S-30 Team section of Attendance]
-  Home -->|HR, super-admin| Admin[S-60 Admin]
-  Home --> Notif[S-04 Notifications]
-  Home -->|approvers| Approvals[S-31 Approvals]
   Team --> TeamAtt[S-33 Team attendance]
   Team --> Cal[S-34 Team leave calendar]
 ```
@@ -36,20 +44,20 @@ flowchart TD
 | S-03 | Home: today card, pending banner per role (incl. 1:1 invites and reviews due), Company today card, leave balance, month calendar with 1:1s and the appraisal window (tap a date → day panel in view) | all | ✅ built | M1-01, M2-10, M2-18, M2-19, M3-09, M3-11, M8-02 |
 | S-04 | Notifications: my own only, filters (incl. Appraisal & 1:1s), **Pop-up notifications** on/off for this device | all | ✅ built | M2-09, M2-10, M2-23, M2-24, M2-25 |
 | S-05 | Pop-up (system notification) → tap → `/n/<id>` marks it read → the detail page | all | ✅ built | M2-24 |
-| S-10 | Attendance: idle / checked in / done for the day | all | new | M1-01, M1-06, M1-07 |
-| S-11 | Location consent sheet (first time) | all | new | M1-04 |
-| S-12 | Check-in refused: outside fence / low accuracy / permission denied | all | new | M1-02, M1-03, M1-05 |
-| S-13 | My attendance history (last 30 days) | all | new | M1-06, M1-08 |
-| S-20 | Requests: balances + my requests | all | new | M2-02, M2-11 |
-| S-21 | Apply leave form | all | new | M2-03, M2-04, M2-05 |
-| S-22 | Request WFH form | all | new | M3-01 |
-| S-23 | Request detail: status timeline, approver, comment, cancel | all | new | M2-11, M2-12 |
-| S-24 | Regularise a day: date, actual in/out times, reason | all | new | M1-15, M1-16 |
+| S-10 | Attendance: idle / checked in / done for the day | all | ✅ built | M1-01, M1-06, M1-07 |
+| S-11 | Location consent sheet (first time) | all | ✅ built | M1-04 |
+| S-12 | Check-in refused: outside fence / low accuracy / permission denied | all | ✅ built | M1-02, M1-03, M1-05 |
+| S-13 | My attendance history (last 30 days) | all | ✅ built | M1-06, M1-08 |
+| S-20 | Requests: balances + my requests | all | ✅ built | M2-02, M2-11 |
+| S-21 | Apply leave form | all | ✅ built | M2-03, M2-04, M2-05 |
+| S-22 | Request WFH form | all | ✅ built | M3-01 |
+| S-23 | Request detail: status timeline, approver, comment, cancel | all | ✅ built | M2-11, M2-12 |
+| S-24 | Regularise a day: date, actual in/out times, reason | all | ✅ built | M1-15, M1-16 |
 | S-30 | Team section of Attendance (was My team): direct + indirect reports | manager, HR | ✅ built | M1-10 |
-| S-31 | Approvals list (pending first) | manager, HR | new | M2-06, M2-08 |
-| S-32 | Approval detail: approve / reject with comment | manager, HR | new | M2-06, M3-02 |
-| S-33 | Team attendance: date picker, status list, Export CSV | manager, HR | new | M1-10, M1-11, M3-05 |
-| S-34 | Team leave calendar (month) | manager, HR | new | M2-13 |
+| S-31 | Approvals list (pending first) | manager, HR | ✅ built | M2-06, M2-08 |
+| S-32 | Approval detail: approve / reject with comment | manager, HR | ✅ built | M2-06, M3-02 |
+| S-33 | Team attendance: date picker, status list, Export CSV | manager, HR | ✅ built | M1-10, M1-11, M3-05 |
+| S-34 | Team leave calendar (month) | manager, HR | ✅ built | M2-13 |
 | S-40 | People directory + search, presence dots + legend | all | ✅ built | M0-04, M3-08 |
 | S-41 | Org tree (P1), presence dots + legend | all | ✅ built | M7-01 – M7-03, M3-08 |
 | S-42 | Profile: today's status, badges (all), direct reports with dots | all | ✅ built | M0-04, M3-08, M4-03 |
@@ -58,10 +66,16 @@ flowchart TD
 | S-45 | 1:1 meetings: schedule (with, date, time IST, length, agenda), waiting for my answer (accept / decline + note), upcoming (cancel), last 30 days | managers and their direct reports | ✅ built | M3-10 – M3-12 |
 | S-50 | Me: my profile, sign out; HR/super-admin get one link to the Admin console | all | ✅ built | M0-04, M0-06 |
 | S-60 | Admin console: headcounts, roles, offices, employees, salaries, leave setup, policies, Create Badges, feature flags | HR, super-admin | ✅ built | M0-06 |
-| S-61 | Offices: list + geofence editor (several offices) | super-admin | new | M1-13, M1-18 |
+| S-61 | Offices: list + geofence editor (several offices) | super-admin | ✅ built | M1-13, M1-18 |
 | S-62 | Leave & WFH setup: fixed and earned leave types, remove a type, WFH and regularisation limits | HR | ✅ built | M2-01, M2-14, M2-20, M2-21, M3-07 |
-| S-63 | Employees: edit manager / role / deactivate | HR | new (CSV import works now) | M0-05, M7-04 |
+| S-63 | Employees: add, edit manager / role, deactivate, CSV import; Reset password on a profile | HR | ✅ built | M0-05, M0-07, M7-04 |
 | S-64 | Documents: policy list, search, category filter, reader with previous versions; publish / new version / withdraw by HR | all; publish by HR, HR exec, super-admin | ✅ built | M6-01 – M6-05 |
+| S-25 | Expenses (in Requests): my claims with status, + New claim | all except super-admin | ✅ built | M5-02, M5-05 |
+| S-26 | New claim: category, amount, date, description, receipt (Take photo / From gallery / Upload PDF) | all except super-admin | ✅ built | M5-01, M5-02 |
+| S-27 | Claim detail: tracker Submitted → Approved → Paid / Rejected, receipt, approve / reject / cancel / mark paid by role | all | ✅ built | M5-03, M5-05 |
+| S-35 | All claims: filter by month and status, Export CSV, Mark paid | HR, super-admin | ✅ built | M5-04 |
+| S-46 | Badges: company feed, Award badges (managers, HR) or Nominate for badge (employees), nominations to decide | all | ✅ built | M4-01 – M4-05 |
+| S-65 | Salaries and payslips (Admin console and own profile) | HR, super-admin; own only, 25th–5th | ✅ built | M0-08 |
 
 ---
 
@@ -99,12 +113,13 @@ flowchart TD
 ```
 - The check-in button is on Home, so the employee doesn't have to open Attendance first.
 - The server repeats the fence and WFH check, so a hacked phone can't get around it (AC-M1-02).
-- The location is read **once**, at the tap, and never in the background.
+- The location is read at the tap. While an office session is open **and the app is open**, it's also watched for auto check-out (F-E3, decision-log #34). Nothing is read while the app is closed.
 
 ### F-E3 Check-out (1 tap)
 Home or Attendance → **Check out** (works anywhere) → session closes → card shows today's total, e.g. `7:42`.
 - Back in the office after lunch? **Check in** again starts a new session, and the day total keeps adding (AC-M1-07).
-- Forgot to check out → at 23:59 the session closes as **Missed punch**, worth 0 minutes, and is shown in amber on the employee's history and the manager's view, with a **Regularise** link (AC-M1-08). The next morning check-in works normally. The employee fixes the day with F-E8.
+- Left the office without checking out, with the app open → after 30 minutes outside every office the app checks them out at the time they left, tagged **Auto out** (AC-M1-29). WFH sessions are never auto-closed.
+- Forgot to check out (app closed) → at 23:59 the session closes as **Missed punch**, worth 0 minutes, and is shown in amber on the employee's history and the manager's view, with a **Regularise** link (AC-M1-08). The next morning check-in works normally. The employee fixes the day with F-E8.
 
 ### F-E4 Apply leave (≤ 5 fields)
 1. Home quick action **Apply leave** (or Requests → **+ Leave**) → **S-21**.
@@ -148,6 +163,19 @@ HR called this essential in the interview (decision-log #7).
 | Approved full-day leave that day | "You were on leave on 14 Dec." |
 | A regularisation for that date is already pending | "You already have a pending regularisation for 14 Dec." |
 
+### F-E10 Claim an expense (M5)
+**Requests → Expenses (S-25) → New claim (S-26)**: category (Travel, Client meeting, Internet / phone, Other…), amount ₹, date, what it was for, receipt (**Take photo**, **From gallery** or **Upload PDF**, up to 5 MB) → **Submit**. The approver is notified. **S-27** shows *Submitted → Approved → Paid*; it can be cancelled while still Submitted.
+
+| What goes wrong | What the user sees |
+|---|---|
+| Date in the future, or more than 90 days back | Refused with the reason |
+| No receipt or no description | "Attach the receipt photo." / "Say what the expense was for." |
+| Over ₹2,00,000 | "Claims over ₹2,00,000 need HR directly." |
+| Rejected | Notified, with the approver's reason on S-27 |
+
+### F-E11 Nominate a colleague for a badge (M4)
+**Menu → Nominate for badge (S-46)** → colleague → badge → a line on what they did → **Nominate**. It isn't public: their manager and HR are notified, and a manager, HR or the super-admin awards or declines it (AC-M4-05). You can't nominate yourself.
+
 ---
 
 ## 4. Manager flows
@@ -171,11 +199,14 @@ Since decision-log #15, managers don't see or decide regularisations.
 ### F-M2 Who's in today
 **Home → Company today** (S-44) shows counts and faces for everyone, or **My team** (everyone below the manager), and every linked person carries a status dot with a "Today:" legend (AC-M3-08, AC-M3-09). For the detail: **Attendance → Team attendance** (S-30) → *Today*: counts **In office · WFH · On leave · Not checked in**. Tap a count to see the names. Includes direct and indirect reports (AC-M3-05).
 
-### F-M5 1:1 meetings (decision-log #28)
+### F-M7 1:1 meetings (decision-log #28)
 **Menu → 1:1 meetings (S-45)** → **Schedule a 1:1**: pick a direct report (or, as an employee, my manager), date, time, length, agenda → **Send invite**. They're notified (and get a pop-up if on) → they **Accept** or **Decline** with a note → I'm notified. Accepted 1:1s appear on both Home calendars with the time; tapping one in the day panel opens it. Either person can **Cancel** before the start.
 
 ### F-M6 Appraisal review (decision-log #27)
 Notification "X sent their self-review" → **Appraisal (S-43)** opens on that person → read their self-review and badge evidence → pick 1–5, write feedback → **Submit review** (final). The employee sees it once HR closes the cycle.
+
+### F-M8 Approve an expense claim (M5)
+Home banner (*expense claims waiting for you*) or **Approvals** → claim (S-27): amount, category, date, description, receipt → **Approve**, or **Reject** with a reason. Same routing as leave: the direct manager, the next one up if they're on leave today, HR always; never your own (AC-M5-03).
 
 ### F-M3 Team attendance for any date + export
 **S-33** → date picker (defaults to today) → list: name, first check-in, last check-out, minutes, status chip (Missed punch is amber) → **Export CSV** → the file downloads with only this manager's reports (AC-M1-11).
@@ -221,7 +252,13 @@ Same as F-M3, but the list covers everyone and has a department filter. Used for
 **Employee:** notification "Appraisal … reviews run …" → **Appraisal** → rate 1–5 and write a few lines → **Submit self-review** (final). **Pop-ups:** **Notifications → Pop-up notifications → Turn on** → allow in the browser → a test pop-up appears. From then on, tapping any pop-up opens the app on its detail. Signing out stops pop-ups on that device.
 
 ### F-H7 Badges and appraisal evidence (decision-log #22)
-**Admin → Create Badges** → name, icon, what it's for. Managers and HR give badges from **Award badges**; employees suggest one from **Nominate for badge**; each award shows on the person's profile and in the company feed. **Appraisal (S-43)** shows badges from the half under review as evidence: mine, or a report's when a manager opens their appraisal.
+**Admin → Create Badges** → name, icon, what it's for. Managers and HR give badges from **Award badges**; employees suggest one from **Nominate for badge**; each award shows on the person's profile and in the company feed. Managers and HR also see open **nominations** on Badges and award or decline them (F-E11). **Appraisal (S-43)** shows badges from the half under review as evidence: mine, or a report's when a manager opens their appraisal.
+
+### F-H9 Pay expense claims and export (M5)
+Home banner (*approved claims to pay*) or **Requests → Expenses → All claims (S-35)** (the super-admin lands there directly) → filter by month and status → **Mark paid** on an approved claim (the claimant is notified) → **Export CSV** for finance. Only approved claims can be paid, and someone else pays HR's own (AC-M5-04).
+
+### F-H10 Salary and payslips (decision-log #36)
+**Admin console → Salaries** → person → record salary, upload a payslip. The employee sees their own from the 25th to the 5th of the month (AC-M0-08).
 
 ---
 
@@ -241,14 +278,16 @@ A super-admin has every HR right as well (interview: "super admin can edit every
 ```mermaid
 stateDiagram-v2
   [*] --> Pending: employee submits
-  Pending --> Approved: manager in chain / HR
-  Pending --> Rejected: manager in chain / HR (comment required)
+  Pending --> Approved: approver
+  Pending --> Rejected: approver, comment required
   Pending --> Cancelled: employee
   Approved --> [*]
   Rejected --> [*]
   Cancelled --> [*]
 ```
 Every arrow sends a notification: to the approver on submit, and to the employee on approve or reject. On **Pending → Approved**, leave deducts the balance, WFH unlocks remote check-in, and regularisation rewrites that day's attendance.
+
+**Who the approver is:** for leave, WFH and expenses, the direct manager, the next manager up if they're on leave today, and HR always (F-M1). For regularisation, it depends on the person's role, never their manager (F-H6). **Expenses** have one more step after Approved: **Paid**, set by HR (F-H9).
 
 ---
 
