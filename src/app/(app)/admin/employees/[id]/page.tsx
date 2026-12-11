@@ -29,7 +29,7 @@ export default async function EditEmployeePage({
   ]);
   if (!person) notFound();
   const isSelf = person.id === me.id;
-  const isSuperAdmin = me.role === "super_admin";
+  const canManageRoles = can(me.role, "manageRoles");
 
   return (
     <div className="flex flex-col gap-4">
@@ -76,13 +76,13 @@ export default async function EditEmployeePage({
         {person.role === "super_admin" && <Chip>Super-admin account</Chip>}
       </Card>
 
-      {isSuperAdmin && person.role !== "super_admin" && person.active && (
+      {canManageRoles && person.role !== "super_admin" && person.active && (
         <Card className="flex flex-col gap-2">
           <h2 className="flex items-center gap-2 text-sm font-bold text-navy">
             Founder {person.is_founder && <Chip tone="badge">Founder</Chip>}
           </h2>
           <p className="text-sm text-graphite/70">
-            The founder approves and corrects HR&apos;s attendance regularisations, together with you. Only one person can be the founder; marking
+            The founder approves and corrects HR&apos;s attendance regularisations, together with the super-admin. Only one person can be the founder; marking
             someone new removes the mark from the current one.
           </p>
           <form action={setFounder}>

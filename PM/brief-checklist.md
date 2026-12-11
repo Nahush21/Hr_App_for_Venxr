@@ -49,8 +49,8 @@ The brief allows the PM to change the matrix "but must say why". Each difference
 |---|---|---|---|---|---|---|
 | A1 | Four access levels enforced on the server, not only hidden | — | Row-level security and checks inside each database function; the UI only mirrors them | **5** | DB (28 check files) | — |
 | A2 | Managers at several levels; approvals follow the reporting line | — | Any depth of reporting chain; the direct manager decides, the next manager up when they're on leave, HR as fallback; nobody approves themselves; reporting loops refused | **5** | DB | — |
-| A3 | Configure company, office geofences, roles | ✓ · — · — · — | Super-admin only; several offices; only the super-admin grants HR rights | **5** | DB | — |
-| A4 | Add / edit employees and reporting lines | ✓ · ✓ · — · — | Same, plus HR exec. Add, edit, move, deactivate, CSV import | **5** | DB, unit | — |
+| A3 | Configure company, office geofences, roles | ✓ · — · — · — | Offices and feature switches: super-admin only; several offices. **Roles: HR admin as well** (gives or removes HR admin / HR exec rights, marks the founder; decision-log #44) | **4** | DB | Deliberate, logged difference: the brief gives roles to the super-admin only |
+| A4 | Add / edit employees and reporting lines | ✓ · ✓ · — · — | Same, plus HR exec. Add, edit, move, deactivate, CSV import. HR admin has the super-admin's full set, including roles and the founder (decision-log #44); HR exec sets employee/manager only | **5** | DB, unit | — |
 | A5 | Publish policy documents | ✓ · ✓ · — · — | Same, plus HR exec | **5** | DB | — |
 | A6 | Approve leave / WFH / expenses of direct & indirect reports | ✓ · ✓ · ✓ · — | Direct manager first; indirect managers step in only when the direct one is on leave; HR any (decision-log #3) | **4** | DB | Deliberate: one approver per request avoids two managers deciding at once. A 5 would let any manager above decide (brief wording) |
 | A7 | View team attendance and reports | ✓ · ✓ · own team · — | Same; employees see only their own; Company today shares status only (no times or places) | **5** | DB | — |
