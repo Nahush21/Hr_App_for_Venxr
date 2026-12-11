@@ -90,7 +90,7 @@ The living list of everything the brief asks of the Product Manager, with where 
 
 | # | Task | Scope | Status | Score | Evidence / what's missing | Next action | Owner |
 |---|---|---|---|---|---|---|---|
-| 6.1 | Demo script + slides | Must | ✅ | 4 | Script and slides tell "P0 first, then more once green"; regularisation by HR; next phase = M9; names filled | Add launch numbers and feedback after UAT; upload the slides to Drive | PM |
+| 6.1 | Demo script + slides | Must | ✅ | 4 | Script and slides tell "P0 first, then more once green"; regularisation by HR; next phase = M9; names filled | Add launch numbers and feedback after UAT (slides are in Drive) | PM |
 | 6.2 | Q&A prep (incl. the PE's area) | Must | ✅ | 5 | Answers for "why so much?", passwords, auto check-out privacy, salary | — | — |
 | 6.3 | Honest retro | Must | ⏳ | N/A | Template ready | — | Both |
 | 6.4 | AI-use statement + PM walkthrough | Must | ✅ | 4 | Walkthrough answers match today's rules (14 days, HR decides, passwords) | Do the 20-min walkthrough | PM |
@@ -101,7 +101,7 @@ The living list of everything the brief asks of the Product Manager, with where 
 
 | # | Task | Scope | Status | Score | Evidence / what's missing | Next action | Owner |
 |---|---|---|---|---|---|---|---|
-| 7.1 | One repo, one current copy of each doc | Should | ✅ | 4 | All PM work in `venxr_pune/PM/` with an index ([README](README.md)); Drive copies re-uploaded Fri and old duplicates trashed | Upload the slides | PM |
+| 7.1 | One repo, one current copy of each doc | Should | ✅ | 4 | All PM work in `venxr_pune/PM/` with an index ([README](README.md)); Drive copies re-uploaded Fri, old duplicates trashed, slides uploaded | — | — |
 | 7.2 | One working folder per person | Should | 🟡 | 3 | Everyone works in `~/venxr_pune` on `main`; `~/Venxr_App` is a backup only | Stage specific files when two sessions share the folder | PM + PE |
 
 ---
@@ -112,7 +112,7 @@ The living list of everything the brief asks of the Product Manager, with where 
 2. **Chase HR data** (5.4): office coordinates, the real employee sheet, WFH limit. Then run the cleanup and import from the launch plan.
 3. **Run the dry run** (5.5) on two phones before the first wave.
 4. **During UAT, talk to 1–2 more employees** (2.1) and fill the feedback log (5.6).
-5. **Confirm decision #36 (salary) with HR and Harshal** (4.2), and upload `demo-slides.pptx` to Drive.
+5. **Confirm decision #36 (salary) with HR and Harshal** (4.2).
 
 ## Changelog
 
