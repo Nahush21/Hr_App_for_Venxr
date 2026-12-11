@@ -14,7 +14,7 @@ The brief says: *"AI tools are allowed. Use them openly and tell us how. You mus
 
 **What AI did (drafting and production):**
 - Drafted the PRD, acceptance criteria, user flows, decision log, launch plan, how-to-start guide, demo notes and the P2 specs, from the brief, the interview notes and the PE's code.
-- Generated the FigJam diagrams, the PRD as a Figma spec, and the hi-fi screens with a small Venxr component library (colours, fonts, buttons, chips, icons, nav).
+- Generated the FigJam diagrams, the PRD as a Figma spec, and Thursday's hi-fi screens with a small Venxr component library (colours, fonts, buttons, chips, icons, nav). On Friday it captured the built app's screens into Figma (page *Screens · as built*) so the designs match what shipped.
 - Checked the work against the brief and pointed out gaps. Example: the PRD said P2 was "designed" before any design existed; we fixed that.
 
 **How we kept it honest:**
@@ -33,9 +33,9 @@ For each item, open it, read the "say this" line out loud, and make sure you can
 | 3 | PRD access matrix | "We kept the brief's matrix and changed approval routing so a manager on leave doesn't block anyone." | Who approves the founder's leave? → HR. Can HR approve their own? → No, nobody can |
 | 4 | PRD §6 regularisation | "Forgot to check out → if the app was open, auto check-out closes it 30 min after leaving; otherwise the day shows Missed punch → you fix it within 14 days → **HR** approves (not your manager), up to 3 a month." | Why HR, not the manager? → HR owns attendance for payroll (decision-log #15). Who approves HR's own fix? → The founder or the super-admin (#16). Why 0 minutes for a missed punch? → Counting to midnight inflates hours |
 | 5 | PRD §6 proration | "Join on or before the 15th: that month counts full; after: half. 12/yr, joined 20 Jul → 5.5 days." | Work it out live for 3 Mar → 10 months → 10 days |
-| 6 | FigJam check-in diagram | "Consent once → permission → accuracy ≤ 100 m → inside any office? → or approved WFH? → otherwise refused with the distance." | Can someone fake GPS? → Yes; mock-GPS detection was cut; regularisation + manager review are the safeguard |
+| 6 | FigJam check-in diagram | "Consent once → permission → accuracy ≤ 100 m → inside any office? → or approved WFH? → otherwise refused with the distance." | Can someone fake GPS? → Yes; mock-GPS detection was cut; server-side checks, HR review of regularisations and managers seeing team attendance are the safeguards |
 | 7 | Acceptance criteria, e.g. AC-M2-07 | "Each criterion says how it's tested: unit, database, or phone. M2-07 proves an employee can't approve on the server." | What's "on the server"? → Database row-level security, not just hidden buttons |
-| 8 | Figma screens S-03, S-10, S-32 | "Check-in is one tap from Home; approving is three taps; colours always come with a text label." | Why navy/lavender? → Venxr theme, Appendix A; contrast ≥ 4.5:1 |
+| 8 | Figma page *Screens · as built*: Home, Attendance, Approvals | "Check-in is one tap from Home; approving is three taps; colours always come with a text label." | Why navy/lavender? → Venxr theme, Appendix A; contrast ≥ 4.5:1 |
 | 9 | Launch plan §2–§4 | "Go/no-go at 09:30, two friendly users at 10:00, then two full teams. Done by 13:30." | What if HR data isn't ready? → App defaults for leave (Casual 12, Sick 10, Earned 1/30 days), logged; coordinates recorded on site. How do people sign in? → HR hands each a temporary password privately; they choose their own (#33) |
 | 10 | Success metrics (PRD §7) | "Success in a month is 80% daily check-in, all requests in the app, decisions within 24 hours." | How will you measure it? → One SQL query from the PE over the attendance and requests tables |
 | 11 | p2-designs.md | "Goals/KPIs (M9) is specified screen by screen; badges, appraisal and expenses were designed here first and then built, with the differences noted." | What would you build next week? → Goals/KPIs, so appraisal rates each goal instead of one overall rating |
