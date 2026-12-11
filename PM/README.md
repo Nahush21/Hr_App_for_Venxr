@@ -8,6 +8,7 @@ Everything the Product Manager owns for the Venxr People HR app: what we're buil
 
 | File | What it is |
 |---|---|
+| [brief-checklist.md](brief-checklist.md) | **The build checked against the brief**: every module, user and access-level requirement with what's built, a 1–5 rating, how it's proved, and what would make it a 5. Also how to proceed without Venxr emails |
 | [pm-checklist.md](pm-checklist.md) | Every PM task from the brief, with scope, status, a 1–5 score and the next action. Kept up to date |
 | [PRD.md](PRD.md) | Problem, interview findings, users, access matrix, scope (P0/P1/P2) with reasons, user stories, rules and edge cases, success metrics, open questions |
 | [acceptance-criteria.md](acceptance-criteria.md) | Numbered Given/When/Then criteria (`AC-M1-02`…), each with how it's tested, plus a table mapping the brief's must-haves to criteria |

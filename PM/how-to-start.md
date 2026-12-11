@@ -1,6 +1,6 @@
 # Venxr People: how to start
 
-**Venxr People** is our new HR app. Use it to check in at the office, apply for leave or WFH, and see who reports to whom. Setup takes about 3 minutes.
+**Venxr People** is our HR app. Use it to check in at the office, apply for leave or WFH, claim expenses, read policies, see who reports to whom, book 1:1s and do your appraisal. Setup takes about 3 minutes.
 
 **App link:** <https://venxr-people-liart.vercel.app> · **Help:** WhatsApp group *Venxr People help*, or Nahush (PM) / _______ (PE)
 
@@ -16,32 +16,42 @@ Open the link on your **phone**, in **Chrome** (Android) or **Safari** (iPhone).
 You'll get a **Venxr** icon on your home screen. Always open the app from that icon.
 
 ### 2. Sign in (1 minute)
-1. Enter your **Venxr work email** → **Send code**.
-2. Open your email and type the **6-digit code** into the app. Check spam if it doesn't arrive within a minute.
+1. HR gives you the **email address** you're registered with and a **temporary password** (privately, never in a group).
+2. Enter both → **Sign in**. The app then asks you to choose your own password (at least 8 characters).
 
-No password is needed. If it says *"isn't registered"*, message the help group and HR will add you.
+If it says *"isn't registered"*, message the help group and HR will add you. Forgot your password? Ask HR to reset it.
 
-### 3. Check in every day
+### 3. Turn on pop-ups (optional, 30 seconds)
+**Bell (top right) → Pop-up notifications → Turn on** → allow. You'll get a pop-up when a request is decided, someone asks for a 1:1, and so on; tap it to open the details. On an iPhone this works only from the Home Screen icon (step 1).
+
+### 4. Check in every day
 At the office, open the app → **Check in**.
 - The first time, the app explains how it uses your location → tap **Allow**, then allow location when your phone asks.
-- Your location is read **only when you tap Check in or Check out**. It is never tracked in the background.
+- Location is read when you tap **Check in** or **Check out**. While you're checked in at the office **and the app is open**, it also checks where you are, so it can check you out automatically after 30 minutes away. Nothing is read while the app is closed.
 - You'll see a live counter of hours worked. Tap **Check out** when you leave; this works from anywhere.
 
 **Check-in refused?**
-- *"You're 1.2 km from the office"*: you need to be inside the office. Working from home? Request WFH first (step 4).
+- *"You're 1.2 km from the office"*: you need to be inside the office. Working from home? Request WFH first (step 5).
 - *"Location isn't precise enough"*: move near a window and try again.
 - *"Location is blocked"*: follow the steps on screen to allow location for the app.
 
-### 4. Leave and work from home
-**Requests → + Leave** or **+ WFH** → pick dates, full or half day, and a reason → **Submit**.
-- Your balance shows before you submit. Your manager gets the request in the app, and you get a notification when they decide.
-- Once WFH is approved, you can check in from anywhere on those days.
+### 5. Leave, WFH and expenses
+**Requests → Leave**, **WFH** or **Expenses**.
+- **Leave / WFH:** pick dates, full or half day, and a reason → **Submit**. Your balance shows before you submit; your manager decides, and you're notified. Once WFH is approved you can check in from anywhere that day.
+- **Expenses:** category, amount, date, what it was for, and the receipt (**Take photo**, **From gallery** or **Upload PDF**) → **Submit**.
 
-### 5. Forgot to check in or out?
-**Attendance → My history** → the day (shown in amber) → **Regularise** → enter your real in and out times and a reason. Your manager approves it. This works for the last 7 days.
+### 6. Forgot to check in or out?
+**Attendance → My history** → the day (shown in amber) → **Regularise** → your real in and out times and a reason. **HR** approves it. You can fix days from the last **14 days**, up to HR's monthly limit (3 by default).
+
+### 7. Everything else
+- **Home calendar:** tap a date to see that day's hours, leave, 1:1s, appraisal dates, expenses and birthdays.
+- **Company today:** who's in the office, on WFH or on leave.
+- **1:1 meetings (menu):** ask your manager (or, as a manager, a report) for a 1:1; once accepted it's on both calendars.
+- **Appraisal (menu):** when HR opens a review window you're notified; write your self-review there.
+- **Documents:** company policies.
 
 ### For managers
-Home shows **Pending approvals**. Tap a request → **Approve** or **Reject** (a reason is required to reject). **My team** shows who is in the office, on WFH or on leave today, and you can export attendance to CSV.
+The **Home banner** shows what's waiting for you (leave, WFH, expenses, 1:1 invites, reviews to write). Tap a line → **Approve** or **Reject** (a reason is required to reject). **Attendance → Team** shows any day's attendance (with CSV export) and the team leave calendar.
 
 ---
-*Your data stays inside Venxr. We store your location only at check-in and check-out, and it's visible only to you, your managers and HR.*
+*Your data stays inside Venxr. We store your location only at check-in and check-out, and only you, the managers above you and HR can see it.*
