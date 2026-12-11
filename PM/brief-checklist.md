@@ -136,7 +136,7 @@ The brief allows the PM to change the matrix "but must say why". Each difference
 
 | # | Requirement | Built | Rating | Proof | To make it a 5 |
 |---|---|---|---|---|---|
-| M6-1 | Admin uploads PDFs with title, category, effective date | Yes; six starter policies | **5** | DB | — |
+| M6-1 | Admin uploads PDFs with title, category, effective date | Yes; Venxr's official Employee leave and WFH policies are published (the demo set was removed, decision-log #43) | **5** | DB | — |
 | M6-2 | Browse, search, read in-app | List with search and category filter; PDF opens in the app. On iPhone/iPad, where an embedded PDF shows only page 1, a full-width **Open full PDF** button replaces the preview | **5** | code | Confirm on an iPhone |
 | M6-3 | Version history | New upload becomes current; old versions kept; withdraw and restore | **5** | DB | — |
 | M6-S1–S2 | *Stretch:* "I have read this" tracking; AI questions | Not built | **1** | — | Acknowledgement is the useful one |

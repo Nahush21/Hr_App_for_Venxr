@@ -32,7 +32,7 @@ If something is late: we follow up by 18:00. Without (2), we can't launch. Witho
 ## 2. Readiness gate: Fri 09:30, go / no-go
 Everything below must be ✅ before anyone outside the team installs the app.
 - [ ] `npm run check` and `npm run test:db` are green on the deployed commit (PE).
-- [ ] Backup taken (`npm run backup`), then the demo data removed: every `kalenahush+…` demo account deleted (or deactivated) and test check-ins, requests, claims and badges cleared. Starter policies and badges stay.
+- [ ] Backup taken (`npm run backup`), then the demo data removed: every `kalenahush+…` demo account deleted (or deactivated) and test check-ins, requests, claims and badges cleared. Badges stay. Documents already holds only Venxr's official leave and WFH policies (decision-log #43).
 - [ ] Real employees imported (`npm run import:employees -- <file> --dry-run`, then for real). Count matches the HR sheet. No `example.com` or demo rows left. Exactly one active super-admin.
 - [ ] Office geofence(s) set and tested by walking to the building edge with an Android and an iPhone.
 - [ ] Leave quotas and the WFH limit are set. Spot-check one prorated new joiner.

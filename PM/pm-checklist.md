@@ -26,7 +26,7 @@ The living list of everything the brief asks of the Product Manager, with where 
 
 | Area (weight) | Score | Main reason |
 |---|---|---|
-| Prioritisation & scope (25%) | **4.8** | Every scope change is logged (#1–#42); the PRD shows P0 first, then what was built once it was green |
+| Prioritisation & scope (25%) | **4.8** | Every scope change is logged (#1–#43); the PRD shows P0 first, then what was built once it was green |
 | User understanding (20%) | **4.7** | Flows match the build; 2 HR and 2 employees interviewed (brief suggests 3–4 employees) |
 | Design quality (20%) | **4.2** | Figma now holds the as-built screens from the live app; Admin and Documents screens still to capture |
 | Specs & communication (15%) | **3.3** | Criteria now cover everything built; nobody outside the team has reviewed the PM docs yet |
@@ -42,7 +42,7 @@ The living list of everything the brief asks of the Product Manager, with where 
 | 1.1 | P0 scope with reasons | Must | ✅ | 5 | PRD §4 | — | — |
 | 1.2 | PRD: problem, users, scope, stories, metrics, matrix | Must | ✅ | 5 | PRD v1.1: objectives, persona-level research and stories, solution overview, dependency flow, PM/PE ownership, cross-module edge cases; holiday calendar no longer listed as out of scope (#37); auto check-out removal (#40) and Teams links (#41) reflected | — | — |
 | 1.3 | Cut modules designed (M4, M5, M8, M9) | Must | ✅ | 4 | `p2-designs.md`: M4, M5, M8 now built (differences noted); M9 is the live spec. No Figma hero screen for M9 | Figma hero screen for M9 if time allows | Claude |
-| 1.4 | Scope changes logged when reality changes | Must | ✅ | 5 | Decisions #1–#42, incl. password sign-in (#33), auto check-out (#34, removed after UAT in #40), 3 tabs + menu (#35), salary (#36), Teams links on 1:1s (#41) | Confirm #36's reason with HR | PM |
+| 1.4 | Scope changes logged when reality changes | Must | ✅ | 5 | Decisions #1–#43, incl. password sign-in (#33), auto check-out (#34, removed after UAT in #40), 3 tabs + menu (#35), salary (#36), Teams links on 1:1s (#41) | Confirm #36's reason with HR | PM |
 | 1.5 | Access matrix changes explained | Must | ✅ | 5 | PRD §3 table | Add "single super-admin" (`0010`) if it changes the matrix | PM |
 | 1.6 | Plan for slipping (cut order) | Should | ✅ | 5 | Launch plan §2, used in the PE's implementation map | — | — |
 
@@ -83,7 +83,7 @@ The living list of everything the brief asks of the Product Manager, with where 
 | 5.3 | One-page how-to-start guide | Must | ✅ | 5 | Password sign-in, pop-ups, auto check-out wording, expenses; PM and PE named | — | — |
 | 5.4 | Real HR data (office, reporting lines, quotas, WFH limit) | Must | 🟡 | 2 | Not confirmed | Chase HR first thing Friday | PM |
 | 5.5 | Build ready for the dry run (S0–S7) | Must | 🟡 | 4 | S0–S7 committed (team views + CSV in `8954842`). The PE's progress tracker is empty, so no gate is confirmed on phones | Ask the PE to fill the tracker; PM runs DR-01…16 at 08:00 | PE + PM |
-| 5.6 | UAT with employees + feedback | Must | ⏳ | N/A | Friday 10:00–13:30 | — | PM |
+| 5.6 | UAT with employees + feedback | Must | 🟡 | 3 | First session held: one employee's three points logged (launch plan §6, UAT plan §9.2); two fixed the same day (#40, #41). No scenario results, named testers or manager yet | Run UAT-001…026 with named testers incl. one manager; record results in UAT plan §9 | PM |
 | 5.7 | ≥10 users, ≥2 teams, GPS check-in, 1 approved request | Must | ⏳ | N/A | Friday | — | PM + PE |
 
 ## 6. Demo, retro & ground rules
@@ -124,5 +124,5 @@ The living list of everything the brief asks of the Product Manager, with where 
 | Thu 10 Dec, 21:45 | Re-rated after moving to `venxr_pune`: build added password sign-in, auto check-out, 3-tab nav, org chart; PM docs now out of date in those places | ≈ 3.4 |
 | Thu 10 Dec, 22:00 | All PM files moved from `docs/product/` to `PM/`, with a README index of repo, Drive and Figma items | ≈ 3.4 |
 | Fri 11 Dec, morning | Docs brought up to the build: decisions #34–#36; PRD scope and stories; criteria for password reset, salary, auto check-out, nominations and expenses; flows (3 tabs + menu, expenses, nominations); launch plan (passwords, cleanup, dry run); demo script, Q&A and slides; P2 designs reframed around M9; AI walkthrough; consent wording. Still open: Figma/FigJam, employee interviews, mentor review, UAT | ≈ 3.9 |
-| Fri 11 Dec, afternoon | PRD v1.1 from the review: objectives, persona research (manager needs marked unvalidated), solution overview, dependency flow, PM/PE ownership, persona stories, cross-module edge cases; holiday calendar corrected as built (#37). UAT plan added as `PM/uat-plan.md`: 26 scenarios covering every AC, aligned with #40–#41, seeded with the UAT feedback, and traced to the evaluation scorecard. Brief checklist re-rated for #40 (M1-6 → 5, auto check-out → removed) and the PE's Google sign-in for `@venxr.tech` (#42, AC-M0-10; M0-1 → 4). Drive copies not yet re-uploaded | ≈ 4.3 |
+| Fri 11 Dec, afternoon | PRD v1.1 from the review: objectives, persona research (manager needs marked unvalidated), solution overview, dependency flow, PM/PE ownership, persona stories, cross-module edge cases; holiday calendar corrected as built (#37). UAT plan added as `PM/uat-plan.md`: 26 scenarios covering every AC, aligned with #40–#41, seeded with the UAT feedback, and traced to the evaluation scorecard. Brief checklist re-rated for #40 (M1-6 → 5, auto check-out → removed) and the PE's Google sign-in for `@venxr.tech` (#42, AC-M0-10; M0-1 → 4). Later: real leave and WFH policies replace the demo set (#43) across PRD, brief checklist, launch plan and UAT-018. Drive copies not yet re-uploaded | ≈ 4.3 |
 | Fri 11 Dec, late morning | Names filled (team Nahush Kale & Harshal Nimje, PE Harshal Nimje, mentor Rakshit); interviews recorded as 2 HR + 2 employees; Figma "Screens · as built" page with 12 captured screens; FigJam flows updated; all PM docs re-uploaded to Drive | ≈ 4.2 |
