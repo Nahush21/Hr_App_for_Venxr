@@ -82,16 +82,49 @@ function isRealDate(value: string): boolean {
  * exist (in the sheet or in `existingEmails`), no reporting cycles.
  * A blank role becomes "manager" if someone reports to the person, else "employee".
  */
+/** Heading names accepted for each column, compared ignoring case, spaces and underscores. */
+export const COLUMN_ALIASES: Record<(typeof CSV_COLUMNS)[number], string[]> = {
+  email: ["email", "email id", "email address", "work email", "e-mail", "mail id", "official email"],
+  full_name: ["full_name", "full name", "name", "employee name", "employee details", "employee"],
+  designation: ["designation", "title", "job title", "role title", "position"],
+  department: ["department", "depatment", "dept", "team"],
+  manager_email: ["manager_email", "manager email", "manager", "reporting manager", "reports to", "reporting to"],
+  role: ["role", "app role", "access"],
+  joining_date: ["joining_date", "joining date", "date of joining", "doj", "start date"],
+  phone: ["phone", "phone number", "mobile", "mobile number", "contact number"],
+};
+
+const normalise = (h: string) => h.trim().toLowerCase().replace(/[_\s]+/g, " ");
+const ALIAS_TO_COLUMN = new Map(
+  Object.entries(COLUMN_ALIASES).flatMap(([col, names]) => names.map((n) => [normalise(n), col] as const)),
+);
+
+/** The app column a sheet heading stands for, or the heading itself if it isn't one we know. */
+export function columnFor(heading: string): string {
+  return ALIAS_TO_COLUMN.get(normalise(heading)) ?? normalise(heading);
+}
+
 export function parseEmployeesCsv(text: string, existingEmails: string[] = []): ParseResult {
   const errors: string[] = [];
+  if (text.startsWith("PK")) {
+    return { rows: [], errors: ["That's an Excel file. In Excel use File → Save As → CSV (comma delimited), then upload the .csv."] };
+  }
   const records = readCsv(text.replace(/^﻿/, ""));
   if (records.length === 0) return { rows: [], errors: ["The file is empty"] };
 
-  const header = records[0].map((h) => h.trim().toLowerCase());
-  for (const col of ["email", "full_name"]) {
-    if (!header.includes(col)) errors.push(`Missing required column "${col}"`);
+  // HR's own sheets often have a title row above the headings: use the first row that names both.
+  const headerAt = records.slice(0, 10).findIndex((r) => {
+    const h = r.map(columnFor);
+    return h.includes("email") && h.includes("full_name");
+  });
+  if (headerAt === -1) {
+    const h = records[0].map(columnFor);
+    for (const col of ["email", "full_name"] as const) {
+      if (!h.includes(col)) errors.push(`Missing required column "${col}" (e.g. "${COLUMN_ALIASES[col][1]}")`);
+    }
+    return { rows: [], errors };
   }
-  if (errors.length) return { rows: [], errors };
+  const header = records[headerAt].map(columnFor);
 
   const col = (r: string[], name: string) => {
     const i = header.indexOf(name);
@@ -103,8 +136,8 @@ export function parseEmployeesCsv(text: string, existingEmails: string[] = []): 
   const explicitRole = new Set<string>();
   const seen = new Set<string>();
 
-  records.slice(1).forEach((r, idx) => {
-    const line = idx + 2;
+  records.slice(headerAt + 1).forEach((r, idx) => {
+    const line = headerAt + idx + 2;
     const email = col(r, "email")?.toLowerCase() ?? null;
     const fullName = col(r, "full_name");
     const managerEmail = col(r, "manager_email")?.toLowerCase() ?? null;
@@ -118,7 +151,7 @@ export function parseEmployeesCsv(text: string, existingEmails: string[] = []): 
     if (seen.has(email)) errors.push(`Line ${line}: duplicate email ${email}`);
     seen.add(email);
     if (!fullName) errors.push(`Line ${line}: missing full_name`);
-    if (managerEmail && !EMAIL_RE.test(managerEmail)) {
+    if (managerEmail?.includes("@") && !EMAIL_RE.test(managerEmail)) {
       errors.push(`Line ${line}: invalid manager_email ${managerEmail}`);
     }
     if (managerEmail === email) errors.push(`Line ${line}: ${email} cannot be their own manager`);
@@ -141,6 +174,24 @@ export function parseEmployeesCsv(text: string, existingEmails: string[] = []): 
       phone: col(r, "phone"),
     });
   });
+
+  // A manager given by name (no "@") is looked up among the people in the sheet.
+  const emailByName = new Map<string, string | null>();
+  for (const r of rows) {
+    const key = r.full_name.trim().toLowerCase().replace(/\s+/g, " ");
+    emailByName.set(key, emailByName.has(key) ? null : r.email); // null: two people share the name
+  }
+  for (const row of rows) {
+    if (!row.manager_email || row.manager_email.includes("@")) continue;
+    const found = emailByName.get(row.manager_email.trim().replace(/\s+/g, " "));
+    if (found) {
+      row.manager_email = found;
+      if (found === row.email) errors.push(`${row.email} cannot be their own manager`);
+    } else {
+      errors.push(`${row.email}: manager "${row.manager_email}" ${found === null ? "matches two people" : "isn't in the sheet"}. Use their email instead`);
+      row.manager_email = null;
+    }
+  }
 
   const known = new Set([...seen, ...existingEmails.map((e) => e.toLowerCase())]);
   for (const row of rows) {

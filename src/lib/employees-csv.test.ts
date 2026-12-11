@@ -39,9 +39,37 @@ describe("parseEmployeesCsv", () => {
   });
 
   it("reports missing required columns", () => {
-    expect(parseEmployeesCsv("name,email\nx,y@venxr.com").errors).toEqual([
-      'Missing required column "full_name"',
+    expect(parseEmployeesCsv("surname,email\nx,y@venxr.com").errors).toEqual([
+      'Missing required column "full_name" (e.g. "full name")',
     ]);
+  });
+
+  it("reads HR's own sheet: a title row, other heading names, extra columns", () => {
+    const csv = [
+      "Employee Directory,,,,,,",
+      "Employee Details,Email ID,Designation,Employment Status,Employment Type,manager ,Depatment",
+      "Asha Rao,ASHA@venxr.tech,Founder,Confirmed,Active,,Leadership",
+      "Ravi K,ravi@venxr.tech,Team Lead,Confirmed,Active,asha rao,Engineering",
+      "Mina S,mina@venxr.tech,Developer,Probation,Active,ravi@venxr.tech,",
+    ].join("\n");
+    const { rows, errors } = parseEmployeesCsv(csv);
+    expect(errors).toEqual([]);
+    expect(rows.map((r) => [r.email, r.full_name, r.department, r.manager_email, r.role])).toEqual([
+      ["asha@venxr.tech", "Asha Rao", "Leadership", null, "manager"],
+      ["ravi@venxr.tech", "Ravi K", "Engineering", "asha@venxr.tech", "manager"],
+      ["mina@venxr.tech", "Mina S", null, "ravi@venxr.tech", "employee"],
+    ]);
+  });
+
+  it("names the line and the problem when a manager given by name can't be found", () => {
+    const csv = ["Name,Email ID,Reporting Manager", "A,a@venxr.tech,Nobody Here", "B,b@venxr.tech,", "B,b2@venxr.tech,"].join("\n");
+    expect(parseEmployeesCsv(csv).errors).toEqual([`a@venxr.tech: manager "nobody here" isn't in the sheet. Use their email instead`]);
+    const twins = ["Name,Email,Manager", "B,b@venxr.tech,", "B,b2@venxr.tech,", "C,c@venxr.tech,b"].join("\n");
+    expect(parseEmployeesCsv(twins).errors).toEqual([`c@venxr.tech: manager "b" matches two people. Use their email instead`]);
+  });
+
+  it("says plainly when an Excel file is uploaded instead of a CSV", () => {
+    expect(parseEmployeesCsv("PK\u0003\u0004binary").errors[0]).toMatch(/Excel file/);
   });
 
   it("flags bad emails, duplicates, unknown managers, bad roles and dates", () => {
