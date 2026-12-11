@@ -20,6 +20,14 @@ declare
   -- Monday of next week, so the five weekdays are all in the future.
   mon date := d + (8 - extract(isodow from d)::integer);
 begin
+  -- Real people book leave and WFH, so use the first week nobody has a live request in;
+  -- save_holiday() reports how many are booked on the day, and the checks expect 0.
+  for i in 1..52 loop
+    exit when not exists (
+      select 1 from public.request_days rd join public.requests r on r.id = rd.request_id
+       where rd.day between mon and mon + 6 and r.kind in ('leave', 'wfh') and r.status in ('pending', 'approved'));
+    mon := mon + 7;
+  end loop;
   delete from public.appraisal_cycles where fy_start = fy and half = h;
   delete from public.holidays where day between mon and mon + 6;
   perform set_config('hp.fy', fy::text, false);
