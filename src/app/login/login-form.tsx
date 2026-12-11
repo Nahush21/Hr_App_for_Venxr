@@ -1,10 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Eye, EyeOff, Lock, Mail, Users } from "lucide-react";
-import { ALLOWED_GOOGLE_DOMAIN } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/client";
 
 const PILL_INPUT =
@@ -20,29 +19,26 @@ export function LoginForm({ initialError = null }: { initialError?: string | nul
   const [googleBusy, setGoogleBusy] = useState(false);
   const [error, setError] = useState<string | null>(initialError);
 
-  async function signInWithGoogle() {
-    setGoogleBusy(true);
-    setError(null);
-    const supabase = createClient();
-    const { error: oauthError } = await supabase.auth.signInWithOAuth({
-      provider: "google",
-      options: {
-        redirectTo: `${window.location.origin}/auth/callback`,
-        queryParams: {
-          hd: ALLOWED_GOOGLE_DOMAIN,
-          prompt: "select_account",
-        },
-      },
-    });
-    if (oauthError) {
+  // In the installed Android app, Google sign-in finishes in a Chrome window that
+  // shares this app's cookies. When the user comes back, reset the button and, if
+  // they are now signed in, go straight into the app.
+  useEffect(() => {
+    async function onReturn() {
+      if (document.visibilityState !== "visible") return;
       setGoogleBusy(false);
-      setError(
-        /not enabled|unsupported provider/i.test(oauthError.message)
-          ? "Google sign-in isn't enabled in Supabase Auth yet. Enable Google under Authentication → Providers."
-          : oauthError.message || "Could not start Google sign-in.",
-      );
+      const { data } = await createClient().auth.getSession();
+      if (data.session) {
+        router.replace("/");
+        router.refresh();
+      }
     }
-  }
+    document.addEventListener("visibilitychange", onReturn);
+    window.addEventListener("pageshow", onReturn);
+    return () => {
+      document.removeEventListener("visibilitychange", onReturn);
+      window.removeEventListener("pageshow", onReturn);
+    };
+  }, [router]);
 
   async function signIn(e: React.FormEvent) {
     e.preventDefault();
@@ -138,15 +134,19 @@ export function LoginForm({ initialError = null }: { initialError?: string | nul
 
           {/* White elevated sign-in card */}
           <section className="mt-6 rounded-[1.75rem] bg-white p-6 shadow-[0_14px_40px_-14px_rgba(5,5,69,0.12)] ring-1 ring-white sm:p-7">
-            <button
-              type="button"
-              onClick={signInWithGoogle}
-              disabled={busy || googleBusy}
-              className="flex h-12 w-full items-center justify-center gap-2.5 rounded-full border border-periwinkle bg-white px-5 font-heading text-sm font-bold text-navy shadow-xs transition-all hover:border-navy/40 hover:bg-arctic active:scale-[0.985] disabled:cursor-not-allowed disabled:opacity-60"
+            {/* A plain link (not a script redirect) so the installed Android app opens Google reliably. */}
+            <a
+              href="/auth/google"
+              onClick={() => {
+                setError(null);
+                setGoogleBusy(true);
+              }}
+              aria-disabled={busy || googleBusy}
+              className={`flex h-12 w-full items-center justify-center gap-2.5 rounded-full border border-periwinkle bg-white px-5 font-heading text-sm font-bold text-navy shadow-xs transition-all hover:border-navy/40 hover:bg-arctic active:scale-[0.985] ${busy ? "pointer-events-none opacity-60" : ""}`}
             >
               <GoogleMark />
               <span>{googleBusy ? "Redirecting to Google…" : "Continue with Google"}</span>
-            </button>
+            </a>
 
             <div className="my-5 flex items-center gap-3 text-[11px] font-semibold uppercase tracking-wider text-graphite/45">
               <span className="h-px flex-1 bg-lavender" aria-hidden />
