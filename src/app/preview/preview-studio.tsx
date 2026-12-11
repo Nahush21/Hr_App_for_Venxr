@@ -439,7 +439,7 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
             <Users className="size-3" /> HR Platform
           </span>
           <h2 className="mt-3 font-heading text-2xl font-bold text-navy">Sign in</h2>
-          <p className="mt-1 text-xs text-graphite/75">Use your @venxr.tech Google account or HR email.</p>
+          <p className="mt-1 text-xs text-graphite/75">Use your @venxr.tech or @venxr.io Google account or HR email.</p>
           <div className="mt-4 flex flex-col gap-3 rounded-[1.5rem] bg-white p-5 shadow-venxr">
             <div className="flex h-10 items-center justify-center gap-2 rounded-full border border-periwinkle bg-white px-4 text-xs font-bold text-navy">
               <span className="font-extrabold text-[#4285F4]">G</span>

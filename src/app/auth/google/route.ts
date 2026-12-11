@@ -1,5 +1,4 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { ALLOWED_GOOGLE_DOMAIN } from "@/lib/auth";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -15,7 +14,9 @@ export async function GET(request: NextRequest) {
     options: {
       redirectTo: `${origin}/auth/callback`,
       skipBrowserRedirect: true,
-      queryParams: { hd: ALLOWED_GOOGLE_DOMAIN, prompt: "select_account" },
+      // hd takes a single domain; "*" shows only company (Workspace) accounts, so both
+      // @venxr.tech and @venxr.io appear. The domain itself is checked on the server.
+      queryParams: { hd: "*", prompt: "select_account" },
     },
   });
 

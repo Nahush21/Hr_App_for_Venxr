@@ -1,11 +1,20 @@
 import { describe, expect, it } from "vitest";
-import { ALLOWED_GOOGLE_DOMAIN, isAllowedGoogleDomain, isGoogleAuthClaims, oauthErrorMessage } from "./auth";
+import { ALLOWED_GOOGLE_DOMAINS, isAllowedGoogleDomain, isGoogleAuthClaims, oauthErrorMessage } from "./auth";
 
 describe("isAllowedGoogleDomain", () => {
-  it("accepts @venxr.tech emails case-insensitively", () => {
-    expect(ALLOWED_GOOGLE_DOMAIN).toBe("venxr.tech");
+  it("accepts @venxr.tech and @venxr.io emails case-insensitively", () => {
+    expect(ALLOWED_GOOGLE_DOMAINS).toEqual(["venxr.tech", "venxr.io"]);
     expect(isAllowedGoogleDomain("harshal@venxr.tech")).toBe(true);
     expect(isAllowedGoogleDomain("  Neha.Joshi@VENXR.TECH ")).toBe(true);
+    expect(isAllowedGoogleDomain("harshal@venxr.io")).toBe(true);
+    expect(isAllowedGoogleDomain("Neha@VENXR.IO")).toBe(true);
+  });
+
+  it("rejects look-alikes of venxr.io", () => {
+    expect(isAllowedGoogleDomain("a@evil-venxr.io")).toBe(false);
+    expect(isAllowedGoogleDomain("a@venxr.io.com")).toBe(false);
+    expect(isAllowedGoogleDomain("a@vexr.io")).toBe(false);
+    expect(isAllowedGoogleDomain("a@sub.venxr.io")).toBe(false);
   });
 
   it("rejects personal, subdomain-spoofed, or malformed emails", () => {
@@ -30,7 +39,7 @@ describe("isGoogleAuthClaims", () => {
 
 describe("oauthErrorMessage", () => {
   it("maps domain, registration, and provider errors cleanly", () => {
-    expect(oauthErrorMessage("domain")).toContain("@venxr.tech");
+    expect(oauthErrorMessage("domain")).toBe("Only @venxr.tech or @venxr.io Google accounts can sign in.");
     expect(oauthErrorMessage("not_registered")).toContain("Ask HR");
     expect(oauthErrorMessage("oauth", "Email x is not registered with Venxr People")).toContain("Ask HR");
     expect(oauthErrorMessage("provider_disabled")).toContain("Supabase");
