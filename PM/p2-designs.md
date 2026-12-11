@@ -1,14 +1,18 @@
-# P2 designs (not in Friday's build)
+# P2 designs
 
 The brief says P2 modules should be designed even if they aren't built. This doc is that design: for each module, who uses it, the flow, the screens with their contents, and the rules. It reuses the P0 building blocks (request/approval engine, notifications, reporting chain, Venxr components), so building any of these later is mostly new screens, not new plumbing.
 
-Order to build after go-live, based on the interview: **M4 Badges → M9 Goals/KPIs → M8 Appraisal → M5 Expenses** (decision-log #10).
+**Status (Fri 11 Dec):** this was written on Thursday, when all four modules were cut. Once every P0 flow was green on Friday morning, **M4 Badges, M8 Appraisal and M5 Expenses were built** (decision-log #22, #27, #31; criteria AC-M4, AC-M8, AC-M5). For those three, the built app and the [acceptance criteria](acceptance-criteria.md) are the source; the sections below are kept as the original design, with a note on where the build differs. **M9 Goals/KPIs is the one module still design only**, and its section below is the live spec.
+
+The planned order was **M4 Badges → M9 Goals/KPIs → M8 Appraisal → M5 Expenses** (decision-log #10). Appraisal went ahead of goals, with one overall rating instead of per-goal ratings, so it didn't wait for M9.
 
 Screen ids continue the numbering in [user-flows.md](user-flows.md).
 
 ---
 
 ## M4 Badges (recognition)
+
+> **Built** (decision-log #22, #26; AC-M4-01 – M4-05). Differences from this design: a nomination can be decided by any manager, HR or the super-admin (the nominee's manager and HR are notified), not only the nominee's manager; citations go up to 300 characters; the screen is one Badges page (S-46) with Create Badges in Admin. The once-a-month rule is built as "the same badge for the same person, once a month".
 
 **Why:** HR asked for badges "with a description, linked to roles and performance; maybe rewards". Cheap, visible and good for adoption, because everyone sees the feed.
 
@@ -36,6 +40,8 @@ Screen ids continue the numbering in [user-flows.md](user-flows.md).
 
 ## M9 Goals / KPIs (performance management)
 
+> **Not built: this is the live spec** for the next phase. When it's built, appraisal (M8) changes from one overall rating to a rating per agreed goal.
+
 **Why:** HR: "manager and employee decide KPIs, with a rating scale and a comment."
 
 **Roles:** employee drafts goals, manager agrees them, both update progress, manager rates.
@@ -60,6 +66,8 @@ Screen ids continue the numbering in [user-flows.md](user-flows.md).
 
 ## M8 Appraisal cycle
 
+> **Built** (decision-log #27; AC-M8-01 – M8-05). Differences from this design: cycles are **half-yearly on India's financial year** (H1 Apr–Sep, H2 Oct–Mar) with a review window of up to 31 days; participants are everyone active (not chosen by department); **one overall 1–5 rating** with a comment, because goals (M9) don't exist yet; HR sees progress only, never the content.
+
 **Why:** brief must-have for M8. Uses M9 goals as its content.
 
 **Roles:** HR creates, opens and closes a cycle. Employee writes a self-review. Manager reviews and rates. Each person sees only their own appraisal; managers also see their reports'.
@@ -83,6 +91,8 @@ Screen ids continue the numbering in [user-flows.md](user-flows.md).
 ---
 
 ## M5 Expense claims
+
+> **Built** (decision-log #31; AC-M5-01 – M5-05). Differences from this design: the receipt is always required (photo or PDF, up to 5 MB), not only above ₹500; claims must be within 90 days and at most ₹2,00,000; a rejected claim is resubmitted as a new claim; a claim can be cancelled while still Submitted.
 
 **Why:** brief must-have for M5. Cut from Friday because it adds a receipt photo, a finance step and a paid state, which means more to test (decision-log #1).
 

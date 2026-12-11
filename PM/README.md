@@ -39,6 +39,6 @@ The files in this folder are the source. The Drive docs are copies, re-uploaded 
 
 ## How PM changes get here
 
-1. Edit on the `nahush1_pm` branch.
-2. Merge into `main` (only files under `PM/` change, so it never touches the PE's code).
+1. Edit and commit on `main` (the `nahush1_pm` branch is no longer used). Stage only files under `PM/`, so a PM commit never touches the PE's code.
+2. Re-upload the changed docs to the Drive folder so the mentor's copies match.
 3. Update the [PM checklist](pm-checklist.md) and its changelog.

@@ -54,4 +54,4 @@ At the office, open the app → **Check in**.
 The **Home banner** shows what's waiting for you (leave, WFH, expenses, 1:1 invites, reviews to write). Tap a line → **Approve** or **Reject** (a reason is required to reject). **Attendance → Team** shows any day's attendance (with CSV export) and the team leave calendar.
 
 ---
-*Your data stays inside Venxr. We store your location only at check-in and check-out, and only you, the managers above you and HR can see it.*
+*Your data stays inside Venxr. We store your location only when you check in and check out (including an automatic check-out), and only you, the managers above you and HR can see it.*

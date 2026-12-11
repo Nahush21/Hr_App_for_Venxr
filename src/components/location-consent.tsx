@@ -84,7 +84,7 @@ export function LocationConsentCard({ consentAt }: { consentAt: string | null })
       </div>
       <p className="mt-2 text-xs leading-relaxed text-graphite/65">
         {consentAt
-          ? `Allowed on ${formatDate(consentAt)}. Location is read only when you check in or out.`
+          ? `Allowed on ${formatDate(consentAt)}. Location is read when you check in or out, and while you're checked in at the office with the app open (for auto check-out). Never while the app is closed.`
           : "You'll be asked for location permission the first time you check in."}
       </p>
       <div className="mt-4">

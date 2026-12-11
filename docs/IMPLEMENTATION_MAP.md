@@ -1,6 +1,6 @@
 # Feature implementation map
 
-Source of truth for **what** is built: [PRD](product/PRD.md), [acceptance criteria](product/acceptance-criteria.md), [decision log](product/decision-log.md).
+Source of truth for **what** is built: [PRD](../PM/PRD.md), [acceptance criteria](../PM/acceptance-criteria.md), [decision log](../PM/decision-log.md).
 This map covers **in what order, how each slice is proved, and when it's cut**. How to run the tests: [TESTING.md](TESTING.md).
 
 ## The rules

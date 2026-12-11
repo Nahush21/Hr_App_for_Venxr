@@ -54,7 +54,7 @@ Test as four accounts: super-admin, HR admin, manager, employee.
 - [ ] Install: Android Chrome shows "Install app". On iOS, Safari → Share → Add to Home Screen. Both show the Venxr icon.
 
 ### Later slices
-Each slice's SQL checks, unit tests and phone checks are listed in the [implementation map](IMPLEMENTATION_MAP.md), tied to the AC ids in [acceptance-criteria.md](product/acceptance-criteria.md). The full end-to-end run is the launch plan's dry run ([launch-plan.md §3](product/launch-plan.md)).
+Each slice's SQL checks, unit tests and phone checks are listed in the [implementation map](IMPLEMENTATION_MAP.md), tied to the AC ids in [acceptance-criteria.md](../PM/acceptance-criteria.md). The full end-to-end run is the launch plan's dry run ([launch-plan.md §3](../PM/launch-plan.md)).
 
 ## Before go-live (Fri, by 12:00)
 
