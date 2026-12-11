@@ -300,7 +300,7 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 - As HR (or HR exec, super-admin), I upload a PDF with title, category, summary and effective date. A new upload replaces the current version and keeps the old one.
 - As an employee, I browse, search and filter policies by category, and read them in the app (or full screen).
 - As HR, I withdraw a policy (hidden from employees, history kept) and can publish it again.
-- Starter policies: Leave, Attendance and regularisation, Work from home, Expense reimbursement, Code of conduct, Employee handbook (`npm run policies:seed`). HR reviews them and uploads new versions as needed.
+- Published policies: Venxr's official Employee leave policy and Work from home (WFH) policy (the demo starter set was removed). Employees can only read them; HR uploads new versions as needed.
 
 ## 6. Rules and edge cases
 **Approval routing**

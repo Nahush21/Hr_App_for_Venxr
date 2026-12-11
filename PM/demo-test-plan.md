@@ -31,7 +31,7 @@ Two teams (Engineering, Product), three management levels, and every role:
 2. **Feature flags** (as Super Admin): Admin → Feature flags → switch **all** on. Without this, everyone except the super-admin sees the modules as switched off.
 3. **A test office at home** (as Super Admin, on your phone at home): Admin → Offices → **Add office** → *Use my current location* → name it **"TEST – home"**, radius 150 m. Delete it before go-live.
 4. **Roles** (as Super Admin): Admin → Employees → Aarav → **Mark as founder** → Save. Tanvi → role **HR exec** → Save.
-5. **Policies:** `npm run policies:seed` if Documents is empty.
+5. **Policies:** Documents should list the two real Venxr policies (Employee leave policy, Work from home (WFH) policy). If one is missing, ask HR for the PDF and publish it from Documents → New policy.
 6. **Birthday test:** as Meera, edit Rohan → date of birth = today's date (any year).
 7. **Pop-ups** (optional): the keys step from the README (`set_push_keys`).
 

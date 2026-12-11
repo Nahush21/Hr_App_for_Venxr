@@ -143,7 +143,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M6-02 | admin | When I upload a new version of an existing policy, then it becomes current and the old version stays under "Previous versions" | phone |
 | AC-M6-03 | any | When I search or filter by category and tap a policy, then the PDF opens in the app | phone |
 | AC-M6-04 | admin | When I withdraw a policy, then employees no longer see it, while I still see it marked Withdrawn and can publish it again. Its versions are kept | sql, phone |
-| AC-M6-05 | admin | After `npm run policies:seed`, then Documents lists the six starter policies (Leave, Attendance and regularisation, Work from home, Expense reimbursement, Code of conduct, Employee handbook); running it again adds nothing | phone |
+| AC-M6-05 | any | Documents lists only Venxr's official policies (Employee leave policy, Work from home (WFH) policy), no demo documents; employees can read them but not change, withdraw or replace them | sql, phone |
 | AC-M6-06 | any | On an iPhone or iPad, a policy shows a full-width **Open full PDF** button instead of the embedded preview (which shows only page 1 there), and it opens every page. Elsewhere the preview stays, with the same button | phone |
 
 ## Traceability: brief must-haves → AC
