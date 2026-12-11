@@ -64,7 +64,8 @@ The brief's matrix (§3) is the starting point. Changes are in **bold**, with th
 | **Give HR exec rights, mark the founder** | ✅ | — | — | — | **New row** (decision-log #16). Same rule as HR admin rights |
 | View team attendance and reports | ✅ | ✅ | Own team (direct + indirect) | **Own only** | Employees see their own history so they can spot missed punches |
 | Mark attendance, apply leave / WFH, **regularise own day**, claim expenses | **—** | ✅ | ✅ | ✅ | **Regularisation added** (HR: "essential"). **The super-admin account makes no requests** (decision-log #17); it only approves |
-| Award badges · Run appraisal cycle · Rate reports · Claim expenses · Self-review | as brief | as brief | as brief | as brief | Badges and expenses are built after go-live (badges feed appraisal evidence, decision-log #22); appraisal cycles are P2. The matrix applies as built |
+| Award badges · Run appraisal cycle · Rate reports · Claim expenses · Self-review | as brief | as brief | as brief | as brief | Badges, expenses and **appraisal cycles** are built after go-live (decision-log #22, #27). HR (and HR exec) schedules and closes cycles but **sees progress only, not review content**; the direct manager rates; everyone self-reviews. The matrix applies as built |
+| **1:1 meetings** | — | with own manager / direct reports | with direct reports and own manager | with own manager | **New row** (decision-log #28). Only the two people see a 1:1 |
 
 
 ## 4. Scope
@@ -78,7 +79,7 @@ The brief's matrix (§3) is the starting point. Changes are in **bold**, with th
 | P0 | M3 WFH **+ monthly limit** | ✅ must-haves | Part of the definition of done; unlocks remote check-in; reuses M2's request engine. The limit is HR policy |
 | P1 | M7 Org hierarchy | ✅ as a simple reporting tree | The data already exists, so it's cheap, and it makes the approval routing visible |
 | P1 | M6 Policy centre | ✅ built, with six starter policies (decision-log #19) | Low risk; gives the leave, attendance, WFH and expense rules a home |
-| P2 | M4 Badges (✅ built after go-live, with appraisal evidence: decision-log #22), M5 Expenses, M8 Appraisal, M9 Goals | ❌ Design only (except M4): flows and screens specified in [p2-designs.md](p2-designs.md); Figma hero screens to follow | Not daily or not needed Friday. Expenses add receipts, a finance step and a paid workflow, which is too much to test well. HR is interested in badges and KPI ratings, so they're the first phase after go-live |
+| P2 | M4 Badges (✅ built after go-live, with appraisal evidence: decision-log #22), M5 Expenses (✅ built, PDF proof: #31), M8 Appraisal (✅ built: half-yearly cycles, #27), M9 Goals | ❌ Design only (except M4, M5, M8): flows and screens specified in [p2-designs.md](p2-designs.md); Figma hero screens to follow | Not daily or not needed Friday. Expenses add receipts, a finance step and a paid workflow, which is too much to test well. HR is interested in badges and KPI ratings, so they're the first phase after go-live |
 
 ### Explicitly out (with reason)
 | Item | Why it's out |
@@ -88,7 +89,8 @@ The brief's matrix (§3) is the starting point. Changes are in **bold**, with th
 | Holiday calendar, carry-forward, encashment | Year 1 has no carry-forward to compute; holidays are handled by policy |
 | Recurring WFH (e.g. every Friday) | The monthly limit covers the policy; recurring is a convenience for v2 |
 | Late-arrival flags and monthly summary | Regularisation covers late check-ins; reports are v2 |
-| Push notifications | In-app list + badge count is enough for v1; push on iOS PWA is fragile |
+| ~~Push notifications~~ | **Now built** as opt-in pop-ups (decision-log #30). On iPhone they need the app on the Home Screen |
+| Chats | Not being built (decision-log #31); questions on a request go in its thread |
 | Cancelling an approved request | Needs balance reversal plus manager notification; v2 |
 | Shifts that cross midnight | Venxr works day shifts (assumption, HR to confirm) |
 
@@ -133,7 +135,19 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 **M4 Badges (built after go-live)**
 - As HR, I create badges in Admin → **Create Badges**.
 - As a manager or HR, I give a badge with a citation from **Award badges**; as an employee I suggest one from **Nominate for badge** (decision-log #26); it shows on the person's profile and in the company-wide feed.
-- As anyone, my badges for the review year appear in Appraisal as evidence; managers see their team's, HR everyone's (decision-log #22).
+- As anyone, my badges from the half under review appear in my appraisal as evidence; a manager sees them when opening a report's appraisal (decision-log #22, #27).
+
+**M8 Appraisal (built after go-live)**
+- As HR, I schedule an appraisal cycle for a half of the financial year (H1 Apr–Sep, H2 Oct–Mar) with a review week or month; everyone is notified and sees it on their calendar. I can extend it, close it, and follow who has submitted (decision-log #27).
+- As an employee, I write my self-review (1–5 and a few lines) in the window; I see my manager's rating once HR closes the cycle.
+- As a manager, I review each direct report after their self-review, and I can read the appraisals of everyone below me. Nobody else can.
+
+**1:1 meetings**
+- As a manager, I ask a direct report for a 1:1 at a date and time; as an employee I can ask my manager. When the other person accepts, it's on both our calendars (decision-log #28).
+
+**Notifications**
+- As anyone, I only ever see my own notifications; birthday notices come from my own team (decision-log #29).
+- As anyone, I can turn on pop-ups; tapping one opens the app on that item (decision-log #30).
 
 **M7 Org (P1)**
 - As anyone, I browse and search the reporting tree, and tapping a person opens their profile.

@@ -33,8 +33,9 @@ flowchart TD
 |---|---|---|---|---|
 | S-01 | Sign in: email | all | ✅ built | M0-01, M0-02 |
 | S-02 | Enter code | all | ✅ built | M0-01 |
-| S-03 | Home: today card, pending banner per role, Company today card, leave balance, month calendar (tap a date → day panel in view) | all | ✅ built | M1-01, M2-10, M2-18, M2-19, M3-09 |
-| S-04 | Notifications list | all | new | M2-09, M2-10 |
+| S-03 | Home: today card, pending banner per role (incl. 1:1 invites and reviews due), Company today card, leave balance, month calendar with 1:1s and the appraisal window (tap a date → day panel in view) | all | ✅ built | M1-01, M2-10, M2-18, M2-19, M3-09, M3-11, M8-02 |
+| S-04 | Notifications: my own only, filters (incl. Appraisal & 1:1s), **Pop-up notifications** on/off for this device | all | ✅ built | M2-09, M2-10, M2-23, M2-24, M2-25 |
+| S-05 | Pop-up (system notification) → tap → `/n/<id>` marks it read → the detail page | all | ✅ built | M2-24 |
 | S-10 | Attendance: idle / checked in / done for the day | all | new | M1-01, M1-06, M1-07 |
 | S-11 | Location consent sheet (first time) | all | new | M1-04 |
 | S-12 | Check-in refused: outside fence / low accuracy / permission denied | all | new | M1-02, M1-03, M1-05 |
@@ -53,7 +54,8 @@ flowchart TD
 | S-41 | Org tree (P1), presence dots + legend | all | ✅ built | M7-01 – M7-03, M3-08 |
 | S-42 | Profile: today's status, badges (all), direct reports with dots | all | ✅ built | M0-04, M3-08, M4-03 |
 | S-44 | Company today: everyone / my team by status today, with dots and legend | all | ✅ built | M3-08, M3-09 |
-| S-43 | Appraisal: badge evidence for the review year (me; my team / everyone) | all | ✅ built (cycles are P2) | M4-04 |
+| S-43 | Appraisal: cycle card (half, window, status), my appraisal (self-review → manager review → result), my team with status, a report's appraisal (manager review form), badge evidence for the half; HR: schedule / change dates / close / cancel, progress (who submitted) | all | ✅ built | M8-01 – M8-05, M4-04 |
+| S-45 | 1:1 meetings: schedule (with, date, time IST, length, agenda), waiting for my answer (accept / decline + note), upcoming (cancel), last 30 days | managers and their direct reports | ✅ built | M3-10 – M3-12 |
 | S-50 | Me: my profile, sign out; HR/super-admin get one link to the Admin console | all | ✅ built | M0-04, M0-06 |
 | S-60 | Admin console: headcounts, roles, offices, employees, salaries, leave setup, policies, Create Badges, feature flags | HR, super-admin | ✅ built | M0-06 |
 | S-61 | Offices: list + geofence editor (several offices) | super-admin | new | M1-13, M1-18 |
@@ -169,6 +171,12 @@ Since decision-log #15, managers don't see or decide regularisations.
 ### F-M2 Who's in today
 **Home → Company today** (S-44) shows counts and faces for everyone, or **My team** (everyone below the manager), and every linked person carries a status dot with a "Today:" legend (AC-M3-08, AC-M3-09). For the detail: **Attendance → Team attendance** (S-30) → *Today*: counts **In office · WFH · On leave · Not checked in**. Tap a count to see the names. Includes direct and indirect reports (AC-M3-05).
 
+### F-M5 1:1 meetings (decision-log #28)
+**Menu → 1:1 meetings (S-45)** → **Schedule a 1:1**: pick a direct report (or, as an employee, my manager), date, time, length, agenda → **Send invite**. They're notified (and get a pop-up if on) → they **Accept** or **Decline** with a note → I'm notified. Accepted 1:1s appear on both Home calendars with the time; tapping one in the day panel opens it. Either person can **Cancel** before the start.
+
+### F-M6 Appraisal review (decision-log #27)
+Notification "X sent their self-review" → **Appraisal (S-43)** opens on that person → read their self-review and badge evidence → pick 1–5, write feedback → **Submit review** (final). The employee sees it once HR closes the cycle.
+
 ### F-M3 Team attendance for any date + export
 **S-33** → date picker (defaults to today) → list: name, first check-in, last check-out, minutes, status chip (Missed punch is amber) → **Export CSV** → the file downloads with only this manager's reports (AC-M1-11).
 
@@ -206,8 +214,14 @@ Same as F-M3, but the list covers everyone and has a department filter. Used for
 ### F-H5 Publish a policy (built, decision-log #19)
 **Documents (S-64)** → **Publish policy** → title + category + summary + effective date + PDF → appears for everyone. On a policy's page, **Upload a new version** makes the new file current, and the old one moves to *Previous versions*. **Withdraw policy** hides it from employees and keeps its history.
 
+### F-H8 Run an appraisal cycle (decision-log #27)
+**Appraisal (S-43)** → **Schedule a cycle**: pick the half (H1 Apr–Sep / H2 Oct–Mar of a financial year), the start date, **A week** or **A month** (or any end within 31 days), optional note → **Schedule cycle**. Everyone in it is notified and the window is shaded on their calendar. During the window: **Progress** shows who has submitted (not what). **Save dates** extends the window; **Close cycle** ends it and releases results; **Cancel cycle** only while nobody has submitted.
+
+### F-E9 Self-review and pop-ups
+**Employee:** notification "Appraisal … reviews run …" → **Appraisal** → rate 1–5 and write a few lines → **Submit self-review** (final). **Pop-ups:** **Notifications → Pop-up notifications → Turn on** → allow in the browser → a test pop-up appears. From then on, tapping any pop-up opens the app on its detail. Signing out stops pop-ups on that device.
+
 ### F-H7 Badges and appraisal evidence (decision-log #22)
-**Admin → Create Badges** → name, icon, what it's for. Managers and HR give badges from **Award badges**; employees suggest one from **Nominate for badge**; each award shows on the person's profile and in the company feed. **Appraisal (S-43)** shows badges for the review year as evidence: mine, my team's (managers) or everyone's (HR).
+**Admin → Create Badges** → name, icon, what it's for. Managers and HR give badges from **Award badges**; employees suggest one from **Nominate for badge**; each award shows on the person's profile and in the company feed. **Appraisal (S-43)** shows badges from the half under review as evidence: mine, or a report's when a manager opens their appraisal.
 
 ---
 

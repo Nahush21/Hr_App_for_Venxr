@@ -65,11 +65,14 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M2-15 | super_admin | Given I'm signed in as the super-admin account, then Requests isn't in my menu, the leave, WFH and expense pages send me to Approvals (or all claims), and the server refuses any leave, WFH, regularisation or expense from me. I can still approve or reject any of them | sql, phone |
 | AC-M2-16 | employee | Given HR's leave types (default Casual 12, Sick 10), when I open Leave, then I already have this year's balance for each type (prorated if I joined this year), without HR doing anything | sql, phone |
 | AC-M2-17 | admin | When I add or change a leave type, or add, edit, import or reactivate an employee, then everyone's balance (except the super-admin's) updates at once; days used don't change | sql, phone |
-| AC-M2-18 | any | When I open Home, then a pending banner for my role shows: **employee** – my pending leave, WFH, attendance fixes and expense claims (and claims awaiting payment); **manager** – also leave & WFH and expense claims waiting for my decision; **HR / HR exec** – also attendance fixes waiting for HR, approved claims to pay, and requests still **waiting on managers** (opens Approvals → All); **super-admin** – only what's waiting. Each line opens the right page; with nothing pending it says so | unit, phone |
-| AC-M2-19 | any | When I tap a date on the Home calendar, then the day panel scrolls into view and takes focus, and shows that day's status, sessions and hours, leave/WFH, attendance fix (Pending / Regularised / Rejected, or Corrected by HR), expenses and birthdays | unit, phone |
+| AC-M2-18 | any | When I open Home, then a pending banner for my role shows: **employee** – my pending leave, WFH, attendance fixes and expense claims (and claims awaiting payment); **manager** – also leave & WFH and expense claims waiting for my decision; **HR / HR exec** – also attendance fixes waiting for HR, approved claims to pay, and requests still **waiting on managers** (opens Approvals → All); **super-admin** – only what's waiting. **Everyone** also sees **1:1 invites** to answer, **Your self-review** while a cycle is open, and (managers) **Team reviews to write**. Each line opens the right page; with nothing pending it says so | unit, phone |
+| AC-M2-19 | any | When I tap a date on the Home calendar, then the day panel scrolls into view and takes focus, and shows that day's status, sessions and hours, leave/WFH, accepted **1:1s** with time, the **appraisal window** (shaded on the month), attendance fix (Pending / Regularised / Rejected, or Corrected by HR), expenses and birthdays | unit, phone |
 | AC-M2-20 | admin | When I tap **Remove** on a leave type and confirm, then nobody can apply for it and it leaves everyone's balance. A type with past requests is kept for history (archived, name free to reuse); one with no requests is deleted. While requests of that type are pending, removal is refused with how many | sql, phone |
 | AC-M2-21 | admin | When I add an **earned** leave type with "X days per N days worked, up to M a year" (default Earned: 1 per 30, max 12), then each person's balance is floor(days worked ÷ N) × X, capped at M, and updates automatically after each check-out or regularisation. A worked day is one with a completed or corrected check-in with minutes; leave and missed punches don't count. I can change X, N and M later | unit, sql, phone |
 | AC-M2-22 | employee | On Leave, an earned type shows the rule, the days I've worked this year and how many more I need for the next day | phone |
+| AC-M2-23 | any | Notifications go only to the people they're for, and I can only ever read my own (list, unread count, a single notification by link). **Birthday** notices reach the person's team only (their manager, direct reports and colleagues with the same manager), not the whole company; notices already sent outside the team are removed | sql, phone |
+| AC-M2-24 | any | When I turn on **Pop-up notifications** (Notifications page) and something is notified to me, then a system pop-up appears even with the app closed. Tapping it opens the app on that notification's detail (the request, claim, 1:1, appraisal…) and marks it read. Each notification pops up at most once | unit, sql, phone |
+| AC-M2-25 | any | Pop-ups belong to whoever is signed in on the device: signing out stops them, and when someone else signs in on the same device they get only their own. Turning pop-ups off stops them on that device | sql, phone |
 
 ## M3 WFH
 | ID | Role | Given / When / Then | Test |
@@ -83,6 +86,9 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M3-07 | admin | When I set the WFH limit to N days per month, then an employee whose pending + approved WFH days this month plus the new request exceed N is blocked: "You have 1 WFH day left in December". Half days count as 0.5. The server checks it too | unit, sql, phone |
 | AC-M3-08 | any | Wherever a person's profile is linked with their photo or name (Company today, People directory, profile header, manager, direct reports, org chart and its search, badges feed, Appraisal, calendar birthdays), a dot shows their status today: **green** in office, **lilac** working from home (checked in from home or approved WFH), **amber** on leave, **hollow** not checked in. Hovering or a screen reader gives the words, and a "Today:" legend sits on each of those pages. Only the status is shared, never times or location. The super-admin account has no dot | sql, phone |
 | AC-M3-09 | any | Home has a **Company today** card (like Admin console) with today's counts, e.g. "4 in office · 2 WFH · 1 on leave". Tapping it opens Company today: counts and faces for In office / WFH / On leave / Not checked in for everyone. Managers and employees can switch to **My team** (a manager: everyone below them; an employee: their manager and teammates). Managers and HR also get a link to team attendance | unit, phone |
+| AC-M3-10 | manager / employee | When I schedule a **1:1** with my direct report (or, as a report, with my manager): date, time (IST), length 15 min–2 h and an optional agenda, then they're notified. Anyone outside that pair is refused; past times, more than 90 days ahead and clashes with either person's 1:1s are refused | unit, sql, phone |
+| AC-M3-11 | any | When I'm invited to a 1:1, I can **Accept** or **Decline** with a note; the other person is notified. Once accepted it shows on **both** calendars with date and time. Either of us can cancel before it starts, and the other is told | sql, phone |
+| AC-M3-12 | any | Only the two people in a 1:1 see it (not HR, not other managers) | sql |
 
 ## M4 Badges (built after go-live, decision-log #22)
 | ID | Role | Given / When / Then | Test |
@@ -90,7 +96,21 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M4-01 | admin | In Admin, the **Create Badges** tab is where I create, edit and switch off badges (name, icon, what it's for). The menu item where badges are given is **Award badges** for HR, HR exec, super-admin and managers, and **Nominate for badge** for employees; the page title matches | phone |
 | AC-M4-02 | manager | When I give a badge with a citation, then it appears in the company-wide feed on Badges and on the person's profile | sql, phone |
 | AC-M4-03 | any | My profile lists every badge I've received, however old (not only the latest 100 in the feed) | sql, phone |
-| AC-M4-04 | any | When I open Appraisal, then my badges for the review year (this year or last) show as evidence: count, per-badge totals and each citation. A manager can open the same for everyone below them, and HR for everyone, from a list ranked by badges that year | unit, sql, phone |
+| AC-M4-04 | any | When I open Appraisal, then my badges from the half under review show as evidence: per-badge totals and each citation. A manager sees the same for anyone below them when opening their appraisal (HR no longer browses everyone's, decision-log #27) | unit, sql, phone |
+
+## M5 Expenses (built after go-live)
+| ID | Role | Given / When / Then | Test |
+|---|---|---|---|
+| AC-M5-01 | employee | When I claim an expense, I can attach the proof as a photo (camera or gallery) or with **Upload PDF** (e-invoice, e-ticket), up to 5 MB. The approver opens the PDF from the claim | phone |
+
+## M8 Appraisal cycles (built, decision-log #27)
+| ID | Role | Given / When / Then | Test |
+|---|---|---|---|
+| AC-M8-01 | admin | On Appraisal I **schedule a cycle** for a half of India's financial year (H1 Apr–Sep, H2 Oct–Mar): a review window of a week or a month (at most 31 days), plus an optional note. One cycle per half. I can change the dates (extend) until I close it, and cancel it while nobody has submitted. Employees can't | unit, sql, phone |
+| AC-M8-02 | any | When a cycle is scheduled or its dates change, everyone in it (active, joined by the end of the half, not the super-admin account) is notified, and the window is shaded on their Home calendar | sql, phone |
+| AC-M8-03 | employee | During the window I submit a **self-review**: a 1–5 rating and a few lines. It's final once sent, and my manager is notified. My manager can review me only after that, with their own 1–5 rating and feedback; I'm told when they've done it | unit, sql, phone |
+| AC-M8-04 | any | I see only my own appraisal; a manager also sees the appraisals of everyone below them (the direct manager writes the review). Colleagues can't, and **HR sees progress only** (who has submitted), never the content | sql, phone |
+| AC-M8-05 | employee | I don't see my manager's rating or feedback until HR **closes** the cycle; then everyone is notified and sees their result | sql, phone |
 
 ## M7 Org hierarchy (P1)
 | ID | Role | Given / When / Then | Test |
@@ -138,5 +158,9 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | M3 Team view in office vs WFH | M3-05 |
 | M3 stretch → P0 by HR request: monthly WFH limit | M3-07 |
 | M7 Reporting lines, multi-level | M7-04 |
+| M8 HR opens a cycle; self-review → manager review; each sees own, managers their reports' | M8-01, M8-02, M8-03, M8-04, M8-05 |
+| PM request: 1:1 meetings on both calendars | M3-10, M3-11, M3-12 |
+| PM request: notifications only to the right person; pop-ups that open the detail | M2-23, M2-24, M2-25 |
+| PM request: PDF proof on expenses | M5-01 |
 | M7 Browsable, searchable; tap opens profile | M7-01, M7-02, M7-03 |
 | M6 Upload, browse/search/read, version history | M6-01, M6-02, M6-03, M6-04, M6-05 |
