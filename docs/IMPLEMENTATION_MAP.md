@@ -286,7 +286,7 @@ S4 builds the **shared request engine** (one `requests` table + `request_days` +
 - **SQL checks:** an employee can't upload, and a new version keeps the old one.
 - **Functions:** `publish_policy` (new policy or new version; checks the PDF is uploaded), `set_policy_active` (withdraw / publish again).
 - **Code:** `src/app/(app)/documents/` (list, `[id]` reader, `new`), `src/lib/policies.ts`, `src/lib/policies-server.ts`.
-- **Starter policies:** `supabase/seed/policies/*.html` → PDF with LibreOffice; `npm run policies:seed` publishes any that are missing.
+- **Real policies:** only Venxr's official Employee leave policy and Work from home (WFH) policy are published (the demo starter set was removed on 11 Dec 2026). HR publishes from Documents → New policy, or `npm run policies:publish -- <file.pdf> …` for a new version. The PDFs are not kept in git: this repo is public.
 - **AC:** M6-01…05 (decision-log #19).
 
 ---
