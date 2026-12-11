@@ -6,8 +6,8 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 ## M0 Login & profiles (built, accept only)
 | ID | Role | Given / When / Then | Test |
 |---|---|---|---|
-| AC-M0-01 | any | Given my email is in the employee list, when I enter it and the code from my email, then I'm signed in and see Home with my name | phone |
-| AC-M0-02 | any | Given my email isn't in the list, when I submit it, then I see "isn't registered" and no code is sent | phone |
+| AC-M0-01 | any | Given my email is in the employee list and HR gave me a temporary password, when I sign in with them, then I must choose my own password (8+ characters) and then see Home with my name. Any email HR registered works (personal emails until Venxr ones exist, decision-log #33) | phone |
+| AC-M0-02 | any | Given my email isn't in the list, when I try to sign in, then I see "isn't registered"; given a wrong password, I see that the email or password is incorrect | phone |
 | AC-M0-03 | employee | Given I'm an employee, when I open `/admin` directly, then I'm sent back to Home, and Attendance shows no Team section. Writing to `employees` is refused by the server | sql, phone |
 | AC-M0-04 | any | When I open a profile, then I see name, photo (or initials), designation, department, manager, joining date | phone |
 | AC-M0-05 | admin | Given a CSV with a duplicate email, unknown manager or reporting loop, when I import it, then the whole file is refused with the row number | unit |
@@ -29,7 +29,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M1-11 | manager | When I tap **Export CSV**, then I get a file with only my reports for that date: name, email, check-in, check-out, minutes, status | phone |
 | AC-M1-12 | employee | Given I try to read another employee's sessions (not my report), then the server returns nothing | sql |
 | AC-M1-13 | super_admin | When I set office name, location (map pin or "use my current location") and radius (25–5000 m), then check-ins use it right away. Admins and others can't edit it | sql, phone |
-| AC-M1-14 | any | Location is stored only at check-in and check-out (lat, long, accuracy). Nothing is collected in the background | review |
+| AC-M1-14 | any | Location is stored only at check-in and check-out (lat, long, accuracy). While checked in at the office with the app open, location is also read (not stored) to auto check-out after 30 min away, as the consent text says. Nothing is read while the app is closed | review |
 | AC-M1-15 | employee | Given a past date in the last 14 days, when I open **Regularise** and enter the actual check-in and check-out times and a reason, then a **Pending** regularisation is created and HR is notified (not my manager) | sql, phone |
 | AC-M1-16 | employee | Given today, a future date, a date more than 14 days back, a date with approved full-day leave, or a date that already has a pending regularisation, then submit is refused with a clear reason | unit, sql |
 | AC-M1-17 | admin | Given a pending regularisation, when I approve, then that day's sessions are replaced by one session with the given times, tagged **Regularised**, and the minutes update. When I reject (comment required), the day is unchanged | sql, phone |
@@ -132,7 +132,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 ## Traceability: brief must-haves → AC
 | Brief must-have | AC |
 |---|---|
-| M0 Login with Venxr email (OTP) | M0-01, M0-02 |
+| M0 Login with Venxr email (built as email + password; any registered email for now, decision-log #33) | M0-01, M0-02 |
 | M0 Four access levels on the server | M0-03, M1-12, M2-07 |
 | M0 Profile fields | M0-04 |
 | M0 Bulk add employees | M0-05 |
