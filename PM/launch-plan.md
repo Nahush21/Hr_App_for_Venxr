@@ -89,7 +89,8 @@ A short test of each role's main path, run by the PM on 1 Android + 1 iPhone. Ea
 **Common problems and the fix**
 | Symptom | Fix |
 |---|---|
-| "isn't registered" | PE adds the person (CSV row or admin edit). Check the email spelling |
+| "isn't registered" | With Google: the person was deactivated, or the account isn't `@venxr.tech`. With a password: PE adds the person (CSV row or admin edit). Check the email spelling |
+| Someone signed in with Google before HR added them | They start as an Employee with no manager (decision-log #46). HR opens them in Admin → Employees and sets manager, department and joining date the same day, or their requests go to HR |
 | Temporary password doesn't work / forgotten | HR or the super-admin opens their profile → **Reset password** and hands the new one over privately (or `npm run passwords -- <email>`) |
 | "Email or password is incorrect" | Check it's the email HR registered (personal for now), and no spaces in the password |
 | Refused inside the office | Check accuracy (move near a window). If several people are refused, super-admin increases the radius |
@@ -112,7 +113,7 @@ A short test of each role's main path, run by the PM on 1 Android + 1 iPhone. Ea
 | 2 | UAT testers | Ask permission for location clearly | UX / privacy | **Done:** consent sheet before the first check-in; phone permission asked only on the tap; steps shown if denied (AC-M1-04, AC-M1-05) | ✅ |
 | 3 | UAT tester | 1:1 invites should carry the Microsoft Teams link | Request | **Fixed now:** optional Teams link on 1:1s, Join button (decision-log #41) | ✅ |
 | 4 | UAT testers and mentor | Improve the UI | UX | **Later:** ask which screens felt off; polish after go-live | ⏳ |
-| 5 | Mentor (Rakshit) | Add Google login | Request | **Done:** Continue with Google for `@venxr.tech` (decision-log #42) | ✅ |
+| 5 | Mentor (Rakshit) | Add Google login | Request | **Done:** Continue with Google for any `@venxr.tech` account (decision-log #42, #46) | ✅ |
 | 6 | Mentor | Admin should add and change employees | Request | **Done:** HR admin manages employees and roles like the super-admin (decision-log #44) | ✅ |
 | 7 | Mentor | Multi-tenancy: other companies could use the app | Request | **v2:** after Venxr's first month (decision-log #45) | ⏳ |
 | 8 | | | | | |

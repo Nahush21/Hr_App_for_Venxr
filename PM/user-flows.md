@@ -84,12 +84,13 @@ flowchart TD
 ### F-E1 First day: install and sign in (one time)
 1. Opens the link from the how-to-start guide / WhatsApp on their phone.
 2. **Android:** Chrome shows *Install app* → tap. **iPhone:** Safari → Share → *Add to Home Screen*.
-3. Opens the Venxr icon → **S-01** enters the email HR registered (personal for now, decision-log #33) and the temporary password HR sent privately → **Sign in**.
-4. **S-02** chooses their own password (8+ characters) → **Home (S-03)**.
+3. Opens the Venxr icon → **S-01** → **Continue with Google** → picks their `@venxr.tech` account → **Home (S-03)**. Works even if HR hasn't added them yet: they start as an Employee with no manager, and HR completes the profile (decision-log #42, #46).
+4. *Without a `@venxr.tech` account:* **S-01** enters the email HR registered and the temporary password HR sent privately → **Sign in** → **S-02** chooses their own password (8+ characters) → **Home (S-03)** (decision-log #33).
 
 | What goes wrong | What the user sees |
 |---|---|
-| Email not in HR list | "This email isn't registered with Venxr People. Ask HR to add you." |
+| Google account outside `@venxr.tech` | "Only @venxr.tech Google accounts can sign in." Signed out again |
+| Deactivated by HR (Google), or password email not in HR list | "This email isn't registered with Venxr People. Ask HR to add you." |
 | Wrong password | "Email or password is incorrect. Forgot it? Ask HR to reset your password." |
 | Weak new password | Says what's wrong (too short, contains the email name…) |
 | Opened in an in-app browser (WhatsApp/Gmail) | Guide says: open in Chrome/Safari first, then install |

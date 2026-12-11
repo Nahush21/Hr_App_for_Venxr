@@ -26,7 +26,7 @@ The living list of everything the brief asks of the Product Manager, with where 
 
 | Area (weight) | Score | Main reason |
 |---|---|---|
-| Prioritisation & scope (25%) | **4.8** | Every scope change is logged (#1–#45); the PRD shows P0 first, then what was built once it was green |
+| Prioritisation & scope (25%) | **4.8** | Every scope change is logged (#1–#46); the PRD shows P0 first, then what was built once it was green |
 | User understanding (20%) | **4.7** | Flows match the build; 2 HR and 2 employees interviewed (brief suggests 3–4 employees) |
 | Design quality (20%) | **4.2** | Figma now holds the as-built screens from the live app; Admin and Documents screens still to capture |
 | Specs & communication (15%) | **4.2** | Criteria cover everything built; the mentor reviewed the PRD, flows and app on Fri and every suggestion has a logged decision |
@@ -42,7 +42,7 @@ The living list of everything the brief asks of the Product Manager, with where 
 | 1.1 | P0 scope with reasons | Must | ✅ | 5 | PRD §4 | — | — |
 | 1.2 | PRD: problem, users, scope, stories, metrics, matrix | Must | ✅ | 5 | PRD v1.1: objectives, persona-level research and stories, solution overview, dependency flow, PM/PE ownership, cross-module edge cases; holiday calendar no longer listed as out of scope (#37); auto check-out removal (#40) and Teams links (#41) reflected | — | — |
 | 1.3 | Cut modules designed (M4, M5, M8, M9) | Must | ✅ | 4 | `p2-designs.md`: M4, M5, M8 now built (differences noted); M9 is the live spec. No Figma hero screen for M9 | Figma hero screen for M9 if time allows | Claude |
-| 1.4 | Scope changes logged when reality changes | Must | ✅ | 5 | Decisions #1–#45, incl. password sign-in (#33), auto check-out (#34, removed after UAT in #40), 3 tabs + menu (#35), salary (#36), Teams links on 1:1s (#41) | Confirm #36's reason with HR | PM |
+| 1.4 | Scope changes logged when reality changes | Must | ✅ | 5 | Decisions #1–#46, incl. password sign-in (#33), auto check-out (#34, removed after UAT in #40), 3 tabs + menu (#35), salary (#36), Teams links on 1:1s (#41) | Confirm #36's reason with HR | PM |
 | 1.5 | Access matrix changes explained | Must | ✅ | 5 | PRD §3 table | Add "single super-admin" (`0010`) if it changes the matrix | PM |
 | 1.6 | Plan for slipping (cut order) | Should | ✅ | 5 | Launch plan §2, used in the PE's implementation map | — | — |
 

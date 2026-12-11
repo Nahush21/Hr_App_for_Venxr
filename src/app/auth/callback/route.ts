@@ -1,6 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isAllowedGoogleDomain } from "@/lib/auth";
 import { ensureGoogleEmployee } from "@/lib/google-employee";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { createClient } from "@/lib/supabase/server";
 
 /**
@@ -59,8 +60,17 @@ export async function GET(request: NextRequest) {
     return toLogin("not_registered");
   }
 
+  // Signing in with Google proves who it is, so a temporary password from HR
+  // doesn't have to be replaced first; clear the flag and refresh the token.
   const mustChange = Boolean(
     (data.user.app_metadata as { must_change_password?: boolean } | undefined)?.must_change_password,
   );
-  return NextResponse.redirect(new URL(mustChange ? "/set-password" : "/", origin));
+  if (mustChange) {
+    const { error: flagError } = await createAdminClient().auth.admin.updateUserById(data.user.id, {
+      app_metadata: { must_change_password: false },
+    });
+    if (flagError) return NextResponse.redirect(new URL("/set-password", origin));
+    await supabase.auth.refreshSession();
+  }
+  return NextResponse.redirect(new URL("/", origin));
 }

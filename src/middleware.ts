@@ -36,14 +36,30 @@ export async function middleware(request: NextRequest) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
   // A temporary password from HR must be replaced before anything else.
-  const mustChange = (data?.claims.app_metadata as { must_change_password?: boolean } | undefined)?.must_change_password;
+  let mustChange = (data?.claims.app_metadata as { must_change_password?: boolean } | undefined)?.must_change_password;
+  if (user && mustChange) {
+    // The token can be stale (password already changed, or signed in with Google since):
+    // ask the auth server, and refresh the session so the cookie stops carrying the flag.
+    const { data: fresh } = await supabase.auth.getUser();
+    if (fresh.user && !(fresh.user.app_metadata as { must_change_password?: boolean }).must_change_password) {
+      await supabase.auth.refreshSession();
+      mustChange = false;
+    }
+  }
   if (user && mustChange && path !== "/set-password" && !isPublic) {
-    return NextResponse.redirect(new URL("/set-password", request.url));
+    return redirectWithCookies(new URL("/set-password", request.url), response);
   }
   if (user && path === "/login") {
-    return NextResponse.redirect(new URL(mustChange ? "/set-password" : "/", request.url));
+    return redirectWithCookies(new URL(mustChange ? "/set-password" : "/", request.url), response);
   }
   return response;
+}
+
+// Keeps any refreshed session cookies on a redirect.
+function redirectWithCookies(url: URL, from: NextResponse) {
+  const redirect = NextResponse.redirect(url);
+  from.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+  return redirect;
 }
 
 export const config = {

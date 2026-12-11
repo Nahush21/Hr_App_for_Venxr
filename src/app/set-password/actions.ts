@@ -20,11 +20,24 @@ export async function setOwnPassword(_prev: SetPasswordState, form: FormData): P
 
   const { error } = await supabase.auth.updateUser({ password });
   if (error) {
-    return { error: error.code === "same_password" ? "Choose a password different from the temporary one." : error.message };
+    return {
+      error:
+        error.code === "same_password"
+          ? "That's already your password. Choose a different one, or sign out and sign in with it."
+          : error.message,
+    };
   }
 
   // Clear the "must change" flag, then refresh so the new session no longer carries it.
-  await createAdminClient().auth.admin.updateUserById(auth.claims.sub, { app_metadata: { must_change_password: false } });
-  await supabase.auth.refreshSession();
+  const { error: flagError } = await createAdminClient().auth.admin.updateUserById(auth.claims.sub, {
+    app_metadata: { must_change_password: false },
+  });
+  if (flagError) return { error: "Your password was saved, but we couldn't finish. Sign out and sign in with the new password." };
+  const { error: refreshError } = await supabase.auth.refreshSession();
+  if (refreshError) {
+    // The password is saved; a fresh sign-in gets a token without the flag.
+    await supabase.auth.signOut();
+    redirect("/login?error=password_saved");
+  }
   redirect("/?password=changed");
 }
