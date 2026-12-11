@@ -2,7 +2,7 @@
 
 Every requirement in the brief's §3 (users and access levels), §4 (modules M0–M9) and §5 (definition of done), checked against what's built on `main`, and rated. The goal is a good working app, not every module, so the useful column is **To make it a 5**.
 
-**As of:** Fri 11 Dec 2026, after migration 0028 (photo upload, holidays, leaderboard, appraisal participants and rating names, full PDF on iPhone) · **Brief:** *Venxr Internship Assignment HR App v1.3*
+**As of:** Fri 11 Dec 2026, after migration 0029 (0028: photo upload, holidays, leaderboard, appraisal participants and rating names, full PDF on iPhone; 0029: auto check-out removed and 1:1 meeting links after UAT, decision-log #40–#41) · **Brief:** *Venxr Internship Assignment HR App v1.3*
 
 ## How to read it
 
@@ -26,7 +26,7 @@ Nothing here has been confirmed on a phone by Claude. Phone checks are the PM's 
 |---|---|---|---|---|
 | §3 Users and access levels | — | 11 / 11 | **4.7** | — |
 | M0 Roles, login, profiles | P0 | 3.5 / 4 | **4.3** | 1 / 2 (partly) |
-| M1 GPS attendance | P0 | 6 / 6 | **4.8** | 3 / 4 |
+| M1 GPS attendance | P0 | 6 / 6 | **5.0** | 2 / 4 (auto check-out removed, #40) |
 | M2 Leave | P0 | 5 / 5 | **4.8** | 1 / 3 |
 | M3 WFH | P0 | 4 / 4 | **5.0** | 1 / 2 |
 | M4 Badges | P1 | 3 / 3 | **5.0** | 3 / 3 |
@@ -37,7 +37,7 @@ Nothing here has been confirmed on a phone by Claude. Phone checks are the PM's 
 | M9 Performance (goals) | P2 | 0 / 3 | **1.0** | 0 / 3 (1:1s partly) |
 | §5 Definition of done | — | needs the PM's check | — | — |
 
-**Read-out:** the P0 modules (M0–M3) are strong, all four P1 modules are built, and M8 is new. **The weakest P0 item is sign-in**, which is password-based rather than "Venxr email (OTP or Google)", and there are no Venxr emails to use yet. Next comes **getting real people on it**: the definition of done in §5 is about adoption, and the app can't prove that by itself. M9 is the only module not started, and the brief allows leaving it.
+**Read-out:** the P0 modules (M0–M3) are strong, all four P1 modules are built, and M8 is new. Sign-in now meets the brief with **Continue with Google for `@venxr.tech`** (decision-log #42), once it's switched on in Supabase and tried on a phone. Next comes **getting real people on it**: the definition of done in §5 is about adoption, and the app can't prove that by itself. M9 is the only module not started, and the brief allows leaving it.
 
 ---
 
@@ -65,7 +65,7 @@ The brief allows the PM to change the matrix "but must say why". Each difference
 
 | # | Requirement | Built | Rating | Proof | To make it a 5 |
 |---|---|---|---|---|---|
-| M0-1 | Login with Venxr email (OTP or Google sign-in) | **Email + password.** HR issues a temporary password, which must be changed at first sign-in. Only registered employees can sign in. No domain check, so personal emails work (decision-log #33) | **2** | code | When Venxr Google Workspace emails exist: add **Sign in with Google** limited to `@venxr.com` (Supabase supports it), and switch everyone's email in one step. See "No Venxr emails" below |
+| M0-1 | Login with Venxr email (OTP or Google sign-in) | **Continue with Google, limited to `@venxr.tech`** and registered employees; other domains are refused and signed out (decision-log #42). Email + password stays as a fallback (#33) | **4** | unit, code | It only works once Google is enabled in Supabase Auth and the person's employee record uses their `@venxr.tech` address. Confirm both on a phone, then switch remaining records with `npm run emails:switch` |
 | M0-2 | Four access levels on the server | See A1 | **5** | DB | — |
 | M0-3 | Profile: name, photo, designation, department, manager, joining date | All fields shown, with manager, reports, badges and today's status. **Add / change / remove my photo** on My profile (cropped to a square, shown on every screen; decision-log #38) | **5** | DB, unit | Confirm the upload on a phone camera photo |
 | M0-4 | Bulk add employees (CSV or seed) | CSV import in Admin and a script; validates duplicates, unknown managers and loops; safe to run again | **5** | unit, DB | — |
@@ -81,8 +81,8 @@ The brief allows the PM to change the matrix "but must say why". Each difference
 | M1-3 | Live counter, hours:minutes | Live on Home and Attendance | **5** | unit | — |
 | M1-4 | Approved WFH allows check-in anywhere | Server allows remote check-in on approved WFH days | **5** | DB | — |
 | M1-5 | Manager: team attendance any day + CSV | Attendance → Team: any date, direct and indirect reports, CSV | **5** | DB | — |
-| M1-6 | Location only at check-in/out, with consent | Consent sheet, withdrawable. **Plus** a check while the app is open during an office session, for auto check-out; the consent text says so | **4** | DB, code | Goes slightly beyond "only at check-in/out"; logged and disclosed. A 5 is a decision: keep (useful) or drop (strict reading) |
-| M1-S1 | *Stretch:* auto check-out | After 30 min outside every office (app open) and at 23:59 as a missed punch | **4** | unit, DB | A PWA can't watch in the background, so it depends on the app being open |
+| M1-6 | Location only at check-in/out, with consent | Consent sheet, withdrawable. Location is read only on the Check in / Check out tap (decision-log #40); the consent text and settings card say so | **5** | DB, code | — |
+| M1-S1 | *Stretch:* auto check-out | **Built, then removed after UAT** (decision-log #40): an employee worried about battery and location staying on, and it went beyond M1-6. A session still open at 23:59 becomes a missed punch; the database refuses new auto check-outs (`0029`) | **1** | DB | Deliberate. Could return as opt-in if employees ask for it |
 | M1-S2 | *Stretch:* mock / fake GPS detection | Not built (a PWA can't detect it reliably) | **1** | — | Needs a native app; leave out |
 | M1-S3 | *Stretch:* regularisation for a missed punch | Built and promoted to P0: HR decides by role, 14-day window, monthly cap, HR direct correction, audit kept | **5** | DB | — |
 | M1-S4 | *Stretch:* monthly summary and late-arrival flags | Each person's own monthly summary with late check-ins (after 10:30) | **3** | unit | No team or HR monthly report; late time is fixed in code. Add a team monthly CSV with late counts |

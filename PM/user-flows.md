@@ -63,7 +63,7 @@ flowchart TD
 | S-42 | Profile: today's status, badges (all), direct reports with dots | all | ✅ built | M0-04, M3-08, M4-03 |
 | S-44 | Company today: everyone / my team by status today, with dots and legend | all | ✅ built | M3-08, M3-09 |
 | S-43 | Appraisal: cycle card (half, window, status), my appraisal (self-review → manager review → result), my team with status, a report's appraisal (manager review form), badge evidence for the half; HR: schedule / change dates / close / cancel, progress (who submitted) | all | ✅ built | M8-01 – M8-05, M4-04 |
-| S-45 | 1:1 meetings: schedule (with, date, time IST, length, agenda), waiting for my answer (accept / decline + note), upcoming (cancel), last 30 days | managers and their direct reports | ✅ built | M3-10 – M3-12 |
+| S-45 | 1:1 meetings: schedule (with, date, time IST, length, agenda, Teams link), Join on Teams, add / change link, waiting for my answer (accept / decline + note), upcoming (cancel), last 30 days | managers and their direct reports | ✅ built | M3-10 – M3-13 |
 | S-50 | Me: my profile, sign out; HR/super-admin get one link to the Admin console | all | ✅ built | M0-04, M0-06 |
 | S-60 | Admin console: headcounts, roles, offices, employees, salaries, leave setup, policies, Create Badges, feature flags | HR, super-admin | ✅ built | M0-06 |
 | S-61 | Offices: list + geofence editor (several offices) | super-admin | ✅ built | M1-13, M1-18 |
@@ -113,12 +113,12 @@ flowchart TD
 ```
 - The check-in button is on Home, so the employee doesn't have to open Attendance first.
 - The server repeats the fence and WFH check, so a hacked phone can't get around it (AC-M1-02).
-- The location is read at the tap. While an office session is open **and the app is open**, it's also watched for auto check-out (F-E3, decision-log #34). Nothing is read while the app is closed.
+- The location is read **once**, at the tap, and never at any other time (decision-log #40).
 
 ### F-E3 Check-out (1 tap)
 Home or Attendance → **Check out** (works anywhere) → session closes → card shows today's total, e.g. `7:42`.
 - Back in the office after lunch? **Check in** again starts a new session, and the day total keeps adding (AC-M1-07).
-- Left the office without checking out, with the app open → after 30 minutes outside every office the app checks them out at the time they left, tagged **Auto out** (AC-M1-29). WFH sessions are never auto-closed.
+- There's no automatic check-out (removed after UAT, decision-log #40).
 - Forgot to check out (app closed) → at 23:59 the session closes as **Missed punch**, worth 0 minutes, and is shown in amber on the employee's history and the manager's view, with a **Regularise** link (AC-M1-08). The next morning check-in works normally. The employee fixes the day with F-E8.
 
 ### F-E4 Apply leave (≤ 5 fields)
@@ -200,7 +200,7 @@ Since decision-log #15, managers don't see or decide regularisations.
 **Home → Company today** (S-44) shows counts and faces for everyone, or **My team** (everyone below the manager), and every linked person carries a status dot with a "Today:" legend (AC-M3-08, AC-M3-09). For the detail: **Attendance → Team attendance** (S-30) → *Today*: counts **In office · WFH · On leave · Not checked in**. Tap a count to see the names. Includes direct and indirect reports (AC-M3-05).
 
 ### F-M7 1:1 meetings (decision-log #28)
-**Menu → 1:1 meetings (S-45)** → **Schedule a 1:1**: pick a direct report (or, as an employee, my manager), date, time, length, agenda → **Send invite**. They're notified (and get a pop-up if on) → they **Accept** or **Decline** with a note → I'm notified. Accepted 1:1s appear on both Home calendars with the time; tapping one in the day panel opens it. Either person can **Cancel** before the start.
+**Menu → 1:1 meetings (S-45)** → **Schedule a 1:1**: pick a direct report (or, as an employee, my manager), date, time, length, agenda → **Send invite**. They're notified (and get a pop-up if on) → they **Accept** or **Decline** with a note → I'm notified. Accepted 1:1s appear on both Home calendars with the time; tapping one in the day panel opens it. Either person can **Cancel** before the start. **Teams link** (decision-log #41): paste it when scheduling, or tap **Add Teams link** later (either person). Once there, both see **Join on Teams** on the 1:1 and in the calendar day panel.
 
 ### F-M6 Appraisal review (decision-log #27)
 Notification "X sent their self-review" → **Appraisal (S-43)** opens on that person → read their self-review and badge evidence → pick 1–5, write feedback → **Submit review** (final). The employee sees it once HR closes the cycle.

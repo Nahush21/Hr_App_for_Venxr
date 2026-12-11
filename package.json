@@ -19,6 +19,7 @@
     "db:migrate": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/migrate.ts",
     "backup": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/backup.ts",
     "policies:seed": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/seed-policies.ts",
+    "policies:publish": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/publish-policy.ts",
     "passwords": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/set-passwords.ts",
     "build:check": "NEXT_DIST_DIR=.next-check next build",
     "emails:switch": "node --env-file=.env.local --experimental-strip-types --disable-warning=ExperimentalWarning scripts/switch-emails.ts"

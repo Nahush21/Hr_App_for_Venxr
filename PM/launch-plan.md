@@ -66,7 +66,7 @@ A short test of each role's main path, run by the PM on 1 Android + 1 iPhone. Ea
 | 16 | Super-admin | Edit office radius | Next check-in uses it | M1-13 |
 | 17 | HR | Reset a password on a profile | New temporary password shown once; the person must change it | M0-07 |
 | 18 | Employee | Claim an expense → manager approves → HR marks paid | Tracker reaches Paid, employee notified each step | M5-02 – M5-05 |
-| 19 | Employee | Check in at the office, walk out with the app open for 30 min | Checked out at the time they left, tagged Auto out | M1-29 |
+| 19 | Manager | Schedule a 1:1 with a Teams link; report accepts | Both see it on the calendar with **Join on Teams** | M3-10, M3-11, M3-13 |
 
 ## 4. Onboarding waves (Friday)
 | Wave | When | Who | How | Exit criteria |
@@ -108,7 +108,10 @@ A short test of each role's main path, run by the PM on 1 Android + 1 iPhone. Ea
 **Feedback log**:
 | # | Who (role/team) | What they said / what I saw | Type (bug / UX / request) | Action (fix now / later / no) | Done |
 |---|---|---|---|---|---|
-| 1 | | | | | |
+| 1 | Employee (Fri, before UAT) | Worried location must stay on and drain the battery; asked whether it's background or foreground (it was foreground only, while checked in with the app open) | UX / privacy | **Fixed now:** auto check-out removed; location read only on tap (decision-log #40) | ✅ |
+| 2 | Same employee | 1:1 invites should carry the Microsoft Teams link | Request | **Fixed now:** optional Teams link on 1:1s, Join button (decision-log #41) | ✅ |
+| 3 | Same employee | "Focus on the UI" | UX | **Later:** ask which screens felt off; polish after go-live | ⏳ |
+| 4 | | | | | |
 
 Rule: a **bug that blocks a P0 flow** is fixed now. A UX tweak gets fixed now only if it takes under 15 minutes. Feature requests go to the next-phase list (goals and KPI ratings, M9, are already on it).
 

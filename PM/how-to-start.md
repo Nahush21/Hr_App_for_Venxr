@@ -16,10 +16,10 @@ Open the link on your **phone**, in **Chrome** (Android) or **Safari** (iPhone).
 You'll get a **Venxr** icon on your home screen. Always open the app from that icon.
 
 ### 2. Sign in (1 minute)
-1. HR gives you the **email address** you're registered with and a **temporary password** (privately, never in a group).
-2. Enter both → **Sign in**. The app then asks you to choose your own password (at least 8 characters).
+1. **Have a `@venxr.tech` account?** Tap **Continue with Google** and pick that account. That's it.
+2. **No `@venxr.tech` account yet?** HR gives you the **email address** you're registered with and a **temporary password** (privately, never in a group). Enter both → **Sign in**. The app then asks you to choose your own password (at least 8 characters).
 
-If it says *"isn't registered"*, message the help group and HR will add you. Forgot your password? Ask HR to reset it.
+If it says *"isn't registered"*, or that only @venxr.tech Google accounts can sign in, message the help group and HR will add you. Forgot your password? Ask HR to reset it.
 
 ### 3. Turn on pop-ups (optional, 30 seconds)
 **Bell (top right) → Pop-up notifications → Turn on** → allow. You'll get a pop-up when a request is decided, someone asks for a 1:1, and so on; tap it to open the details. On an iPhone this works only from the Home Screen icon (step 1).
@@ -27,7 +27,7 @@ If it says *"isn't registered"*, message the help group and HR will add you. For
 ### 4. Check in every day
 At the office, open the app → **Check in**.
 - The first time, the app explains how it uses your location → tap **Allow**, then allow location when your phone asks.
-- Location is read when you tap **Check in** or **Check out**. While you're checked in at the office **and the app is open**, it also checks where you are, so it can check you out automatically after 30 minutes away. Nothing is read while the app is closed.
+- Location is read **only** when you tap **Check in** or **Check out**. It's never tracked in the background, so it doesn't drain your battery.
 - You'll see a live counter of hours worked. Tap **Check out** when you leave; this works from anywhere.
 
 **Check-in refused?**
@@ -46,7 +46,7 @@ At the office, open the app → **Check in**.
 ### 7. Everything else
 - **Home calendar:** tap a date to see that day's hours, leave, 1:1s, appraisal dates, expenses and birthdays.
 - **Company today:** who's in the office, on WFH or on leave.
-- **1:1 meetings (menu):** ask your manager (or, as a manager, a report) for a 1:1; once accepted it's on both calendars.
+- **1:1 meetings (menu):** ask your manager (or, as a manager, a report) for a 1:1; once accepted it's on both calendars. Paste the Teams link when you schedule it (or add it later), and both of you get a **Join on Teams** button.
 - **Appraisal (menu):** when HR opens a review window you're notified; write your self-review there.
 - **Documents:** company policies.
 
@@ -54,4 +54,4 @@ At the office, open the app → **Check in**.
 The **Home banner** shows what's waiting for you (leave, WFH, expenses, 1:1 invites, reviews to write). Tap a line → **Approve** or **Reject** (a reason is required to reject). **Attendance → Team** shows any day's attendance (with CSV export) and the team leave calendar.
 
 ---
-*Your data stays inside Venxr. We store your location only when you check in and check out (including an automatic check-out), and only you, the managers above you and HR can see it.*
+*Your data stays inside Venxr. We read and store your location only when you check in and check out, and only you, the managers above you and HR can see it.*
