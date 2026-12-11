@@ -47,7 +47,7 @@
 | How does approval know the chain? | `is_in_chain(manager, employee)` walks `manager_id` upward, so it covers direct and indirect reports. It stops on loops |
 | How is the geofence checked? | Distance from the phone's GPS point to the office (haversine formula) ≤ radius, and accuracy ≤ 100 m. The server re-checks, so a modified app can't skip it |
 | What location data do you store? | Lat, long and accuracy at check-in and check-out only (auto check-out included), after consent. While checked in at the office with the app open, the phone also watches location to auto check-out after 30 min away, but doesn't store it. Visible to the employee, their managers and HR |
-| Can someone fake GPS? | Yes, with a mock-location app. Detection was a stretch item we cut. Regularisation and manager review are the safeguard |
+| Can someone fake GPS? | Yes, with a mock-location app. Detection was a stretch item we cut. The safeguards are server-side checks, HR review of regularisations, and managers seeing team attendance every day |
 | What if the server goes down? | Hosted on Vercel + Supabase free tier. Rollback = promote the last good deployment |
 
 ## Retrospective (5 min, honest)

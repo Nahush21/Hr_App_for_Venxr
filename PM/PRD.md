@@ -29,8 +29,8 @@ Venxr runs HR on spreadsheets, WhatsApp messages and memory. Attendance isn't re
 | 5 | New joiners | If someone joins after the 15th of a month, they get half the leave for that month compared with joining on the 1st | **Proration rule added to P0** (decision-log #9) |
 | 6 | Roles | Super-admin can edit everything | Super-admin already has every admin right plus company setup. No matrix change |
 | 7 | Org hierarchy | Basic: one-to-one, one-to-many, many-to-one reporting; chart with names and description | P1 (M7) as a tree showing name + designation |
-| 8 | Badges | Badge with a description, linked to roles/performance; rewards maybe | P2, specified in [p2-designs.md](p2-designs.md) but not built (decision-log #10) |
-| 9 | Performance | Manager and employee agree KPIs, rate them on a scale, add a comment | P2, specified in [p2-designs.md](p2-designs.md) but not built (decision-log #10) |
+| 8 | Badges | Badge with a description, linked to roles/performance; rewards maybe | P2 (decision-log #10), then **built once P0 was green**, with badges as appraisal evidence (decision-log #22) |
+| 9 | Performance | Manager and employee agree KPIs, rate them on a scale, add a comment | Goals/KPIs (M9) are P2, specified in [p2-designs.md](p2-designs.md) but not built (decision-log #10). Appraisal (M8) is built with one overall rating (decision-log #27) |
 
 **Themes**
 1. **Attendance has to be trustworthy and fixable.** GPS check-in alone isn't enough; people forget, so correcting a missed punch is part of the core.
@@ -109,7 +109,7 @@ Full Given/When/Then criteria are in [acceptance-criteria.md](acceptance-criteri
 - As an employee, I check out from anywhere.
 - As an employee with approved WFH today, I check in from anywhere.
 - As a manager, I see my team's attendance for any date and export it to CSV.
-- As an employee, I'm asked for location consent once, and location is read only when I tap.
+- As an employee, I'm asked for location consent once. Location is read when I tap, and while I'm checked in at the office with the app open, so I'm checked out automatically 30 minutes after I leave (decision-log #34).
 - As a super-admin, I set the office location and radius, and can add more offices.
 - As an employee who forgot to check in or out, or checked in late, I ask HR to correct that day (regularisation), up to the monthly limit.
 - As HR, I approve or reject a regularisation, and the day's minutes update.
