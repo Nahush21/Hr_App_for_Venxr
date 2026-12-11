@@ -14,9 +14,9 @@ export async function GET(request: NextRequest) {
     options: {
       redirectTo: `${origin}/auth/callback`,
       skipBrowserRedirect: true,
-      // No hd hint: company emails here are ordinary Google accounts (the mail is on
-      // Microsoft 365), which a Workspace-only hint would hide. The picker shows every
-      // Google account on the device; the domain is checked on the server.
+      // No hd filter: Venxr's mail is on Microsoft 365, so most people sign in with a personal
+      // Google account they created for their work address, which hd ("Workspace only") would
+      // hide. The domain is checked on the server (callback route and link_auth_user).
       queryParams: { prompt: "select_account" },
     },
   });

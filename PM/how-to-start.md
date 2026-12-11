@@ -17,6 +17,7 @@ You'll get a **Venxr** icon on your home screen. Always open the app from that i
 
 ### 2. Sign in (1 minute)
 1. **Have a `@venxr.tech` account?** Tap **Continue with Google** and pick that account. That's it, even if HR hasn't added you yet. HR will then fill in your manager and department; until they do, your requests go to HR.
+   *Google says it can't find your account?* Venxr email runs on Outlook, so you need a Google account for your work address first (one-time, free): go to [accounts.google.com/signup](https://accounts.google.com/signup), choose **Use my current email address instead**, enter your `@venxr.tech` address and the code Google sends to your Outlook inbox. Then tap **Continue with Google** again. You keep using Outlook for email.
 2. **No `@venxr.tech` account yet?** HR gives you the **email address** you're registered with and a **temporary password** (privately, never in a group). Enter both → **Sign in**. The app then asks you to choose your own password (at least 8 characters).
 
 If it says *"isn't registered"*, or that only @venxr.tech Google accounts can sign in, message the help group and HR will add you. Forgot your password? Ask HR to reset it.
