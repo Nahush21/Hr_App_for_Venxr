@@ -87,7 +87,9 @@ Import **`hnimje14/venxr_pune`** in Vercel (Add New → Project) and add the sam
 ### 5. Pop-up notifications (Web Push)
 Pop-ups are optional; the in-app list works without them.
 1. Generate keys once: `npx web-push generate-vapid-keys`.
-2. Add three environment variables in Vercel (and `.env.local` for local testing): `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (public key), `VAPID_PRIVATE_KEY` (private key, server only) and `VAPID_SUBJECT` (e.g. `mailto:hr@venxr.com`). Redeploy.
+2. Store them, either way:
+   - **Database (no Vercel access needed):** Supabase → SQL editor: `select public.set_push_keys('<public key>', '<private key>', 'mailto:hr@venxr.com');`. Only the server (service key) can read the private key.
+   - **Vercel:** environment variables `NEXT_PUBLIC_VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, `VAPID_SUBJECT`, then redeploy. These win over the database values.
 3. Tell the database where the app lives (Supabase → SQL editor): `select public.set_push_app_url('https://venxr-people-liart.vercel.app');`. Migration 0026 enables `pg_net`, which the database uses to call `/api/push` for each new notification.
 4. Each person turns pop-ups on under **Notifications → Pop-up notifications**. On an iPhone the app has to be added to the Home Screen first (iOS 16.4+).
 

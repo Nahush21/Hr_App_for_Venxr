@@ -1,6 +1,6 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { notificationMessage, type NotificationDetail } from "@/lib/notifications";
-import { isPushConfigured, sendPush } from "@/lib/push-server";
+import { sendPush, vapidKeys } from "@/lib/push-server";
 import { createAdminClient } from "@/lib/supabase/admin";
 
 // Called by the database (pg_net) when a notification is created: { id }.
@@ -9,7 +9,8 @@ import { createAdminClient } from "@/lib/supabase/admin";
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function POST(request: NextRequest) {
-  if (!isPushConfigured) return NextResponse.json({ sent: 0, reason: "push keys not set" }, { status: 503 });
+  const keys = await vapidKeys();
+  if (!keys) return NextResponse.json({ sent: 0, reason: "push keys not set" }, { status: 503 });
   const body = (await request.json().catch(() => null)) as { id?: unknown } | null;
   const id = typeof body?.id === "string" && UUID.test(body.id) ? body.id : null;
   if (!id) return NextResponse.json({ error: "id required" }, { status: 400 });
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
 
   const { data: subs } = await admin.from("push_subscriptions").select("endpoint,p256dh,auth").eq("employee_id", n.recipient_id);
   const targets = subs ?? [];
-  const gone = await sendPush(targets, {
+  const gone = await sendPush(keys, targets, {
     title: "Venxr People",
     body: notificationMessage(n, n.recipient_id),
     url: `/n/${n.id}`,
