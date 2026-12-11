@@ -32,7 +32,9 @@ export function oauthErrorMessage(code: string | null | undefined, description?:
     if (description && /not registered/i.test(description)) {
       return "This work email isn't registered with Venxr People yet. Ask HR to add you.";
     }
-    return "Google sign-in didn't complete. Please try again.";
+    return description
+      ? `Google sign-in didn't complete. Please try again. (${description})`
+      : "Google sign-in didn't complete. Please try again.";
   }
   return null;
 }

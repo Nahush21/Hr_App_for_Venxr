@@ -43,6 +43,8 @@ describe("oauthErrorMessage", () => {
     expect(oauthErrorMessage("not_registered")).toContain("Ask HR");
     expect(oauthErrorMessage("oauth", "Email x is not registered with Venxr People")).toContain("Ask HR");
     expect(oauthErrorMessage("provider_disabled")).toContain("Supabase");
+    expect(oauthErrorMessage("oauth", "access_denied: blocked")).toContain("(access_denied: blocked)");
+    expect(oauthErrorMessage("oauth")).toBe("Google sign-in didn't complete. Please try again.");
     expect(oauthErrorMessage(null)).toBeNull();
   });
 });
