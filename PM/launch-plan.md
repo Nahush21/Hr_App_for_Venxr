@@ -1,6 +1,6 @@
 # Launch plan: Venxr People
 
-**Go-live:** Fri 11 Dec 2026, 2:00 PM IST · **Owner:** Nahush (PM), with the PE on technical support
+**Go-live:** Fri 11 Dec 2026, 2:00 PM IST · **Owner:** Nahush Kale (PM), with Harshal Nimje (PE) on technical support · **Mentor:** Rakshit
 **Related:** [PRD](PRD.md) · [How to start](how-to-start.md) · [Acceptance criteria](acceptance-criteria.md) · [Testing](../docs/TESTING.md)
 
 ## Definition of done (from the brief)
@@ -82,8 +82,8 @@ A short test of each role's main path, run by the PM on 1 Android + 1 iPhone. Ea
 ## 5. Support on the day
 | Who | Where | Does |
 |---|---|---|
-| PM (Nahush) | On the floor with the current wave | Unblocks people, logs feedback, tracks the onboarding sheet |
-| PE | At a laptop | Watches Supabase/Vercel logs, hot-fixes, issues or resets passwords, fixes data (wrong manager, missing employee) |
+| PM (Nahush Kale) | On the floor with the current wave | Unblocks people, logs feedback, tracks the onboarding sheet |
+| PE (Harshal Nimje) | At a laptop | Watches Supabase/Vercel logs, hot-fixes, issues or resets passwords, fixes data (wrong manager, missing employee) |
 | Channel | WhatsApp "Venxr People help" | Everyone in it. Reply target < 10 min |
 
 **Common problems and the fix**

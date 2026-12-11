@@ -1,12 +1,14 @@
 # Demo, Q&A and retrospective
 
+**Team:** Nahush Kale (PM) and Harshal Nimje (PE) · **Mentor:** Rakshit
+
 **Format (brief §6):** 15-minute live demo on a real phone, then 10 minutes of Q&A, then a 5-minute retrospective. The PM leads the product story and the PE leads the technical part. Each of us must be able to answer questions about the other's area.
 
 ## Setup (30 minutes before)
 - Phone mirrored to the screen (Android: Vysor / scrcpy; iPhone: QuickTime with a cable or AirPlay). Brightness up, Do Not Disturb on.
 - **Two phones signed in:** an *employee* account and their *manager* account. A laptop logged in as HR/super-admin for the admin screens.
 - Prepare data beforehand: one pending leave request from the employee, so the approval is ready to show.
-- **Backup:** a 2-minute screen recording of the full flow, in case Wi-Fi or GPS fails. Screenshots of every P0 screen in the Figma file.
+- **Backup:** a 2-minute screen recording of the full flow, in case Wi-Fi or GPS fails. The as-built screens in Figma (page *Screens · as built*).
 - **Slides:** `PM/demo-slides.pptx`, 8 slides in the Venxr theme (problem, scope, scope changes, demo route, launch results, what's next, Q&A). Upload it to the Drive folder; Drive opens it as Google Slides. Fill in the names and the launch numbers on Friday.
 - Adoption numbers (launch plan §6) refreshed and pasted into a slide.
 
@@ -33,6 +35,7 @@
 | Why passwords and not OTP or Google sign-in? | Venxr email addresses don't exist yet, so OTP to a Venxr inbox or Google sign-in limited to the Venxr domain can't work today. HR issues a temporary password privately, people choose their own at first sign-in, and HR can reset it. When Venxr emails exist we switch each login's email or add Google sign-in (#33) |
 | Isn't auto check-out tracking people? | Only while they're checked in at the office **and** the app is open; a web app can't do it in the background. It's explained on the consent screen before anyone allows location, and only the check-out point is stored. It exists because forgotten check-outs were the main way the minutes went wrong (#34) |
 | Why is there a salary section? It isn't in the brief | The PE added it; it's logged as #36. HR keeps salary and payslips in one private place, and each person sees only their own, from the 25th to the 5th. _Confirm the reason with HR before the demo_ |
+| Who did you talk to? | 2 HR people and 2 employees on Thursday; the mentor wasn't part of the interviews. UAT on Friday adds more employee feedback |
 | Why add regularisation when it was a stretch item? | HR said it's essential, and without it one forgotten check-out makes attendance wrong. It reuses the approval engine, so it cost little (#7) |
 | What happens when a manager is on leave? | Approval goes up the reporting chain, and HR can always act (#3) |
 | What about half days, new joiners and the WFH limit? | Half = 0.5 with first/second half. Joining after the 15th gets half that month. One company-wide WFH limit per month (PRD §6) |
