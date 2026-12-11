@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import { formatDays } from "@/lib/leave";
@@ -12,8 +12,8 @@ const FIELD =
 const LABEL = "flex flex-col gap-2 text-sm font-bold text-navy";
 const DATE = FIELD.replace("px-4", "px-3");
 
-/** `used`: pending + approved WFH days per month ("YYYY-MM"); `limit`: null = no limit. */
-export function RequestWfhForm({ limit, used }: { limit: number | null; used: Record<string, number> }) {
+/** `used`: pending + approved WFH days per month ("YYYY-MM"); `limit`: null = no limit; `holidays` don't count. */
+export function RequestWfhForm({ limit, used, holidays }: { limit: number | null; used: Record<string, number>; holidays: string[] }) {
   const router = useRouter();
   const today = todayIst();
   const [start, setStart] = useState(today);
@@ -24,11 +24,12 @@ export function RequestWfhForm({ limit, used }: { limit: number | null; used: Re
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
   const last = half ? start : end;
-  const days = countRequestDays(start, last, half);
-  const overLimit = wfhLimitProblem(limit, used, daysByMonth(start, last, half));
+  const holidaySet = useMemo(() => new Set(holidays), [holidays]);
+  const days = countRequestDays(start, last, half, holidaySet);
+  const overLimit = wfhLimitProblem(limit, used, daysByMonth(start, last, half, holidaySet));
   const startMonth = start.slice(0, 7);
   const problem =
-    days === 0 ? (half ? "A half day must be a single weekday." : "Pick weekdays: these dates have none.")
+    days === 0 ? (half ? "A half day must be a single working day (not a weekend or holiday)." : "These dates are weekends or holidays: nothing to request.")
     : overLimit ? `You have ${formatDays(overLimit.left)} of WFH left in ${monthName(overLimit.month)} (limit ${limit} a month).`
     : null;
 
@@ -107,7 +108,7 @@ export function RequestWfhForm({ limit, used }: { limit: number | null; used: Re
       >
         {problem ??
           `${formatDays(days)} of WFH${
-            limit === null ? "" : ` · ${formatDays(Math.max(limit - (used[startMonth] ?? 0) - (daysByMonth(start, last, half).get(startMonth) ?? 0), 0))} left in ${monthName(startMonth)} after this`
+            limit === null ? "" : ` · ${formatDays(Math.max(limit - (used[startMonth] ?? 0) - (daysByMonth(start, last, half, holidaySet).get(startMonth) ?? 0), 0))} left in ${monthName(startMonth)} after this`
           }. Approved days let you check in from anywhere.`}
       </p>
 

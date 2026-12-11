@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
 import { formatDays } from "@/lib/leave";
@@ -14,7 +14,8 @@ const FIELD =
 const LABEL = "flex flex-col gap-2 text-sm font-bold text-navy";
 const DATE = FIELD.replace("px-4", "px-3");
 
-export function ApplyLeaveForm({ options }: { options: LeaveOption[] }) {
+/** `holidays`: company holiday dates (YYYY-MM-DD), which don't count as leave days. */
+export function ApplyLeaveForm({ options, holidays }: { options: LeaveOption[]; holidays: string[] }) {
   const router = useRouter();
   const [typeId, setTypeId] = useState(options[0]?.id ?? "");
   const [start, setStart] = useState(todayIst());
@@ -24,12 +25,13 @@ export function ApplyLeaveForm({ options }: { options: LeaveOption[] }) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
+  const holidaySet = useMemo(() => new Set(holidays), [holidays]);
   const type = options.find((o) => o.id === typeId);
-  const days = countRequestDays(start, half ? start : end, half);
+  const days = countRequestDays(start, half ? start : end, half, holidaySet);
   const available = type ? Math.max(type.remaining - type.pending, 0) : 0;
   const problem =
     !type ? "Pick a leave type."
-    : days === 0 ? (half ? "A half day must be a single weekday." : "Pick weekdays: these dates have none.")
+    : days === 0 ? (half ? "A half day must be a single working day (not a weekend or holiday)." : "These dates are weekends or holidays: nothing to apply for.")
     : days > available ? `You have ${formatDays(available)} of ${type.name} left${type.pending ? ` after ${formatDays(type.pending)} already pending` : ""}.`
     : null;
 

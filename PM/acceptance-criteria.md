@@ -14,6 +14,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M0-06 | admin | HR and super-admin tools live in the **Admin console** (employees and roles, salaries and payslips, leave setup, policies, Create Badges, offices, feature flags). My profile shows only a link to it. There's no "download today's attendance CSV" shortcut (per-date export stays in Team attendance) and no separate "All pending approvals" link (the Home banner and Approvals cover it) | phone |
 | AC-M0-07 | admin | When I open a person's profile and tap **Reset password**, then I see a new temporary password once, to hand over privately, and they must choose their own at next sign-in. HR resets staff; only the super-admin resets the super-admin; nobody resets their own here (decision-log #33) | phone |
 | AC-M0-08 | admin | In Admin → Salaries I record a person's salary and upload payslips. An employee sees only their own, and only from the 25th to the 5th of the month (IST); nobody else's is ever visible to them (decision-log #36) | sql, phone |
+| AC-M0-09 | any | On **My profile**, when I tap **Add photo** (or **Change photo**) and pick or take a picture, then it's cropped to a square and shows on my profile and everywhere my avatar appears; **Remove** goes back to initials. Nobody else can change my photo, and a link to any other picture is refused (decision-log #38) | unit, sql, phone |
 
 ## M1 GPS attendance
 | ID | Role | Given / When / Then | Test |
@@ -76,6 +77,8 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M2-23 | any | Notifications go only to the people they're for, and I can only ever read my own (list, unread count, a single notification by link). **Birthday** notices reach the person's team only (their manager, direct reports and colleagues with the same manager), not the whole company; notices already sent outside the team are removed | sql, phone |
 | AC-M2-24 | any | When I turn on **Pop-up notifications** (Notifications page) and something is notified to me, then a system pop-up appears even with the app closed. Tapping it opens the app on that notification's detail (the request, claim, 1:1, appraisal…) and marks it read. Each notification pops up at most once | unit, sql, phone |
 | AC-M2-25 | any | Pop-ups belong to whoever is signed in on the device: signing out stops them, and when someone else signs in on the same device they get only their own. Turning pop-ups off stops them on that device | sql, phone |
+| AC-M2-26 | admin | In **Admin → Holidays** I add a date with a name (adding a listed date renames it) and remove one; the list shows this year and next. If people already have leave or WFH that day, I'm told how many and their requests stay as they are. Employees can't change holidays (decision-log #37) | sql, phone |
+| AC-M2-27 | employee | When I apply for leave or WFH across a holiday, then the holiday isn't counted (preview and the saved request), and a request covering only holidays and weekends is refused. Holidays are shaded on my Home calendar with their name, and Leave lists the next ones | unit, sql, phone |
 
 ## M3 WFH
 | ID | Role | Given / When / Then | Test |
@@ -101,6 +104,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M4-03 | any | My profile lists every badge I've received, however old (not only the latest 100 in the feed) | sql, phone |
 | AC-M4-04 | any | When I open Appraisal, then my badges from the half under review show as evidence: per-badge totals and each citation. A manager sees the same for anyone below them when opening their appraisal (HR no longer browses everyone's, decision-log #27) | unit, sql, phone |
 | AC-M4-05 | employee | When I nominate a colleague for a badge with a citation, then it isn't public: the colleague's manager and HR are notified, and a manager, HR or the super-admin either awards it (it then appears as in AC-M4-02) or declines it. I can't nominate myself, and only the nominator, the deciders and HR see a nomination | sql, phone |
+| AC-M4-06 | any | On Badges, the **Leaderboard** shows the top 10 people by badges received in the month, with places (equal counts share a place) and links to their profiles. I can go back to earlier months, not ahead of this one | unit, phone |
 
 ## M5 Expenses (built once P0 was green)
 | ID | Role | Given / When / Then | Test |
@@ -119,6 +123,8 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M8-03 | employee | During the window I submit a **self-review**: a 1–5 rating and a few lines. It's final once sent, and my manager is notified. My manager can review me only after that, with their own 1–5 rating and feedback; I'm told when they've done it | unit, sql, phone |
 | AC-M8-04 | any | I see only my own appraisal; a manager also sees the appraisals of everyone below them (the direct manager writes the review). Colleagues can't, and **HR sees progress only** (who has submitted), never the content | sql, phone |
 | AC-M8-05 | employee | I don't see my manager's rating or feedback until HR **closes** the cycle; then everyone is notified and sees their result | sql, phone |
+| AC-M8-06 | admin | When I schedule or edit a cycle, I choose **Everyone** or **Some departments**. Only people in those departments are notified, see the window on their calendar, can write a self-review, and appear in progress and managers' team lists; others see that they're not part of it. Once anyone has started a review, participants can't change. A department with nobody active is refused (decision-log #39) | unit, sql, phone |
+| AC-M8-07 | admin | I can rename the five rating levels for a cycle (1–40 characters each; defaults Needs improvement … Outstanding). The self-review, the manager's review and the results show the cycle's names | unit, sql, phone |
 
 ## M7 Org hierarchy (P1)
 | ID | Role | Given / When / Then | Test |
@@ -136,13 +142,14 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M6-03 | any | When I search or filter by category and tap a policy, then the PDF opens in the app | phone |
 | AC-M6-04 | admin | When I withdraw a policy, then employees no longer see it, while I still see it marked Withdrawn and can publish it again. Its versions are kept | sql, phone |
 | AC-M6-05 | admin | After `npm run policies:seed`, then Documents lists the six starter policies (Leave, Attendance and regularisation, Work from home, Expense reimbursement, Code of conduct, Employee handbook); running it again adds nothing | phone |
+| AC-M6-06 | any | On an iPhone or iPad, a policy shows a full-width **Open full PDF** button instead of the embedded preview (which shows only page 1 there), and it opens every page. Elsewhere the preview stays, with the same button | phone |
 
 ## Traceability: brief must-haves → AC
 | Brief must-have | AC |
 |---|---|
 | M0 Login with Venxr email (built as email + password; any registered email for now, decision-log #33) | M0-01, M0-02 |
 | M0 Four access levels on the server | M0-03, M1-12, M2-07 |
-| M0 Profile fields | M0-04 |
+| M0 Profile fields (photo uploaded by the person) | M0-04, M0-09 |
 | M0 Bulk add employees | M0-05 |
 | M1 Super-admin sets office + radius | M1-13 |
 | M1 Check-in only inside geofence; check-out anywhere | M1-01, M1-02, M1-06 |
@@ -167,6 +174,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | M3 stretch → P0 by HR request: monthly WFH limit | M3-07 |
 | M7 Reporting lines, multi-level | M7-04 |
 | M8 HR opens a cycle; self-review → manager review; each sees own, managers their reports' | M8-01, M8-02, M8-03, M8-04, M8-05 |
+| M8 Cycle participants and rating scale | M8-06, M8-07 |
 | PM request: 1:1 meetings on both calendars | M3-10, M3-11, M3-12 |
 | PM request: notifications only to the right person; pop-ups that open the detail | M2-23, M2-24, M2-25 |
 | M5 Submit claim: category, amount, date, description, receipt | M5-01, M5-02 |
@@ -175,7 +183,9 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | M5 Admin view filterable by month and status, CSV | M5-04 |
 | M4 Admin defines badges; managers/admins award with citation; profile + feed | M4-01, M4-02, M4-03 |
 | M4 stretch: peer nominations approved by a manager | M4-05 |
+| M4 stretch: monthly leaderboard | M4-06 |
+| M2 stretch: holiday calendar | M2-26, M2-27 |
 | M1 stretch: auto check-out | M1-29 |
 | PM request: PDF proof on expenses | M5-01 |
 | M7 Browsable, searchable; tap opens profile | M7-01, M7-02, M7-03 |
-| M6 Upload, browse/search/read, version history | M6-01, M6-02, M6-03, M6-04, M6-05 |
+| M6 Upload, browse/search/read, version history | M6-01, M6-02, M6-03, M6-04, M6-05, M6-06 |

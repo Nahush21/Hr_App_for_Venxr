@@ -47,4 +47,8 @@ describe("dayStatus", () => {
     expect(dayStatus(today, today).label).toBe("Not checked in yet");
     expect(dayStatus("2026-12-08", today)).toEqual({ label: "No check-in", tone: "danger" });
   });
+  it("names a holiday instead of a missing check-in, but still shows work done on it", () => {
+    expect(dayStatus("2026-12-08", today, { ...none, holiday: "Test Day" })).toEqual({ label: "Holiday · Test Day", tone: "neutral" });
+    expect(dayStatus("2026-12-08", today, { requests: [], sessions: [{ status: "closed" }], totalMinutes: 60, holiday: "Test Day" }).label).toBe("Present");
+  });
 });

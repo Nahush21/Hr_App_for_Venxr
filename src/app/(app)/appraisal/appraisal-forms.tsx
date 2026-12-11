@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui";
-import { cycleLabel, parseReview, RATING_LABEL, windowEnd, type FyHalf } from "@/lib/appraisal";
+import { cycleLabel, DEFAULT_RATING_LABELS, parseRatingLabels, parseReview, ratingLabel, windowEnd, type FyHalf } from "@/lib/appraisal";
 import { createClient } from "@/lib/supabase/client";
 
 const INPUT =
@@ -31,13 +31,29 @@ function useRpc() {
   return { busy, error, setError, call };
 }
 
-/** HR: schedule a cycle (a week or a month of reviews), or change the dates of one. */
+/**
+ * HR: schedule a cycle (a week or a month of reviews), or change one: dates, who takes part
+ * (everyone or some departments; fixed once reviews start) and the names of ratings 1–5.
+ */
 export function ScheduleCycleForm({
   halves,
+  departments,
   initial,
 }: {
   halves: { fy: number; half: FyHalf; taken: boolean }[];
-  initial?: { fy: number; half: FyHalf; from: string; to: string; note: string | null };
+  /** Departments of active people, to choose participants from. */
+  departments: string[];
+  initial?: {
+    fy: number;
+    half: FyHalf;
+    from: string;
+    to: string;
+    note: string | null;
+    departments: string[] | null;
+    labels: string[];
+    /** Someone has started a review: participants can't change. */
+    started: boolean;
+  };
 }) {
   const { busy, error, setError, call } = useRpc();
   const firstFree = halves.find((h) => !h.taken) ?? halves[0]!;
@@ -45,19 +61,29 @@ export function ScheduleCycleForm({
   const [from, setFrom] = useState(initial?.from ?? "");
   const [to, setTo] = useState(initial?.to ?? "");
   const [done, setDone] = useState<string | null>(null);
+  const [everyone, setEveryone] = useState(!initial?.departments);
+  const [picked, setPicked] = useState<string[]>(initial?.departments ?? []);
+  const [labels, setLabels] = useState<string[]>(initial?.labels ?? DEFAULT_RATING_LABELS);
+  // Departments named on the cycle stay choosable even if nobody active is in them any more.
+  const options = [...new Set([...departments, ...(initial?.departments ?? [])])].sort();
 
   async function submit(form: FormData) {
     setDone(null);
     const [fy, h] = half.split("|") as [string, FyHalf];
     if (!from || !to) return setError("Pick when the review window starts and ends.");
+    if (!everyone && picked.length === 0) return setError("Pick at least one department, or choose Everyone.");
+    const parsed = parseRatingLabels(labels);
+    if (!parsed.ok) return setError(parsed.error);
     const ok = await call("save", "schedule_appraisal_cycle", {
       p_fy: Number(fy),
       p_half: h,
       p_from: from,
       p_to: to,
       p_note: String(form.get("note") ?? "") || null,
+      p_departments: everyone ? null : picked,
+      p_labels: parsed.labels,
     });
-    if (ok) setDone(initial ? "Dates updated. Everyone in the cycle was told." : "Scheduled. Everyone in the cycle was told, and the dates are on their calendars.");
+    if (ok) setDone(initial ? "Saved. Everyone in the cycle was told." : "Scheduled. Everyone in the cycle was told, and the dates are on their calendars.");
   }
 
   return (
@@ -108,6 +134,61 @@ export function ScheduleCycleForm({
           ))}
         </div>
       )}
+      <fieldset disabled={initial?.started} className="flex flex-col gap-2">
+        <legend className="mb-1.5 text-xs font-semibold uppercase tracking-wider text-navy/70">Who takes part</legend>
+        <div className="flex flex-wrap gap-2">
+          {[true, false].map((all) => (
+            <button
+              key={String(all)}
+              type="button"
+              onClick={() => setEveryone(all)}
+              className={`rounded-full px-3.5 py-1.5 text-xs font-bold ring-1 disabled:opacity-60 ${everyone === all ? "bg-navy text-white ring-navy" : "bg-white text-navy ring-lavender"}`}
+            >
+              {all ? "Everyone" : "Some departments"}
+            </button>
+          ))}
+        </div>
+        {!everyone &&
+          (options.length === 0 ? (
+            <p className="text-xs text-graphite/65">Nobody has a department yet. Add departments under Admin → Employees first.</p>
+          ) : (
+            <div className="flex flex-wrap gap-x-4 gap-y-2">
+              {options.map((d) => (
+                <label key={d} className="flex items-center gap-2 text-sm text-graphite">
+                  <input
+                    type="checkbox"
+                    checked={picked.includes(d)}
+                    onChange={(e) => setPicked((p) => (e.target.checked ? [...p, d] : p.filter((x) => x !== d)))}
+                    className="size-4 accent-navy"
+                  />
+                  {d}
+                </label>
+              ))}
+            </div>
+          ))}
+        <p className="text-xs text-graphite/60">
+          {initial?.started
+            ? "Reviews have started, so the people taking part are fixed."
+            : "People who joined after the half ends, and the super-admin account, are never included."}
+        </p>
+      </fieldset>
+      <details className="rounded-2xl bg-arctic/60 px-3.5 py-2.5 ring-1 ring-lavender" open={initial?.labels.some((l, i) => l !== DEFAULT_RATING_LABELS[i])}>
+        <summary className="cursor-pointer text-xs font-semibold uppercase tracking-wider text-navy/70">Rating scale (1–5)</summary>
+        <div className="mt-2.5 flex flex-col gap-2">
+          {labels.map((l, i) => (
+            <label key={i} className="flex items-center gap-2.5 text-sm">
+              <span className="w-4 shrink-0 font-heading font-bold text-navy">{i + 1}</span>
+              <input
+                value={l}
+                maxLength={40}
+                aria-label={`Name for rating ${i + 1}`}
+                onChange={(e) => setLabels((all) => all.map((x, j) => (j === i ? e.target.value : x)))}
+                className={INPUT}
+              />
+            </label>
+          ))}
+        </div>
+      </details>
       <label className={LABEL}>
         Note to everyone (optional)
         <input name="note" maxLength={300} defaultValue={initial?.note ?? ""} placeholder="e.g. Self-reviews first week, manager reviews second" className={INPUT} />
@@ -119,7 +200,7 @@ export function ScheduleCycleForm({
         </p>
       )}
       <Button disabled={busy !== null} className="self-start">
-        {busy ? "Saving…" : initial ? "Save dates" : "Schedule cycle"}
+        {busy ? "Saving…" : initial ? "Save changes" : "Schedule cycle"}
       </Button>
     </form>
   );
@@ -156,7 +237,20 @@ export function CycleAdminActions({ cycleId, label, canCancel }: { cycleId: stri
 }
 
 /** Self-review (mode "self") or the direct manager's review of a report (mode "manager"). Final once sent. */
-export function ReviewForm({ cycleId, employeeId, mode, firstName }: { cycleId: string; employeeId?: string; mode: "self" | "manager"; firstName?: string }) {
+export function ReviewForm({
+  cycleId,
+  employeeId,
+  mode,
+  firstName,
+  labels,
+}: {
+  cycleId: string;
+  employeeId?: string;
+  mode: "self" | "manager";
+  firstName?: string;
+  /** The cycle's names for ratings 1–5. */
+  labels: string[];
+}) {
   const { busy, error, setError, call } = useRpc();
   const [rating, setRating] = useState("");
 
@@ -182,7 +276,7 @@ export function ReviewForm({ cycleId, employeeId, mode, firstName }: { cycleId: 
             >
               <input type="radio" name="rating" value={r} checked={String(r) === rating} onChange={() => setRating(String(r))} className="sr-only" />
               <span className="font-heading text-lg font-bold">{r}</span>
-              <span className="text-[10px] font-semibold leading-tight">{RATING_LABEL[r]}</span>
+              <span className="text-[10px] font-semibold leading-tight">{ratingLabel(labels, r)}</span>
             </label>
           ))}
         </div>

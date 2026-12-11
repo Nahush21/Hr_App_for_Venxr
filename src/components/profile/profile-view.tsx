@@ -25,12 +25,15 @@ export function ProfileView({
   reports,
   badges = [],
   presence = {},
+  photoControl,
 }: {
   person: Employee;
   manager: Person | null;
   reports: Person[];
   badges?: FeedAward[];
   presence?: PresenceMap;
+  /** My own profile only: change or remove the photo. */
+  photoControl?: React.ReactNode;
 }) {
   const scope = ROLE_SCOPE[person.role];
   const status = presence[person.id];
@@ -42,6 +45,7 @@ export function ProfileView({
           <div className="rounded-full bg-white p-1.5 shadow-sm">
             <Avatar name={person.full_name} src={person.photo_url} size={84} bg="bg-lavender" presence={status} />
           </div>
+          {photoControl}
           <h1 className="mt-3 text-xl font-bold tracking-tight">{person.full_name}</h1>
           <p className="mt-0.5 text-sm text-graphite/65">{person.designation ?? "Team member"}</p>
           <div className="mt-3 flex flex-col items-center gap-1.5">

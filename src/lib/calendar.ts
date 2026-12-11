@@ -37,6 +37,7 @@ export function dayStatus(
     requests: { kind: "leave" | "wfh"; status: "approved" | "pending"; half: "first" | "second" | null }[];
     sessions: { status: string }[];
     totalMinutes: number;
+    holiday?: string | null;
   },
 ): { label: string; tone: DayStatusTone } {
   const reqs = detail?.requests ?? [];
@@ -53,6 +54,7 @@ export function dayStatus(
   if (leave) return { label: "Half-day leave", tone: "badge" };
   if (wfh) return { label: day > today ? "WFH planned" : "WFH", tone: "badge" };
   if (reqs.some((r) => r.status === "pending")) return { label: "Request pending", tone: "warning" };
+  if (detail?.holiday) return { label: `Holiday · ${detail.holiday}`, tone: "neutral" };
   if (weekend) return { label: "Weekend", tone: "neutral" };
   if (day > today) return { label: "Upcoming", tone: "neutral" };
   if (day === today) return { label: "Not checked in yet", tone: "warning" };

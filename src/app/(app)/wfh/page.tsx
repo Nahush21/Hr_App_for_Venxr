@@ -5,7 +5,9 @@ import { RequestsTabs } from "@/components/requests-tabs";
 import { SectionHero } from "@/components/section-hero";
 import { Card, EmptyState } from "@/components/ui";
 import { isVisible } from "@/lib/features";
+import { istDate } from "@/lib/format";
 import { requireFeature } from "@/lib/guards";
+import { getHolidays } from "@/lib/holidays-server";
 import { formatDays } from "@/lib/leave";
 import { unreadCount } from "@/lib/notifications-server";
 import { monthName } from "@/lib/requests";
@@ -17,7 +19,13 @@ import { RequestWfhForm } from "./request-wfh-form";
 export default async function WfhPage() {
   const { me, flags } = await requireFeature("wfh");
   if (me.role === "super_admin") redirect("/approvals");
-  const [wfh, requests, unread] = await Promise.all([getWfhUsage(me.id), getMyRequests(me.id, "wfh"), unreadCount()]);
+  const today = istDate();
+  const [wfh, requests, unread, holidays] = await Promise.all([
+    getWfhUsage(me.id),
+    getMyRequests(me.id, "wfh"),
+    unreadCount(),
+    getHolidays(today.slice(0, 7) + "-01", `${Number(today.slice(0, 4)) + 1}-12-31`),
+  ]);
   const thisMonth = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata", year: "numeric", month: "2-digit" }).format(new Date());
   const used = wfh.used[thisMonth] ?? 0;
   const pct = wfh.limit ? Math.min(100, Math.round((used / wfh.limit) * 100)) : 0;
@@ -44,7 +52,7 @@ export default async function WfhPage() {
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6">
         <div className="lg:col-span-7">
           <Card className="p-5 sm:p-6">
-            <RequestWfhForm limit={wfh.limit} used={wfh.used} />
+            <RequestWfhForm limit={wfh.limit} used={wfh.used} holidays={holidays.map((h) => h.day)} />
           </Card>
         </div>
 

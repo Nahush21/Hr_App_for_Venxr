@@ -1,10 +1,12 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Trophy } from "lucide-react";
+import { ChevronLeft, ChevronRight, Trophy } from "lucide-react";
 import { BadgeMark } from "@/components/badge-chip";
 import { PresenceDot, PresenceLegend } from "@/components/presence";
 import { Avatar, Button, Card, Chip, PageHeader } from "@/components/ui";
-import { awardLine, timeAgo, type BadgeIcon, type FeedAward } from "@/lib/badges";
+import { awardLine, leaderboardMonth, rankWall, shiftMonth, timeAgo, type BadgeIcon, type FeedAward, type WallRow } from "@/lib/badges";
+import { monthTitle } from "@/lib/calendar";
+import { istDate } from "@/lib/format";
 import { getFeatureFlags, isVisible } from "@/lib/features";
 import { BADGE_MENU_LABEL, badgeAction, can } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
@@ -14,19 +16,20 @@ import { declineNomination } from "./actions";
 import { GiveBadgeForm, type BadgeOption, type PersonOption } from "./give-badge-form";
 
 type Nomination = { id: string; citation: string; created_at: string; badges: { id: string; name: string; icon: BadgeIcon } | null; recipient: { id: string; full_name: string } | null; nominator: { full_name: string } | null };
-type WallRow = { recipient_id: string; recipient_name: string; recipient_photo: string | null; awards: number };
 
-export default async function BadgesPage({ searchParams }: { searchParams: Promise<{ give?: string; given?: string }> }) {
-  const [me, flags, { give, given }] = await Promise.all([requireEmployee(), getFeatureFlags(), searchParams]);
+export default async function BadgesPage({ searchParams }: { searchParams: Promise<{ give?: string; given?: string; month?: string }> }) {
+  const [me, flags, { give, given, month: monthParam }] = await Promise.all([requireEmployee(), getFeatureFlags(), searchParams]);
   if (!isVisible(flags, "badges", me.role)) redirect("/");
   const canAward = can(me.role, "awardBadges");
+  const thisMonth = istDate().slice(0, 7);
+  const month = leaderboardMonth(monthParam, thisMonth);
 
   const supabase = await createClient();
   const [{ data: feed }, { data: badges }, { data: people }, { data: wall }, { data: nominations }, presence] = await Promise.all([
     supabase.rpc("badge_feed", { p_limit: 30 }),
     supabase.from("badges").select("id,name,icon,description").eq("active", true).order("name"),
     supabase.from("employees").select("id,full_name,designation").eq("active", true).neq("role", "super_admin").neq("id", me.id).order("full_name"),
-    supabase.rpc("badge_wall"),
+    supabase.rpc("badge_wall", { p_month: `${month}-01` }),
     canAward
       ? supabase
           .from("badge_nominations")
@@ -44,7 +47,9 @@ export default async function BadgesPage({ searchParams }: { searchParams: Promi
     chosen && chosen.badges && chosen.recipient
       ? { badgeId: chosen.badges.id, recipientId: chosen.recipient.id, citation: chosen.citation, nominationId: chosen.id }
       : undefined;
-  const month = (wall ?? []) as WallRow[];
+  const board = rankWall((wall ?? []) as WallRow[]).slice(0, 10);
+  const [year, mm] = month.split("-").map(Number) as [number, number];
+  const monthHref = (m: string) => (m === thisMonth ? "/badges" : `/badges?month=${m}`);
 
   return (
     <div className="flex flex-col gap-4">
@@ -54,24 +59,50 @@ export default async function BadgesPage({ searchParams }: { searchParams: Promi
       />
       {given && <p className="rounded-2xl bg-emerald/15 px-4 py-3 text-sm text-[#02664b]">Badge given. Everyone can see it in the feed.</p>}
 
-      {month.length > 0 && (
-        <Card>
-          <h2 className="mb-2 flex items-center gap-2 font-bold">
-            <Trophy className="size-5 text-navy" strokeWidth={2} /> This month
+      <Card>
+        <div className="mb-2 flex items-center justify-between gap-2">
+          <h2 className="flex items-center gap-2 font-bold">
+            <Trophy className="size-5 text-navy" strokeWidth={2} /> Leaderboard
           </h2>
-          <ul className="flex flex-wrap gap-2">
-            {month.map((w) => (
+          <nav aria-label="Leaderboard month" className="flex items-center gap-1 text-sm">
+            <Link href={monthHref(shiftMonth(month, -1))} aria-label="Previous month" className="flex size-8 items-center justify-center rounded-full text-navy hover:bg-arctic">
+              <ChevronLeft className="size-4" strokeWidth={2} />
+            </Link>
+            <span className="min-w-28 text-center font-semibold text-navy">{monthTitle(year, mm)}</span>
+            {month < thisMonth ? (
+              <Link href={monthHref(shiftMonth(month, 1))} aria-label="Next month" className="flex size-8 items-center justify-center rounded-full text-navy hover:bg-arctic">
+                <ChevronRight className="size-4" strokeWidth={2} />
+              </Link>
+            ) : (
+              <span className="size-8" aria-hidden />
+            )}
+          </nav>
+        </div>
+        {board.length === 0 ? (
+          <p className="py-3 text-center text-sm text-graphite/70">No badges given in {monthTitle(year, mm)}{month === thisMonth ? " yet" : ""}.</p>
+        ) : (
+          <ol className="flex flex-col divide-y divide-lavender/70">
+            {board.map((w) => (
               <li key={w.recipient_id}>
-                <Link href={`/people/${w.recipient_id}`} className="flex items-center gap-2 rounded-full bg-arctic px-2 py-1 ring-1 ring-lavender">
-                  <Avatar name={w.recipient_name} src={w.recipient_photo} size={24} presence={presence[w.recipient_id]} />
-                  <span className="text-xs font-medium text-graphite">{w.recipient_name.split(" ")[0]}</span>
-                  <span className="text-xs font-bold text-navy">×{w.awards}</span>
+                <Link href={`/people/${w.recipient_id}`} className="flex items-center gap-3 py-2 hover:bg-arctic/60">
+                  <span
+                    className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
+                      w.place === 1 ? "bg-amber/30 text-navy" : w.place <= 3 ? "bg-lavender text-navy" : "text-graphite/60"
+                    }`}
+                  >
+                    {w.place}
+                  </span>
+                  <Avatar name={w.recipient_name} src={w.recipient_photo} size={32} presence={presence[w.recipient_id]} />
+                  <span className="min-w-0 flex-1 truncate text-sm font-medium text-graphite">{w.recipient_name}</span>
+                  <span className="shrink-0 text-sm font-bold text-navy">
+                    {w.awards} {w.awards === 1 ? "badge" : "badges"}
+                  </span>
                 </Link>
               </li>
             ))}
-          </ul>
-        </Card>
-      )}
+          </ol>
+        )}
+      </Card>
 
       {(nominations ?? []).length > 0 && (
         <Card>

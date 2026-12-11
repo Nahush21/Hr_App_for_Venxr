@@ -2,7 +2,7 @@
 
 Every requirement in the brief's §3 (users and access levels), §4 (modules M0–M9) and §5 (definition of done), checked against what's built on `main`, and rated. The goal is a good working app, not every module, so the useful column is **To make it a 5**.
 
-**As of:** Fri 11 Dec 2026, after migration 0027 · **Brief:** *Venxr Internship Assignment HR App v1.3*
+**As of:** Fri 11 Dec 2026, after migration 0028 (photo upload, holidays, leaderboard, appraisal participants and rating names, full PDF on iPhone) · **Brief:** *Venxr Internship Assignment HR App v1.3*
 
 ## How to read it
 
@@ -24,16 +24,16 @@ Nothing here has been confirmed on a phone by Claude. Phone checks are the PM's 
 
 | Area | Brief priority | Must-haves done | Avg rating (must-haves) | Stretch done |
 |---|---|---|---|---|
-| §3 Users and access levels | — | 11 / 11 | **4.6** | — |
-| M0 Roles, login, profiles | P0 | 3.5 / 4 | **4.0** | 1 / 2 (partly) |
+| §3 Users and access levels | — | 11 / 11 | **4.7** | — |
+| M0 Roles, login, profiles | P0 | 3.5 / 4 | **4.3** | 1 / 2 (partly) |
 | M1 GPS attendance | P0 | 6 / 6 | **4.8** | 3 / 4 |
-| M2 Leave | P0 | 5 / 5 | **4.8** | 0 / 3 |
+| M2 Leave | P0 | 5 / 5 | **4.8** | 1 / 3 |
 | M3 WFH | P0 | 4 / 4 | **5.0** | 1 / 2 |
-| M4 Badges | P1 | 3 / 3 | **5.0** | 2 / 3 |
+| M4 Badges | P1 | 3 / 3 | **5.0** | 3 / 3 |
 | M5 Expenses | P1 | 4 / 4 | **5.0** | 0 / 3 |
-| M6 Policy centre | P1 | 3 / 3 | **4.7** | 0 / 2 |
+| M6 Policy centre | P1 | 3 / 3 | **5.0** | 0 / 2 |
 | M7 Org hierarchy | P1 | 3 / 3 | **5.0** | 0 / 2 (one partly) |
-| M8 Appraisal | P2 | 3 / 3 | **4.0** | 0 / 3 |
+| M8 Appraisal | P2 | 3 / 3 | **4.7** | 0 / 3 |
 | M9 Performance (goals) | P2 | 0 / 3 | **1.0** | 0 / 3 (1:1s partly) |
 | §5 Definition of done | — | needs the PM's check | — | — |
 
@@ -55,7 +55,7 @@ The brief allows the PM to change the matrix "but must say why". Each difference
 | A6 | Approve leave / WFH / expenses of direct & indirect reports | ✓ · ✓ · ✓ · — | Direct manager first; indirect managers step in only when the direct one is on leave; HR any (decision-log #3) | **4** | DB | Deliberate: one approver per request avoids two managers deciding at once. A 5 would let any manager above decide (brief wording) |
 | A7 | View team attendance and reports | ✓ · ✓ · own team · — | Same; employees see only their own; Company today shares status only (no times or places) | **5** | DB | — |
 | A8 | Award badges (employees nominate) | ✓ · ✓ · ✓ · nominate | Same; the menu says Award badges / Nominate for badge by role | **5** | DB | — |
-| A9 | Run appraisal cycle (create, open, close) | ✓ · ✓ · — · — | Same (and HR exec). HR sees progress, not review content (decision-log #27) | **4** | DB | Participants are always everyone; the brief asks HR to choose them (see M8) |
+| A9 | Run appraisal cycle (create, open, close) | ✓ · ✓ · — · — | Same (and HR exec). HR picks the participants (everyone or some departments) and names the ratings; HR sees progress, not review content (decision-log #27, #39) | **5** | DB | — |
 | A10 | Rate reports in appraisal | — · — · ✓ · — | The **direct manager** rates; managers higher up can read but not rate | **4** | DB | A 5 would add skip-level reading on a separate view, or rating by any manager above |
 | A11 | Mark attendance, apply leave/WFH, claim expenses, self-review | ✓ · ✓ · ✓ · ✓ | Everyone except the **super-admin account**, which only approves (decision-log #17: it's a shared admin login, not a person) | **4** | DB | Logged change. Fine as long as the founder/CEO has a normal account |
 
@@ -67,7 +67,7 @@ The brief allows the PM to change the matrix "but must say why". Each difference
 |---|---|---|---|---|---|
 | M0-1 | Login with Venxr email (OTP or Google sign-in) | **Email + password.** HR issues a temporary password, which must be changed at first sign-in. Only registered employees can sign in. No domain check, so personal emails work (decision-log #33) | **2** | code | When Venxr Google Workspace emails exist: add **Sign in with Google** limited to `@venxr.com` (Supabase supports it), and switch everyone's email in one step. See "No Venxr emails" below |
 | M0-2 | Four access levels on the server | See A1 | **5** | DB | — |
-| M0-3 | Profile: name, photo, designation, department, manager, joining date | All fields shown, with manager, reports, badges and today's status | **4** | code | **No photo upload yet:** `photo_url` can only be set by import. Add "Change photo" (a small storage bucket) |
+| M0-3 | Profile: name, photo, designation, department, manager, joining date | All fields shown, with manager, reports, badges and today's status. **Add / change / remove my photo** on My profile (cropped to a square, shown on every screen; decision-log #38) | **5** | DB, unit | Confirm the upload on a phone camera photo |
 | M0-4 | Bulk add employees (CSV or seed) | CSV import in Admin and a script; validates duplicates, unknown managers and loops; safe to run again | **5** | unit, DB | — |
 | M0-S1 | *Stretch:* self-serve profile edits with HR approval | Not built | **1** | — | Reuse the request engine for a "profile change" request |
 | M0-S2 | *Stretch:* audit log of admin actions | Changes are written to an audit table by database triggers; there's no screen to view it | **3** | code | Admin → Audit log page (read-only, filter by person) |
@@ -97,7 +97,7 @@ The brief allows the PM to change the matrix "but must say why". Each difference
 | M2-4 | Employee status + history; manager team leave calendar | History on Leave; the team leave calendar is in Attendance → Team | **4** | DB | The calendar sits under Attendance, which managers may not look for. Link it from the Approvals page |
 | M2-5 | In-app notification on every status change | Yes, plus opt-in pop-ups that open the detail; only the recipient sees them | **5** | DB, unit | — |
 | M2-S1 | *Stretch:* multi-level approval for long leaves | Not built (decision-log #3) | **1** | — | — |
-| M2-S2 | *Stretch:* holiday calendar | Not built | **1** | — | Worth doing next: HR adds holidays; leave days skip them; calendar shows them |
+| M2-S2 | *Stretch:* holiday calendar | **Admin → Holidays:** HR adds, renames or removes holidays. Leave and WFH days skip them (preview and server); they're on everyone's Home calendar and listed on Leave (decision-log #37) | **4** | DB, unit | Leave already booked on a newly added holiday isn't refunded automatically (HR is told how many people; they cancel and reapply). No regional holiday lists |
 | M2-S3 | *Stretch:* encashment / carry-forward | Not built (first year has nothing to carry) | **1** | — | — |
 
 ## M3 WFH (P0)
@@ -119,7 +119,7 @@ The brief allows the PM to change the matrix "but must say why". Each difference
 | M4-2 | Managers and admins award with a citation | Award badges | **5** | DB | — |
 | M4-3 | Badges on profile and in a company-wide feed | Yes; the profile lists every badge | **5** | DB | — |
 | M4-S1 | *Stretch:* peer nominations approved by a manager | Employees nominate; the manager (or HR) approves | **5** | DB | — |
-| M4-S2 | *Stretch:* monthly leaderboard | Not built (badge counts exist in the database) | **1** | — | Small: a "This month" tab on Badges using the existing counts |
+| M4-S2 | *Stretch:* monthly leaderboard | **Leaderboard** on Badges: top 10 for the month with places (ties share a place), and earlier months | **5** | unit | — |
 | M4-S3 | *Stretch:* badges as appraisal evidence | Shown in each appraisal for the half under review | **5** | DB | — |
 
 ## M5 Expenses (P1)
@@ -137,7 +137,7 @@ The brief allows the PM to change the matrix "but must say why". Each difference
 | # | Requirement | Built | Rating | Proof | To make it a 5 |
 |---|---|---|---|---|---|
 | M6-1 | Admin uploads PDFs with title, category, effective date | Yes; six starter policies | **5** | DB | — |
-| M6-2 | Browse, search, read in-app | List with search and category filter; PDF opens in the app | **4** | code | iPhone Safari often shows only the first page of an embedded PDF. Add an "Open full PDF" button and test on an iPhone |
+| M6-2 | Browse, search, read in-app | List with search and category filter; PDF opens in the app. On iPhone/iPad, where an embedded PDF shows only page 1, a full-width **Open full PDF** button replaces the preview | **5** | code | Confirm on an iPhone |
 | M6-3 | Version history | New upload becomes current; old versions kept; withdraw and restore | **5** | DB | — |
 | M6-S1–S2 | *Stretch:* "I have read this" tracking; AI questions | Not built | **1** | — | Acknowledgement is the useful one |
 
@@ -155,7 +155,7 @@ The brief allows the PM to change the matrix "but must say why". Each difference
 
 | # | Requirement | Built | Rating | Proof | To make it a 5 |
 |---|---|---|---|---|---|
-| M8-1 | Admin creates a cycle with **period, participants and rating scale** | Period: half of the financial year with a review week or month. **Participants are always everyone; the scale is fixed at 1–5** | **3** | DB, unit | Let HR pick participants (everyone or by department) and name the 1–5 levels |
+| M8-1 | Admin creates a cycle with **period, participants and rating scale** | Period: half of the financial year with a review week or month. **Participants:** everyone or chosen departments (fixed once reviews start). **Scale:** 1–5 with HR's names for each level (decision-log #39) | **5** | DB, unit | — |
 | M8-2 | Self-review → manager review and rating → admin closes | Yes; each step notifies the next person; final once submitted; result shown after close | **4** | DB, unit | New today; not yet tried on a phone. One overall rating (no goals, because M9 isn't built) |
 | M8-3 | Each person sees only their own; managers see their reports | Yes; HR sees progress only | **5** | DB | — |
 | M8-S1–S3 | *Stretch:* skip-level review, 360° feedback, HR calibration view | Not built (managers above can read, but there's no separate step) | **1** | — | — |
@@ -191,15 +191,17 @@ Sign-in doesn't depend on the email domain, and the app never sends email, so an
 2. **Add them:** either Admin → Employees → Add, or put them in the CSV (`email` column) with the real names, managers and teams, then import.
 3. **Make passwords:** `npm run passwords -- --new` creates a temporary password for everyone who hasn't signed in yet, in `data/passwords-<time>.csv` (git-ignored). Send each person theirs privately.
 4. **First sign-in:** they enter the email and temporary password, then choose their own password.
-5. **Later, when Venxr emails exist:** don't just edit the email in Admin. The login keeps the old address, so the person would be locked out. Ask Claude for a one-step switch that moves both, or add "Sign in with Google" for `@venxr.com` then.
+5. **Later, when Venxr emails exist:** don't just edit the email in Admin. The login keeps the old address, so the person would be locked out. Use `npm run emails:switch` (steps in [demo-test-plan.md](demo-test-plan.md#moving-to-venxr-emails)), which moves both and keeps passwords, or add "Sign in with Google" for `@venxr.com` then.
 
 This is logged as decision-log #33, because the brief asks for Venxr email sign-in.
 
 ## Top fixes, in order
 
+Done on Fri 11 Dec: profile photo upload (M0-3), Open full PDF on iPhone (M6-2), holiday calendar (M2-S2), appraisal participants and rating names (M8-1), badges leaderboard (M4-S2).
+
 1. **Onboard 10 people from 2 teams** using personal emails (D1–D2). This is the biggest gap against the brief.
-2. **Profile photo upload** (M0-3), because faces show everywhere and most are initials today.
-3. **"Open full PDF" button** for policies on iPhone (M6-2).
-4. **Holiday calendar** (M2-S2), which people ask about once leave is real.
-5. **Appraisal participants and rating labels** (M8-1).
-6. **Badges leaderboard** (M4-S2), a small change.
+2. **Phone-check the new pieces:** a camera photo upload, a policy on an iPhone, HR adding a holiday and someone applying leave across it.
+3. **Link the team leave calendar from Approvals** (M2-4), so managers find it.
+4. **Team monthly attendance CSV with late counts** (M1-S4).
+5. **Audit log screen** for admin actions (M0-S2); the data is already recorded.
+6. **Goals and KPIs** (M9), so appraisal rates each goal.

@@ -73,6 +73,9 @@ export function MonthCalendar({
           <span className="inline-flex items-center gap-1">
             <span className="size-2 rounded-sm bg-sky/40 ring-1 ring-sky" aria-hidden /> Appraisal
           </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="size-2 rounded-sm bg-coral/25 ring-1 ring-coral" aria-hidden /> Holiday
+          </span>
         </div>
       </div>
 
@@ -149,6 +152,12 @@ export function MonthCalendar({
           </div>
 
         <div className="mt-3 flex flex-col gap-3 text-xs">
+          {detail?.holiday && (
+            <p className="rounded-xl bg-coral/15 px-3 py-2 font-semibold text-navy ring-1 ring-coral/40">
+              Company holiday: {detail.holiday}. It doesn&apos;t count as a leave or WFH day.
+            </p>
+          )}
+
           {/* 1. Work hours & sessions */}
           <div className="rounded-xl bg-white p-3 ring-1 ring-lavender/75">
             <div className="flex items-center justify-between gap-2">
@@ -383,6 +392,7 @@ function DayCell({
   const hasBirthday = (detail?.birthdays?.length ?? 0) > 0;
   const hasMeeting = (detail?.meetings?.length ?? 0) > 0;
   const inAppraisal = (detail?.appraisals?.length ?? 0) > 0;
+  const holiday = detail?.holiday ?? null;
 
   const pillStyle = isToday
     ? "bg-navy font-bold text-white"
@@ -392,9 +402,11 @@ function DayCell({
         ? "bg-lilac/35 font-bold text-navy"
         : hasPending
           ? "bg-amber/25 font-bold text-navy"
-          : inAppraisal
-            ? "bg-sky/25 font-semibold text-navy"
-            : weekend
+          : holiday
+            ? "bg-coral/20 font-semibold text-navy"
+            : inAppraisal
+              ? "bg-sky/25 font-semibold text-navy"
+              : weekend
               ? "text-graphite/40"
               : "font-medium text-graphite hover:bg-arctic";
 
@@ -406,6 +418,7 @@ function DayCell({
       onClick={onSelect}
       aria-pressed={isSelected}
       aria-current={isToday ? "date" : undefined}
+      title={holiday ?? undefined}
       className="group mx-auto flex flex-col items-center py-0.5 focus:outline-none"
     >
       <span className={`flex size-8 items-center justify-center rounded-full tabular-nums transition-all ${pillStyle} ${selectedRing}`}>

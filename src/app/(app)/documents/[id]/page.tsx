@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { ChevronLeft, ExternalLink, FileText, History } from "lucide-react";
 import { Card, Chip, SectionLabel } from "@/components/ui";
@@ -29,6 +30,9 @@ export default async function PolicyPage({
   const urls = await signPolicyFiles(policy.versions.map((v) => v.file_path));
   const currentUrl = urls.get(current.file_path);
   const upcoming = current.effective_date > istDate();
+  // iPhone and iPad browsers show only the first page of an embedded PDF, so they get a big
+  // "Open full PDF" button instead of the preview (checklist M6-2).
+  const ios = /iPhone|iPad|iPod/.test((await headers()).get("user-agent") ?? "");
 
   return (
     <div className="flex flex-col gap-4 animate-fade-up">
@@ -64,14 +68,20 @@ export default async function PolicyPage({
             href={currentUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-navy ring-1 ring-periwinkle hover:bg-arctic"
+            className={
+              ios
+                ? "mt-4 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-navy px-5 text-sm font-bold text-white hover:bg-navy/90"
+                : "mt-4 inline-flex min-h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-bold text-navy ring-1 ring-periwinkle hover:bg-arctic"
+            }
           >
-            <ExternalLink className="size-4" strokeWidth={2} /> Open full screen
+            <ExternalLink className="size-4" strokeWidth={2} /> Open full PDF
           </a>
         )}
       </Card>
 
-      {currentUrl ? (
+      {currentUrl && ios ? (
+        <p className="px-1 text-xs text-graphite/65">The PDF opens in a new tab with every page. Come back with the back arrow or by closing the tab.</p>
+      ) : currentUrl ? (
         <div className="overflow-hidden rounded-[1.75rem] bg-white shadow-venxr ring-1 ring-lavender">
           <iframe src={currentUrl} title={`${policy.title}, version ${current.version}`} className="h-[75vh] w-full" />
         </div>

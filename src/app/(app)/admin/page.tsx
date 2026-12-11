@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Award, CalendarCog, ChevronRight, FileText, MapPin, Users, Wallet, type LucideIcon } from "lucide-react";
+import { Award, CalendarCog, ChevronRight, PartyPopper, FileText, MapPin, Users, Wallet, type LucideIcon } from "lucide-react";
 import { Card, Chip, Field, PageHeader } from "@/components/ui";
 import { FEATURE_DEFAULTS, getFeatureFlags, type Feature } from "@/lib/features";
 import { can, ROLE_LABEL, type Role } from "@/lib/roles";
@@ -109,6 +109,10 @@ export default async function AdminPage() {
                 <ChevronRight className="size-4 text-navy/45 transition-transform group-hover:translate-x-0.5 group-hover:text-navy" strokeWidth={2} />
               </Card>
             </Link>
+          )}
+
+          {can(me.role, "manageLeave") && (
+            <AdminLink href="/admin/holidays" icon={PartyPopper} title="Holidays" text="Company holidays: on everyone's calendar, skipped by leave and WFH" />
           )}
 
           <Link href="/admin/badges" className="group block">

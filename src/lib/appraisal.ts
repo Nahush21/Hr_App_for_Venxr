@@ -4,7 +4,19 @@ import type { BadgeIcon } from "./badges";
 
 export type FyHalf = "H1" | "H2";
 export type CycleStatus = "scheduled" | "closed";
-export type AppraisalCycle = { id: string; fy_start: number; half: FyHalf; review_from: string; review_to: string; note: string | null; status: CycleStatus };
+export type AppraisalCycle = {
+  id: string;
+  fy_start: number;
+  half: FyHalf;
+  review_from: string;
+  review_to: string;
+  note: string | null;
+  status: CycleStatus;
+  /** Departments taking part; null = everyone (0028). */
+  departments: string[] | null;
+  /** Names of ratings 1–5, set by HR per cycle (0028). */
+  rating_labels: string[];
+};
 
 /** Which financial-year half a date (YYYY-MM-DD) falls in. FY 2026-27 starts 1 Apr 2026. */
 export function fyHalfOf(day: string): { fy: number; half: FyHalf } {
@@ -42,13 +54,43 @@ export const CYCLE_STATE = {
   closed: { label: "Closed", tone: "badge" },
 } as const;
 
-export const RATING_LABEL: Record<number, string> = {
-  1: "Needs improvement",
-  2: "Below expectations",
-  3: "Meets expectations",
-  4: "Exceeds expectations",
-  5: "Outstanding",
-};
+/** The default names of ratings 1–5 (mirrors the rating_labels default in 0028). */
+export const DEFAULT_RATING_LABELS = ["Needs improvement", "Below expectations", "Meets expectations", "Exceeds expectations", "Outstanding"];
+
+/** The cycle's name for a 1–5 rating, falling back to the default name. */
+export function ratingLabel(labels: string[] | null | undefined, rating: number): string {
+  return labels?.[rating - 1] || DEFAULT_RATING_LABELS[rating - 1] || String(rating);
+}
+
+/** "Everyone" or "Engineering and Product" / "Design, Engineering and Product". */
+export function participantsLabel(departments: string[] | null): string {
+  if (!departments || departments.length === 0) return "Everyone";
+  if (departments.length === 1) return departments[0]!;
+  return `${departments.slice(0, -1).join(", ")} and ${departments[departments.length - 1]}`;
+}
+
+/**
+ * Whether a person takes part in a cycle (mirrors is_appraisal_participant in 0028): not the
+ * super-admin account, joined (with a joining date on record) by the end of the half, and in one of the departments if HR picked some.
+ */
+export function inCycle(
+  cycle: Pick<AppraisalCycle, "fy_start" | "half" | "departments">,
+  person: { role: string; joining_date: string | null; department: string | null },
+): boolean {
+  if (person.role === "super_admin") return false;
+  // No joining date on record: the database leaves them out too (null <= date is not true).
+  if (!person.joining_date || person.joining_date > halfPeriod(cycle.fy_start, cycle.half).to) return false;
+  return !cycle.departments || (person.department !== null && cycle.departments.includes(person.department));
+}
+
+/** Validates HR's five rating names: each 1–40 characters after trimming. */
+export function parseRatingLabels(raw: string[]): { ok: true; labels: string[] } | { ok: false; error: string } {
+  const labels = raw.map((l) => l.trim());
+  if (labels.length !== 5 || labels.some((l) => l.length === 0 || l.length > 40)) {
+    return { ok: false, error: "Name all five rating levels (up to 40 characters each)." };
+  }
+  return { ok: true, labels };
+}
 
 /** Validates a review form (mirrors submit_self_review / submit_manager_review). */
 export function parseReview(rating: string, comment: string): { ok: true; rating: number; comment: string } | { ok: false; error: string } {

@@ -1,6 +1,16 @@
 import { describe, expect, it } from "vitest";
 import { countRequestDays, daysByMonth, describeDates, notificationText, wfhLimitProblem } from "./requests";
 
+describe("holidays", () => {
+  const holidays = new Set(["2026-12-23"]);
+  it("skips company holidays like weekends", () => {
+    expect(countRequestDays("2026-12-21", "2026-12-25", null, holidays)).toBe(4);
+    expect(countRequestDays("2026-12-23", "2026-12-23", null, holidays)).toBe(0);
+    expect(countRequestDays("2026-12-23", "2026-12-23", "first", holidays)).toBe(0);
+    expect(daysByMonth("2026-12-21", "2026-12-25", null, holidays).get("2026-12")).toBe(4);
+  });
+});
+
 describe("countRequestDays", () => {
   // 21 Dec 2026 is a Monday.
   it("counts weekdays only", () => {

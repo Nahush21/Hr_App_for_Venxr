@@ -1,5 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { cycleLabel, cycleState, fyHalfOf, halfPeriod, parseReview, schedulableHalves, summariseBadges, windowEnd } from "./appraisal";
+import {
+  cycleLabel,
+  cycleState,
+  fyHalfOf,
+  halfPeriod,
+  inCycle,
+  parseRatingLabels,
+  parseReview,
+  participantsLabel,
+  ratingLabel,
+  schedulableHalves,
+  summariseBadges,
+  windowEnd,
+} from "./appraisal";
 
 describe("financial-year halves", () => {
   it("puts April–September in H1 and October–March in H2 of the year that started in April", () => {
@@ -65,5 +78,38 @@ describe("summariseBadges", () => {
       { name: "Team player", icon: "handshake", count: 2 },
       { name: "Bright idea", icon: "lightbulb", count: 1 },
     ]);
+  });
+});
+
+describe("participants and rating labels", () => {
+  const cycle = { fy_start: 2026, half: "H2" as const, departments: ["Engineering"] };
+  const dev = { role: "employee", joining_date: "2024-01-01", department: "Engineering" };
+
+  it("includes only the chosen departments, people who joined in time, and never the super-admin", () => {
+    expect(inCycle(cycle, dev)).toBe(true);
+    expect(inCycle(cycle, { ...dev, department: "Product" })).toBe(false);
+    expect(inCycle(cycle, { ...dev, department: null })).toBe(false);
+    expect(inCycle({ ...cycle, departments: null }, { ...dev, department: null })).toBe(true);
+    expect(inCycle(cycle, { ...dev, joining_date: "2027-04-01" })).toBe(false);
+    expect(inCycle(cycle, { ...dev, joining_date: null })).toBe(false);
+    expect(inCycle({ ...cycle, departments: null }, { ...dev, role: "super_admin" })).toBe(false);
+  });
+
+  it("describes who takes part", () => {
+    expect(participantsLabel(null)).toBe("Everyone");
+    expect(participantsLabel(["Engineering"])).toBe("Engineering");
+    expect(participantsLabel(["Design", "Engineering", "Product"])).toBe("Design, Engineering and Product");
+  });
+
+  it("uses the cycle's names for ratings, with defaults", () => {
+    expect(ratingLabel(["Poor", "Fair", "Good", "Great", "Stellar"], 5)).toBe("Stellar");
+    expect(ratingLabel(null, 3)).toBe("Meets expectations");
+  });
+
+  it("needs five names of up to 40 characters", () => {
+    expect(parseRatingLabels([" Poor ", "Fair", "Good", "Great", "Stellar"])).toEqual({ ok: true, labels: ["Poor", "Fair", "Good", "Great", "Stellar"] });
+    expect(parseRatingLabels(["Poor", "", "Good", "Great", "Stellar"]).ok).toBe(false);
+    expect(parseRatingLabels(["a", "b", "c"]).ok).toBe(false);
+    expect(parseRatingLabels(["x".repeat(41), "b", "c", "d", "e"]).ok).toBe(false);
   });
 });

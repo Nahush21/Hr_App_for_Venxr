@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { awardLine, BADGE_ICON_KEYS, BADGE_ICONS, timeAgo } from "./badges";
+import { awardLine, BADGE_ICON_KEYS, BADGE_ICONS, leaderboardMonth, rankWall, shiftMonth, timeAgo } from "./badges";
 
 describe("awardLine", () => {
   const base = { badge_name: "Team player", recipient_name: "Sneha Patil", awarded_by_name: "Rohan Deshpande", nominated_by_name: null };
@@ -32,5 +32,24 @@ describe("BADGE_ICONS", () => {
   it("has an icon for every key in the database type", () => {
     expect(BADGE_ICON_KEYS).toHaveLength(12);
     expect(Object.values(BADGE_ICONS).every(Boolean)).toBe(true);
+  });
+});
+
+describe("leaderboard", () => {
+  it("gives equal counts the same place and skips the next", () => {
+    expect(rankWall([{ awards: 3 }, { awards: 3 }, { awards: 1 }, { awards: 1 }]).map((r) => r.place)).toEqual([1, 1, 3, 3]);
+    expect(rankWall([{ awards: 5 }, { awards: 2 }]).map((r) => r.place)).toEqual([1, 2]);
+  });
+
+  it("moves between months across the year end", () => {
+    expect(shiftMonth("2026-01", -1)).toBe("2025-12");
+    expect(shiftMonth("2026-12", 1)).toBe("2027-01");
+  });
+
+  it("only shows this month or earlier", () => {
+    expect(leaderboardMonth(undefined, "2026-12")).toBe("2026-12");
+    expect(leaderboardMonth("2026-11", "2026-12")).toBe("2026-11");
+    expect(leaderboardMonth("2027-01", "2026-12")).toBe("2026-12");
+    expect(leaderboardMonth("2026-13", "2026-12")).toBe("2026-12");
   });
 });

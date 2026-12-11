@@ -1,5 +1,5 @@
 // Request rules shared by the screens. The database decides; these only preview.
-// countRequestDays mirrors public.request_dates() (weekdays only) in 0006_requests.sql.
+// countRequestDays mirrors public.request_dates() (weekdays that aren't company holidays, 0028).
 import { formatPayMonth } from "./salary";
 
 export type RequestKind = "leave" | "wfh" | "regularisation";
@@ -12,14 +12,16 @@ function parseDay(s: string): Date {
   return new Date(`${s}T00:00:00Z`);
 }
 
-/** Weekdays from start to end inclusive; a half day is 0.5. 0 if the range is invalid. */
-export function countRequestDays(start: string, end: string, half: Half): number {
+const NO_HOLIDAYS: ReadonlySet<string> = new Set();
+
+/** Working days (weekdays, not holidays) from start to end inclusive; a half day is 0.5. 0 if the range is invalid. */
+export function countRequestDays(start: string, end: string, half: Half, holidays: ReadonlySet<string> = NO_HOLIDAYS): number {
   if (!start || !end || end < start) return 0;
-  if (half) return start === end && !isWeekend(start) ? 0.5 : 0;
+  if (half) return start === end && !isWeekend(start) && !holidays.has(start) ? 0.5 : 0;
   let n = 0;
   for (let d = parseDay(start); d <= parseDay(end); d.setUTCDate(d.getUTCDate() + 1)) {
     const dow = d.getUTCDay();
-    if (dow !== 0 && dow !== 6) n++;
+    if (dow !== 0 && dow !== 6 && !holidays.has(d.toISOString().slice(0, 10))) n++;
   }
   return n;
 }
@@ -134,13 +136,13 @@ export function todayIst(now = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: IST, year: "numeric", month: "2-digit", day: "2-digit" }).format(now);
 }
 
-/** Weekdays per month ("YYYY-MM") a new request would add (mirrors submit_wfh's per-month limit check). */
-export function daysByMonth(start: string, end: string, half: Half): Map<string, number> {
+/** Working days per month ("YYYY-MM") a new request would add (mirrors submit_wfh's per-month limit check). */
+export function daysByMonth(start: string, end: string, half: Half, holidays: ReadonlySet<string> = NO_HOLIDAYS): Map<string, number> {
   const out = new Map<string, number>();
   if (!start || !end || end < start || (half && start !== end)) return out;
   for (let d = parseDay(start); d <= parseDay(end); d.setUTCDate(d.getUTCDate() + 1)) {
     const dow = d.getUTCDay();
-    if (dow === 0 || dow === 6) continue;
+    if (dow === 0 || dow === 6 || holidays.has(d.toISOString().slice(0, 10))) continue;
     const key = d.toISOString().slice(0, 7);
     out.set(key, (out.get(key) ?? 0) + (half ? 0.5 : 1));
   }

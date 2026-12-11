@@ -109,6 +109,8 @@ Two teams (Engineering, Product), three management levels, and every role:
 - [ ] Rohan: Appraisal → Sneha → review (3 + feedback). Priya can read Sneha's appraisal; Arjun can't.
 - [ ] Meera: **Progress** shows Sneha done, not what she wrote.
 - [ ] Sneha doesn't see Rohan's rating yet → Meera **Close cycle** → Sneha sees 3/5 and the feedback.
+- [ ] Before anyone submits, Meera edits the cycle → **Some departments** → only Engineering → Save. Neha's team (Product) is told nothing more and sees "not part of this cycle"; Sneha still can review. After Sneha's self-review, changing participants is refused.
+- [ ] Meera renames rating 5 to "Stellar" → Sneha's and Rohan's rating buttons show it (AC-M8-06…07).
 - [ ] **Afterwards, delete the test cycle** (see Cleanup); otherwise it blocks the real H2 cycle.
 
 ### N. Notifications and pop-ups (AC-M2-23…25)
@@ -117,9 +119,17 @@ Two teams (Engineering, Product), three management levels, and every role:
 - [ ] Phone, as Sneha: Notifications → Pop-up notifications → Turn on → a test pop-up appears. Rohan approves something of hers → a pop-up appears with the app closed → tapping it opens that request.
 - [ ] Sneha signs out → Rohan approves another → **no** pop-up on that phone.
 
+### O. Photos, holidays, leaderboard, iPhone PDF (AC-M0-09, AC-M2-26…27, AC-M4-06, AC-M6-06)
+- [ ] Sneha: My profile → **Add photo** → take one with the camera → it shows on her profile, the top bar and Rohan's approvals list. **Remove** → initials again.
+- [ ] Meera: Admin → **Holidays** → add next Wednesday as "Test holiday" → it's shaded on everyone's Home calendar and listed on Leave.
+- [ ] Sneha applies leave Monday–Friday of that week → preview and request say **4 days**. A request for only that Wednesday is refused.
+- [ ] Meera removes the test holiday (bin icon).
+- [ ] Badges → **Leaderboard** shows this month's places; the arrow goes to last month.
+- [ ] On an iPhone: Documents → a policy → **Open full PDF** → every page shows.
+
 ## 3. Cleanup before real employees
 
-1. Delete the **"TEST – home"** office (Super Admin → Offices).
+1. Delete the **"TEST – home"** office (Super Admin → Offices) and any test holidays (Admin → Holidays).
 2. Delete the test appraisal cycle (Supabase → SQL editor; it removes its reviews and notifications too):
    `delete from public.appraisal_cycles where fy_start = 2026 and half = 'H2';`
 3. Set the WFH limit, leave types and regularisation limit to HR's real numbers.

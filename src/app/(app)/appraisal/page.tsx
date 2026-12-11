@@ -9,7 +9,9 @@ import {
   cycleLabel,
   cycleState,
   halfPeriod,
-  RATING_LABEL,
+  inCycle,
+  participantsLabel,
+  ratingLabel,
   schedulableHalves,
   summariseBadges,
   type AppraisalCycle,
@@ -48,17 +50,21 @@ export default async function AppraisalPage({ searchParams }: { searchParams: Pr
   const today = istDate();
   const supabase = await createClient();
   const hr = can(me.role, "runAppraisalCycle");
-  const participant = me.role !== "super_admin";
   const badgesOn = isVisible(flags, "badges", me.role);
 
   const { data: cycleData } = await supabase
     .from("appraisal_cycles")
-    .select("id,fy_start,half,review_from,review_to,note,status")
+    .select("id,fy_start,half,review_from,review_to,note,status,departments,rating_labels")
     .order("fy_start", { ascending: false })
     .order("half", { ascending: false });
   const cycles = (cycleData ?? []) as AppraisalCycle[];
   const cycle = cycles.find((c) => c.id === params.cycle) ?? cycles[0] ?? null;
   const halves = schedulableHalves(today).map((h) => ({ ...h, taken: cycles.some((c) => c.fy_start === h.fy && c.half === h.half) }));
+  // HR picks participants from the departments people work in.
+  const { data: deptData } = hr
+    ? await supabase.from("employees").select("department").eq("active", true).neq("role", "super_admin").not("department", "is", null)
+    : { data: [] };
+  const departments = [...new Set(((deptData ?? []) as { department: string }[]).map((d) => d.department.trim()).filter(Boolean))].sort();
 
   const roadmap = (
     <NotBuilt
@@ -78,7 +84,7 @@ export default async function AppraisalPage({ searchParams }: { searchParams: Pr
           <section className="flex flex-col gap-2">
             <SectionLabel>Schedule a cycle</SectionLabel>
             <Card>
-              <ScheduleCycleForm halves={halves} />
+              <ScheduleCycleForm halves={halves} departments={departments} />
             </Card>
           </section>
         )}
@@ -91,6 +97,7 @@ export default async function AppraisalPage({ searchParams }: { searchParams: Pr
   }
 
   const state = cycleState(cycle, today);
+  const participant = inCycle(cycle, me);
   const period = halfPeriod(cycle.fy_start, cycle.half);
   const label = cycleLabel(cycle.fy_start, cycle.half);
   const [{ data: teamData }, { data: progressData }, { data: mineData }, presence] = await Promise.all([
@@ -144,7 +151,7 @@ export default async function AppraisalPage({ searchParams }: { searchParams: Pr
         <div className="min-w-0 flex-1">
           <p className="text-sm font-bold text-navy">{label}</p>
           <p className="text-xs text-graphite/65">
-            Reviews {day(cycle.review_from)} – {day(cycle.review_to)}
+            Reviews {day(cycle.review_from)} – {day(cycle.review_to)} · {participantsLabel(cycle.departments)}
             {cycle.note ? ` · ${cycle.note}` : ""}
           </p>
         </div>
@@ -153,6 +160,14 @@ export default async function AppraisalPage({ searchParams }: { searchParams: Pr
         </Chip>
       </Card>
 
+      {!participant && me.role !== "super_admin" && (
+        <Card>
+          <p className="text-sm text-graphite/75">
+            You&apos;re not part of this cycle: it covers {participantsLabel(cycle.departments).replace("Everyone", "everyone who joined by the end of the half")}.
+          </p>
+        </Card>
+      )}
+
       {participant && (
         <section className="flex flex-col gap-2">
           <SectionLabel>My appraisal</SectionLabel>
@@ -160,9 +175,9 @@ export default async function AppraisalPage({ searchParams }: { searchParams: Pr
             <Steps self={Boolean(mine?.self_submitted_at)} manager={Boolean(mine?.manager_submitted_at)} closed={state === "closed"} />
             <div className="mt-4 border-t border-lavender/70 pt-4">
               {mine?.self_submitted_at ? (
-                <ReviewBlock title="My self-review" rating={mine.self_rating} comment={mine.self_comment} when={mine.self_submitted_at} />
+                <ReviewBlock title="My self-review" rating={mine.self_rating} comment={mine.self_comment} when={mine.self_submitted_at} labels={cycle.rating_labels} />
               ) : state === "open" ? (
-                <ReviewForm cycleId={cycle.id} mode="self" />
+                <ReviewForm cycleId={cycle.id} mode="self" labels={cycle.rating_labels} />
               ) : (
                 <p className="text-sm text-graphite/70">
                   {state === "upcoming"
@@ -175,7 +190,7 @@ export default async function AppraisalPage({ searchParams }: { searchParams: Pr
             </div>
             <div className="mt-4 border-t border-lavender/70 pt-4">
               {state === "closed" && mine?.manager_submitted_at ? (
-                <ReviewBlock title={`Manager's review${mine.reviewer_name ? ` · ${mine.reviewer_name}` : ""}`} rating={mine.manager_rating} comment={mine.manager_comment} when={mine.manager_submitted_at} />
+                <ReviewBlock title={`Manager's review${mine.reviewer_name ? ` · ${mine.reviewer_name}` : ""}`} rating={mine.manager_rating} comment={mine.manager_comment} when={mine.manager_submitted_at} labels={cycle.rating_labels} />
               ) : (
                 <p className="text-sm text-graphite/70">
                   {me.manager_id === null
@@ -229,15 +244,15 @@ export default async function AppraisalPage({ searchParams }: { searchParams: Pr
           </SectionLabel>
           <Card>
             {memberReview?.self_submitted_at ? (
-              <ReviewBlock title="Self-review" rating={memberReview.self_rating} comment={memberReview.self_comment} when={memberReview.self_submitted_at} />
+              <ReviewBlock title="Self-review" rating={memberReview.self_rating} comment={memberReview.self_comment} when={memberReview.self_submitted_at} labels={cycle.rating_labels} />
             ) : (
               <p className="text-sm text-graphite/70">No self-review yet.</p>
             )}
             <div className="mt-4 border-t border-lavender/70 pt-4">
               {memberReview?.manager_submitted_at ? (
-                <ReviewBlock title={`Manager's review${memberReview.reviewer_name ? ` · ${memberReview.reviewer_name}` : ""}`} rating={memberReview.manager_rating} comment={memberReview.manager_comment} when={memberReview.manager_submitted_at} />
+                <ReviewBlock title={`Manager's review${memberReview.reviewer_name ? ` · ${memberReview.reviewer_name}` : ""}`} rating={memberReview.manager_rating} comment={memberReview.manager_comment} when={memberReview.manager_submitted_at} labels={cycle.rating_labels} />
               ) : member.is_direct && memberReview?.self_submitted_at && state === "open" ? (
-                <ReviewForm cycleId={cycle.id} employeeId={member.employee_id} mode="manager" firstName={member.full_name.split(" ")[0]} />
+                <ReviewForm cycleId={cycle.id} employeeId={member.employee_id} mode="manager" firstName={member.full_name.split(" ")[0]} labels={cycle.rating_labels} />
               ) : (
                 <p className="text-sm text-graphite/70">
                   {!member.is_direct
@@ -323,8 +338,21 @@ export default async function AppraisalPage({ searchParams }: { searchParams: Pr
           <SectionLabel>Run cycles</SectionLabel>
           {state !== "closed" && (
             <Card className="flex flex-col gap-4">
-              <p className="text-sm font-bold text-navy">{label}: change dates or close</p>
-              <ScheduleCycleForm halves={halves} initial={{ fy: cycle.fy_start, half: cycle.half, from: cycle.review_from, to: cycle.review_to, note: cycle.note }} />
+              <p className="text-sm font-bold text-navy">{label}: change or close</p>
+              <ScheduleCycleForm
+                halves={halves}
+                departments={departments}
+                initial={{
+                  fy: cycle.fy_start,
+                  half: cycle.half,
+                  from: cycle.review_from,
+                  to: cycle.review_to,
+                  note: cycle.note,
+                  departments: cycle.departments,
+                  labels: cycle.rating_labels,
+                  started: (progress ?? []).some((p) => p.self_submitted),
+                }}
+              />
               <div className="border-t border-lavender/70 pt-4">
                 <CycleAdminActions cycleId={cycle.id} label={label} canCancel={(progress ?? []).every((p) => !p.self_submitted)} />
               </div>
@@ -333,7 +361,7 @@ export default async function AppraisalPage({ searchParams }: { searchParams: Pr
           {halves.some((h) => !h.taken) && (
             <Card className="flex flex-col gap-3">
               <p className="text-sm font-bold text-navy">Schedule another cycle</p>
-              <ScheduleCycleForm halves={halves} />
+              <ScheduleCycleForm halves={halves} departments={departments} />
             </Card>
           )}
         </section>
@@ -363,14 +391,14 @@ function Steps({ self, manager, closed }: { self: boolean; manager: boolean; clo
   );
 }
 
-function ReviewBlock({ title, rating, comment, when }: { title: string; rating: number | null; comment: string | null; when: string }) {
+function ReviewBlock({ title, rating, comment, when, labels }: { title: string; rating: number | null; comment: string | null; when: string; labels: string[] }) {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="text-sm font-bold text-navy">{title}</p>
         {rating && (
           <Chip tone="badge">
-            {rating}/5 · {RATING_LABEL[rating]}
+            {rating}/5 · {ratingLabel(labels, rating)}
           </Chip>
         )}
       </div>

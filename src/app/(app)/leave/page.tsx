@@ -1,11 +1,14 @@
 import { redirect } from "next/navigation";
 import { CalendarDays } from "lucide-react";
+import { UpcomingHolidays } from "@/components/holiday-list";
 import { RequestList } from "@/components/request-list";
 import { RequestsTabs } from "@/components/requests-tabs";
 import { SectionHero } from "@/components/section-hero";
 import { Card, EmptyState } from "@/components/ui";
 import { isVisible } from "@/lib/features";
+import { istDate } from "@/lib/format";
 import { requireFeature } from "@/lib/guards";
+import { getHolidays } from "@/lib/holidays-server";
 import { describeAccrual, formatDays, istYear } from "@/lib/leave";
 import { unreadCount } from "@/lib/notifications-server";
 import { getMyRequests } from "@/lib/requests-server";
@@ -31,7 +34,7 @@ export default async function LeavePage() {
   const supabase = await createClient();
   // Creates this year's balance on first visit (new joiner, new year) before reading it.
   await supabase.rpc("ensure_my_balances");
-  const [{ data, error }, requests, unread, { data: workedData }] = await Promise.all([
+  const [{ data, error }, requests, unread, { data: workedData }, holidays] = await Promise.all([
     supabase
       .from("leave_balances")
       .select("leave_type_id,entitled,used,remaining,leave_types(name,active,yearly_quota,accrual_days,accrual_worked_days)")
@@ -41,7 +44,9 @@ export default async function LeavePage() {
     getMyRequests(me.id, "leave"),
     unreadCount(),
     supabase.rpc("my_worked_days", { p_year: year }),
+    getHolidays(`${year - 1}-12-01`, `${year + 1}-12-31`),
   ]);
+  const today = istDate();
   const worked = typeof workedData === "number" ? workedData : 0;
 
   const requestsOn = isVisible(flags, "leave", me.role) || isVisible(flags, "wfh", me.role);
@@ -86,7 +91,7 @@ export default async function LeavePage() {
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6">
         <div className="lg:col-span-7">
           <Card className="p-5 sm:p-6">
-            <ApplyLeaveForm options={options} />
+            <ApplyLeaveForm options={options} holidays={holidays.map((h) => h.day)} />
           </Card>
         </div>
 
@@ -131,6 +136,8 @@ export default async function LeavePage() {
               </ul>
             )}
           </Card>
+
+          <UpcomingHolidays holidays={holidays} today={today} />
 
           <Card>
             <h2 className="mb-2 text-base font-bold">My leave requests</h2>

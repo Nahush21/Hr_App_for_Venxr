@@ -58,3 +58,22 @@ export function timeAgo(iso: string, now = new Date()): string {
   const n = Math.floor(seconds / unit[0]);
   return `${n} ${unit[1]}${n === 1 ? "" : "s"} ago`;
 }
+
+export type WallRow = { recipient_id: string; recipient_name: string; recipient_photo: string | null; awards: number };
+
+/** Leaderboard places: equal counts share a place, and the next place skips (1, 1, 3). Rows arrive sorted by count. */
+export function rankWall<T extends { awards: number }>(rows: T[]): (T & { place: number })[] {
+  return rows.map((r, i) => ({ ...r, place: i > 0 && rows[i - 1].awards === r.awards ? rows.findIndex((x) => x.awards === r.awards) + 1 : i + 1 }));
+}
+
+/** "2026-11" from "2026-12" and -1; any valid YYYY-MM in, YYYY-MM out. */
+export function shiftMonth(month: string, delta: number): string {
+  const [y, m] = month.split("-").map(Number) as [number, number];
+  const d = new Date(Date.UTC(y, m - 1 + delta, 1));
+  return d.toISOString().slice(0, 7);
+}
+
+/** The leaderboard month from ?month=, falling back to this month; never in the future. */
+export function leaderboardMonth(raw: string | undefined, thisMonth: string): string {
+  return raw && /^\d{4}-(0[1-9]|1[0-2])$/.test(raw) && raw <= thisMonth ? raw : thisMonth;
+}

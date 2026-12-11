@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { Award, ChevronRight, ClipboardCheck, KeyRound, LogOut, Settings, Users } from "lucide-react";
 import { LocationConsentCard } from "@/components/location-consent";
+import { PhotoUpload } from "@/components/profile/photo-upload";
 import { ProfileView } from "@/components/profile/profile-view";
 import { SalaryCard } from "@/components/profile/salary-card";
 import { Button, Card, PageHeader } from "@/components/ui";
@@ -40,7 +41,7 @@ export default async function MePage() {
       />
       <div className="flex flex-col gap-5 lg:grid lg:grid-cols-12 lg:items-start lg:gap-6">
         <div className="flex flex-col gap-5 lg:col-span-7">
-          {profile && <ProfileView {...profile} />}
+          {profile && <ProfileView {...profile} photoControl={<PhotoUpload employeeId={me.id} photoUrl={me.photo_url} />} />}
           <SalaryCard
             employeeId={me.id}
             employeeName={me.full_name}
