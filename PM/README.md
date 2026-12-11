@@ -11,11 +11,12 @@ Everything the Product Manager owns for the Venxr People HR app: what we're buil
 | [brief-checklist.md](brief-checklist.md) | **The build checked against the brief**: every module, user and access-level requirement with what's built, a 1–5 rating, how it's proved, and what would make it a 5. Also how to proceed without Venxr emails |
 | [demo-test-plan.md](demo-test-plan.md) | **Test every module and role with the demo accounts** (no Venxr emails needed): setup, scenarios A–N with AC ids, cleanup, and moving to @venxr emails with `npm run emails:switch` |
 | [pm-checklist.md](pm-checklist.md) | Every PM task from the brief, with scope, status, a 1–5 score and the next action. Kept up to date |
-| [PRD.md](PRD.md) | Problem, interview findings, users, access matrix, scope (P0/P1/P2) with reasons, user stories, rules and edge cases, success metrics, open questions |
+| [PRD.md](PRD.md) | **v1.1.** Problem and objectives, interview findings by persona (manager needs marked as unvalidated), users, access matrix, scope with reasons, solution overview, dependency flow, PM/PE ownership, persona and module stories, rules, cross-module edge cases, success metrics, open questions |
 | [acceptance-criteria.md](acceptance-criteria.md) | Numbered Given/When/Then criteria (`AC-M1-02`…), each with how it's tested, plus a table mapping the brief's must-haves to criteria |
 | [user-flows.md](user-flows.md) | Screen list (S-01…S-64) and step-by-step flows for employee, manager, HR and super-admin, with error messages and tap counts |
 | [decision-log.md](decision-log.md) | Every product decision: when, options, choice, why |
 | [p2-designs.md](p2-designs.md) | Flows, screens and rules for the cut modules: badges, goals/KPIs, appraisal, expenses |
+| [uat-plan.md](uat-plan.md) | **User acceptance test plan**: objectives, scope, testers and sign-off roles, environment and test data, entry/exit criteria, 26 business scenarios (UAT-001…026) covering every AC id, defect handling, execution/defect/feedback logs, sign-off record, what's still missing to call UAT done, and a trace of all 73 items in the VenXR evaluation scorecard to their evidence |
 | [launch-plan.md](launch-plan.md) | HR inputs, Friday go/no-go, dry-run test script, onboarding waves, support, feedback, first-month follow-up |
 | [how-to-start.md](how-to-start.md) | One-page guide for employees: install, sign in, check in, leave/WFH, fix a day |
 | [demo-and-retro.md](demo-and-retro.md) | 15-minute demo script, Q&A answers (product and engineering), retro template |

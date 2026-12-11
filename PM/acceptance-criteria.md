@@ -15,6 +15,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M0-07 | admin | When I open a person's profile and tap **Reset password**, then I see a new temporary password once, to hand over privately, and they must choose their own at next sign-in. HR resets staff; only the super-admin resets the super-admin; nobody resets their own here (decision-log #33) | phone |
 | AC-M0-08 | admin | In Admin → Salaries I record a person's salary and upload payslips. An employee sees only their own, and only from the 25th to the 5th of the month (IST); nobody else's is ever visible to them (decision-log #36) | sql, phone |
 | AC-M0-09 | any | On **My profile**, when I tap **Add photo** (or **Change photo**) and pick or take a picture, then it's cropped to a square and shows on my profile and everywhere my avatar appears; **Remove** goes back to initials. Nobody else can change my photo, and a link to any other picture is refused (decision-log #38) | unit, sql, phone |
+| AC-M0-10 | any | Given my registered email is `@venxr.tech`, when I tap **Continue with Google** and pick that account, then I land on Home. A Google account from another domain is refused with "Only @venxr.tech Google accounts can sign in" and signed out; an unregistered `@venxr.tech` account is told to ask HR. Password sign-in still works (decision-log #42) | unit, phone |
 
 ## M1 GPS attendance
 | ID | Role | Given / When / Then | Test |
@@ -22,7 +23,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M1-01 | employee | Given I'm within the office radius and GPS accuracy is ≤ 100 m, when I tap **Check in**, then a session starts and the counter shows `0:00` and ticks every minute (h:mm) | phone |
 | AC-M1-02 | employee | Given I'm outside the radius and have no approved WFH today, when I tap **Check in**, then I see "You're 1.2 km from <office name>" with a **Request WFH** link, and no session is created. A direct insert from outside is also refused | sql, phone |
 | AC-M1-03 | employee | Given accuracy is > 100 m, when I tap **Check in**, then I see "Location isn't precise enough. Move near a window and try again", and no session is created | phone |
-| AC-M1-04 | employee | Given it's my first check-in, when I tap **Check in**, then a consent sheet explains that location is read when I check in or out, and also while I'm checked in at the office with the app open (for auto check-out, AC-M1-29), never while the app is closed, and that it's visible to HR and my managers. **Allow** records `location_consent_at`; **Not now** cancels. It's never shown again after I allow | phone |
+| AC-M1-04 | employee | Given it's my first check-in, when I tap **Check in**, then a consent sheet explains that location is read only when I tap Check in or Check out (never in the background or while I use the app), and that it's visible to HR and my managers. **Allow** records `location_consent_at`; **Not now** cancels. It's never shown again after I allow | phone |
 | AC-M1-05 | employee | Given the browser denies location permission, when I tap **Check in**, then I see steps to enable location for my phone (Android/iOS), and check-in is disabled | phone |
 | AC-M1-06 | employee | Given I'm checked in, when I tap **Check out** from anywhere, then the session closes and today's total = sum of all my closed sessions today | unit, phone |
 | AC-M1-07 | employee | Given I've checked out, when I tap **Check in** again in the office, then a new session starts and today's total keeps adding up | phone |
@@ -32,7 +33,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M1-11 | manager | When I tap **Export CSV**, then I get a file with only my reports for that date: name, email, check-in, check-out, minutes, status | phone |
 | AC-M1-12 | employee | Given I try to read another employee's sessions (not my report), then the server returns nothing | sql |
 | AC-M1-13 | super_admin | When I set office name, location (map pin or "use my current location") and radius (25–5000 m), then check-ins use it right away. Admins and others can't edit it | sql, phone |
-| AC-M1-14 | any | Location is stored only at check-in and check-out (lat, long, accuracy). While checked in at the office with the app open, location is also read (not stored) to auto check-out after 30 min away, as the consent text says. Nothing is read while the app is closed | review |
+| AC-M1-14 | any | Location is read and stored only at check-in and check-out (lat, long, accuracy). Nothing is read at any other time, in the foreground or background (decision-log #40) | review |
 | AC-M1-15 | employee | Given a past date in the last 14 days, when I open **Regularise** and enter the actual check-in and check-out times and a reason, then a **Pending** regularisation is created and HR is notified (not my manager) | sql, phone |
 | AC-M1-16 | employee | Given today, a future date, a date more than 14 days back, a date with approved full-day leave, or a date that already has a pending regularisation, then submit is refused with a clear reason | unit, sql |
 | AC-M1-17 | admin | Given a pending regularisation, when I approve, then that day's sessions are replaced by one session with the given times, tagged **Regularised**, and the minutes update. When I reject (comment required), the day is unchanged | sql, phone |
@@ -47,7 +48,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M1-26 | founder | Given HR sends a regularisation, then only the founder and the super-admin are notified and can approve it; another HR or an HR exec can't. The founder sees the request and that day's attendance, but no other HR rights | sql, phone |
 | AC-M1-27 | hr_exec | Given an HR exec's regularisation, then HR and the super-admin get it and another HR exec can't decide or correct it. An HR exec can correct a manager's or employee's day | sql, phone |
 | AC-M1-28 | super_admin | Only I can give or remove HR exec rights and mark the founder (one founder at a time) | sql, phone |
-| AC-M1-29 | employee | Given I'm checked in at the office and the app is open, when the phone has seen me outside every office for 30 minutes, then I'm checked out at the time I left, the session is tagged **Auto out**, and the server re-checks the location first. With the app closed nothing happens; a session still open at 23:59 becomes a missed punch (AC-M1-08). WFH sessions are never auto-closed (decision-log #34) | unit, sql, phone |
+| AC-M1-29 | system | **Retired** (decision-log #40): there's no automatic check-out. Given I'm checked in and leave without tapping Check out, then nothing happens until 23:59, when the session becomes a missed punch (AC-M1-08). Signed-in users can't call `auto_check_out`; past sessions keep their *Auto out* tag | sql |
 
 ## M2 Leave
 | ID | Role | Given / When / Then | Test |
@@ -95,6 +96,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | AC-M3-10 | manager / employee | When I schedule a **1:1** with my direct report (or, as a report, with my manager): date, time (IST), length 15 min–2 h and an optional agenda, then they're notified. Anyone outside that pair is refused; past times, more than 90 days ahead and clashes with either person's 1:1s are refused | unit, sql, phone |
 | AC-M3-11 | any | When I'm invited to a 1:1, I can **Accept** or **Decline** with a note; the other person is notified. Once accepted it shows on **both** calendars with date and time. Either of us can cancel before it starts, and the other is told | sql, phone |
 | AC-M3-12 | any | Only the two people in a 1:1 see it (not HR, not other managers) | sql |
+| AC-M3-13 | manager / employee | When I schedule a 1:1 I can paste an optional meeting link (e.g. Microsoft Teams); either of us can add or change it while the 1:1 is still on. It shows as **Join on Teams** on the 1:1 and in the Home calendar's day panel. A link that isn't a full `https://` URL is refused; nobody outside the pair can change it (decision-log #41) | unit, sql, phone |
 
 ## M4 Badges (built once P0 was green, decision-log #22)
 | ID | Role | Given / When / Then | Test |
@@ -147,7 +149,7 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 ## Traceability: brief must-haves → AC
 | Brief must-have | AC |
 |---|---|
-| M0 Login with Venxr email (built as email + password; any registered email for now, decision-log #33) | M0-01, M0-02 |
+| M0 Login with Venxr email (Google sign-in limited to `@venxr.tech`, decision-log #42; password fallback, #33) | M0-01, M0-02, M0-10 |
 | M0 Four access levels on the server | M0-03, M1-12, M2-07 |
 | M0 Profile fields (photo uploaded by the person) | M0-04, M0-09 |
 | M0 Bulk add employees | M0-05 |
@@ -185,7 +187,8 @@ Reference AC ids in commit messages and test names (e.g. `feat(M1): check-in geo
 | M4 stretch: peer nominations approved by a manager | M4-05 |
 | M4 stretch: monthly leaderboard | M4-06 |
 | M2 stretch: holiday calendar | M2-26, M2-27 |
-| M1 stretch: auto check-out | M1-29 |
+| M1 stretch: auto check-out (built, then removed after UAT, decision-log #40) | M1-29 |
+| UAT request: Teams link on 1:1s | M3-13 |
 | PM request: PDF proof on expenses | M5-01 |
 | M7 Browsable, searchable; tap opens profile | M7-01, M7-02, M7-03 |
 | M6 Upload, browse/search/read, version history | M6-01, M6-02, M6-03, M6-04, M6-05, M6-06 |
