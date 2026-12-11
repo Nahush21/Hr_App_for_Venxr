@@ -1,12 +1,12 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isAllowedGoogleDomain } from "@/lib/auth";
-import { createAdminClient } from "@/lib/supabase/admin";
+import { ensureGoogleEmployee } from "@/lib/google-employee";
 import { createClient } from "@/lib/supabase/server";
 
 /**
  * Handles Google OAuth callback from Supabase Auth.
- * Only `@venxr.tech` / `@venxr.io` Google accounts get in; the database creates
- * their employee record on first sign-in (migrations 0029, 0031).
+ * Only `@venxr.tech` / `@venxr.io` Google accounts get in; their employee record is
+ * linked or created here on sign-in (ensureGoogleEmployee), not in the auth trigger (0032).
  */
 export async function GET(request: NextRequest) {
   const { searchParams, origin } = request.nextUrl;
@@ -44,27 +44,19 @@ export async function GET(request: NextRequest) {
     return toLogin("domain");
   }
 
-  const { data: employee } = await supabase
-    .from("employees")
-    .select("id, photo_url")
-    .eq("auth_user_id", data.user.id)
-    .eq("active", true)
-    .maybeSingle<{ id: string; photo_url: string | null }>();
-
-  if (!employee) {
+  // Any @venxr.tech / @venxr.io Google account gets in: link or create their employee
+  // record (HR doesn't need to add them first) and use their Google photo.
+  let allowed = false;
+  try {
+    allowed = await ensureGoogleEmployee(data.user);
+  } catch (e) {
+    console.error("[auth/callback] employee setup failed", e);
+    await supabase.auth.signOut();
+    return toLogin("oauth", (e as Error).message);
+  }
+  if (!allowed) {
     await supabase.auth.signOut();
     return toLogin("not_registered");
-  }
-
-  // Use the Google profile photo when the employee has none yet (an uploaded photo is kept).
-  const meta = data.user.user_metadata as { avatar_url?: string; picture?: string } | undefined;
-  const googlePhoto = meta?.avatar_url || meta?.picture;
-  if (!employee.photo_url && googlePhoto) {
-    try {
-      await createAdminClient().from("employees").update({ photo_url: googlePhoto }).eq("id", employee.id);
-    } catch (e) {
-      console.error("[auth/callback] could not save Google photo", e);
-    }
   }
 
   const mustChange = Boolean(
