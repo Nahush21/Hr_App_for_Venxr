@@ -2,59 +2,28 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { Award, Bell, Cake, CalendarClock, ChevronRight, MessageCircleQuestion, Receipt, Wallet } from "lucide-react";
+import { Award, Bell, Cake, CalendarClock, ChevronRight, MessageCircleQuestion, Receipt, Star, Users, Wallet } from "lucide-react";
 import { Card, Chip, EmptyState } from "@/components/ui";
 import { formatDate, formatTime } from "@/lib/format";
-import { notificationText, type Half, type RequestKind } from "@/lib/requests";
+import { notificationCategory, notificationLink, notificationMessage, type NotificationCategory, type NotificationDetail } from "@/lib/notifications";
 
-export type NotificationRow = {
-  id: string;
-  kind: string;
+export type NotificationRow = NotificationDetail & {
   read_at: string | null;
   created_at: string;
-  request_id: string | null;
-  actor_id: string | null;
-  actor_name: string | null;
-  request_kind: RequestKind | null;
-  leave_type: string | null;
-  start_date: string | null;
-  end_date: string | null;
-  half: Half;
-  expense_id: string | null;
-  expense_amount: number | null;
-  badge_award_id: string | null;
-  badge_name: string | null;
-  event_date: string | null;
-  detail: string | null;
-  question_body: string | null;
 };
 
-type FilterKey = "all" | "requests" | "team" | "payroll" | "expenses";
+type FilterKey = "all" | NotificationCategory;
 
 const FILTERS: { key: FilterKey; label: string }[] = [
   { key: "all", label: "All" },
   { key: "requests", label: "Leave & Questions" },
+  { key: "growth", label: "Appraisal & 1:1s" },
   { key: "team", label: "Birthdays & Badges" },
   { key: "payroll", label: "Salary & Attendance" },
   { key: "expenses", label: "Expenses" },
 ];
 
-function categoryOf(n: NotificationRow): Exclude<FilterKey, "all"> {
-  if (n.kind === "birthday_today" || n.kind.startsWith("badge_")) return "team";
-  if (n.kind === "payslip_published" || n.kind === "salary_window_open" || n.kind === "missed_punch_reminder" || n.kind === "attendance_corrected") return "payroll";
-  if (n.kind.startsWith("expense_")) return "expenses";
-  return "requests";
-}
-
-function linkFor(n: NotificationRow): string {
-  if (n.kind === "birthday_today") return n.actor_id ? `/people/${n.actor_id}` : "/people";
-  if (n.kind === "payslip_published" || n.kind === "salary_window_open") return "/me";
-  if (n.kind === "missed_punch_reminder") return n.detail ? `/attendance?fix=${n.detail}#fix` : "/attendance#fix";
-  if (n.badge_award_id) return "/badges";
-  if (n.expense_id) return `/expenses/${n.expense_id}`;
-  if (n.request_id) return `/requests/${n.request_id}`;
-  return "#";
-}
+const categoryOf = (n: NotificationRow) => notificationCategory(n.kind);
 
 function iconFor(n: NotificationRow) {
   if (n.kind === "birthday_today") return { Icon: Cake, cls: "bg-coral/15 text-coral" };
@@ -64,6 +33,8 @@ function iconFor(n: NotificationRow) {
   if (n.kind === "attendance_corrected") return { Icon: CalendarClock, cls: "bg-amber/20 text-navy" };
   if (n.kind.startsWith("expense_")) return { Icon: Receipt, cls: "bg-emerald/15 text-emerald" };
   if (n.kind.startsWith("badge_")) return { Icon: Award, cls: "bg-lilac/30 text-navy" };
+  if (n.kind.startsWith("appraisal_")) return { Icon: Star, cls: "bg-sky/25 text-navy" };
+  if (n.kind.startsWith("meeting_")) return { Icon: Users, cls: "bg-sky/25 text-navy" };
   return { Icon: Bell, cls: "bg-lavender text-navy" };
 }
 
@@ -99,7 +70,7 @@ export function NotificationsList({ rows, viewerId }: { rows: NotificationRow[];
           <EmptyState
             icon={Bell}
             title={filter === "all" ? "No notifications yet" : "Nothing in this category"}
-            subtitle="Birthdays, cross-questions on leave requests, payslips, missed punches, expenses, and approvals appear here."
+            subtitle="Approvals, questions on requests, appraisals, 1:1s, birthdays in your team, payslips, missed punches and expenses appear here."
           />
         ) : (
           <ul className="divide-y divide-lavender/75">
@@ -109,7 +80,7 @@ export function NotificationsList({ rows, viewerId }: { rows: NotificationRow[];
               return (
                 <li key={n.id}>
                   <Link
-                    href={linkFor(n)}
+                    href={notificationLink(n)}
                     className="group -mx-2 flex items-center gap-3.5 rounded-2xl px-2 py-3.5 transition-colors hover:bg-arctic"
                   >
                     <span className={`relative flex size-10 shrink-0 items-center justify-center rounded-xl ${cls}`}>
@@ -123,7 +94,7 @@ export function NotificationsList({ rows, viewerId }: { rows: NotificationRow[];
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className={`block text-sm ${n.read_at ? "text-graphite/85" : "font-semibold text-navy"}`}>
-                        {notificationText({ ...n, viewer_id: viewerId })}
+                        {notificationMessage(n, viewerId)}
                       </span>
                       <span className="mt-1 flex flex-wrap items-center gap-2 text-xs text-graphite/55">
                         <span>
@@ -134,6 +105,7 @@ export function NotificationsList({ rows, viewerId }: { rows: NotificationRow[];
                         {(n.kind === "payslip_published" || n.kind === "salary_window_open") && <Chip tone="success">Payroll</Chip>}
                         {n.kind === "missed_punch_reminder" && <Chip tone="danger">Regularise</Chip>}
                         {n.kind === "attendance_corrected" && <Chip tone="warning">Attendance</Chip>}
+                        {n.kind === "meeting_proposed" && <Chip tone="warning">Reply needed</Chip>}
                       </span>
                     </span>
                     <ChevronRight className="size-4 shrink-0 text-navy/35 transition-transform group-hover:translate-x-0.5 group-hover:text-navy" strokeWidth={2} />

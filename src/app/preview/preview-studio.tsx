@@ -25,7 +25,6 @@ import {
   MapPin,
   Menu,
   MessageCircleQuestion,
-  MessagesSquare,
   Monitor,
   Network,
   Receipt,
@@ -477,7 +476,7 @@ function SandboxView({ screen, viewport, role }: { screen: SandboxScreen; viewpo
       { label: "Documents", icon: FileText },
       { label: "Org chart", icon: Network },
       { label: "Appraisal", icon: Star },
-      { label: "Chats", icon: MessagesSquare },
+      { label: "1:1 meetings", icon: CalendarClock },
     ];
     const more = [
       { label: "People directory", icon: Search },

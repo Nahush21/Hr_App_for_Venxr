@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { isSupabaseConfigured, SUPABASE_ANON_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
-const PUBLIC_PATHS = ["/login", "/auth", "/api/health", "/preview"];
+// /api/push is called by the database; it only delivers a notification to its own recipient.
+const PUBLIC_PATHS = ["/login", "/auth", "/api/health", "/api/push", "/preview"];
 
 // Refreshes the Supabase session cookie on every request and sends signed-out users to /login.
 export async function middleware(request: NextRequest) {
@@ -45,5 +46,5 @@ export async function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|brand/|manifest.webmanifest).*)"],
+  matcher: ["/((?!_next/static|_next/image|favicon.ico|icons/|brand/|manifest.webmanifest|sw.js).*)"],
 };

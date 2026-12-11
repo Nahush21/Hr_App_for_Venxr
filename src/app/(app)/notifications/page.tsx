@@ -1,3 +1,4 @@
+import { PushToggle } from "@/components/push-setup";
 import { PageHeader } from "@/components/ui";
 import { syncMyNotifications } from "@/lib/notifications-server";
 import { requireEmployee } from "@/lib/session";
@@ -18,8 +19,9 @@ export default async function NotificationsPage() {
       <PageHeader
         eyebrow="Activity"
         title="Notifications"
-        subtitle="Birthdays, cross-questions on leave requests, payroll windows, missed punches, expenses, and approvals."
+        subtitle="Only yours: approvals, questions on requests, appraisals, 1:1s, team birthdays, payroll, missed punches and expenses."
       />
+      <PushToggle publicKey={process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY ?? ""} />
       <NotificationsList rows={rows} viewerId={me.id} />
     </div>
   );

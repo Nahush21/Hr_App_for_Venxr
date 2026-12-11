@@ -1,6 +1,9 @@
 import "server-only";
+import { cycleLabel, type FyHalf } from "./appraisal";
 import type { ExpenseCategory, ExpenseStatus } from "./expenses";
-import type { PendingCounts } from "./pending";
+import { meetingDay } from "./meetings";
+import { istDate } from "./format";
+import type { GrowthCounts, PendingCounts } from "./pending";
 import type { Half, RequestStatus } from "./requests";
 import type { RequestRow } from "./requests-server";
 import { createClient } from "./supabase/server";
@@ -44,7 +47,14 @@ export type CalendarDayDetail = {
   totalMinutes: number;
   expenses: CalendarExpenseItem[];
   birthdays: { id: string; name: string }[];
+  /** Appraisal review windows covering this day (everyone in the cycle sees them). */
+  appraisals: CalendarAppraisalItem[];
+  /** Accepted 1:1s on this day, mine only. */
+  meetings: CalendarMeetingItem[];
 };
+
+export type CalendarAppraisalItem = { id: string; label: string; from: string; to: string };
+export type CalendarMeetingItem = { id: string; startsAt: string; minutes: number; withName: string; agenda: string | null };
 
 type BalanceRow = {
   leave_type_id: string;
@@ -134,8 +144,11 @@ export async function getMonthCalendarDetails(
   };
   type BirthdayRow = { id: string; full_name: string; date_of_birth: string };
   type FixRow = { id: string; start_date: string; status: RequestStatus; requester_id: string; created_by: string | null };
+  type CycleRow = { id: string; fy_start: number; half: FyHalf; review_from: string; review_to: string };
+  type Who = { full_name: string } | { full_name: string }[] | null;
+  type MeetingRow = { id: string; organiser_id: string; starts_at: string; minutes: number; agenda: string | null; organiser: Who; attendee: Who };
 
-  const [reqRes, attRes, expRes, bdayRes, fixRes] = await Promise.all([
+  const [reqRes, attRes, expRes, bdayRes, fixRes, cycleRes, meetingRes] = await Promise.all([
     kinds.length > 0
       ? supabase
           .from("request_days")
@@ -185,11 +198,26 @@ export async function getMonthCalendarDetails(
           .order("created_at", { ascending: true })
           .returns<FixRow[]>()
       : Promise.resolve({ data: [] as FixRow[] }),
+    supabase
+      .from("appraisal_cycles")
+      .select("id,fy_start,half,review_from,review_to")
+      .lte("review_from", to)
+      .gte("review_to", from)
+      .returns<CycleRow[]>(),
+    // RLS returns only 1:1s I'm part of.
+    supabase
+      .from("one_on_ones")
+      .select("id,organiser_id,starts_at,minutes,agenda,organiser:employees!one_on_ones_organiser_id_fkey(full_name),attendee:employees!one_on_ones_attendee_id_fkey(full_name)")
+      .eq("status", "accepted")
+      .gte("starts_at", `${from}T00:00:00+05:30`)
+      .lte("starts_at", `${to}T23:59:59+05:30`)
+      .order("starts_at")
+      .returns<MeetingRow[]>(),
   ]);
 
   const byDay: Record<string, CalendarDayDetail> = {};
   const ensure = (day: string): CalendarDayDetail =>
-    (byDay[day] ??= { requests: [], fixes: [], sessions: [], totalMinutes: 0, expenses: [], birthdays: [] });
+    (byDay[day] ??= { requests: [], fixes: [], sessions: [], totalMinutes: 0, expenses: [], birthdays: [], appraisals: [], meetings: [] });
 
   for (const row of reqRes.data ?? []) {
     const req = Array.isArray(row.requests) ? row.requests[0] : row.requests;
@@ -248,6 +276,21 @@ export async function getMonthCalendarDetails(
     }
   }
 
+  for (const c of cycleRes.data ?? []) {
+    const item = { id: c.id, label: cycleLabel(c.fy_start, c.half), from: c.review_from, to: c.review_to };
+    for (let d = new Date(`${c.review_from > from ? c.review_from : from}T00:00:00Z`); ; d.setUTCDate(d.getUTCDate() + 1)) {
+      const key = d.toISOString().slice(0, 10);
+      if (key > to || key > c.review_to) break;
+      ensure(key).appraisals.push(item);
+    }
+  }
+
+  for (const m of meetingRes.data ?? []) {
+    const other = m.organiser_id === employeeId ? m.attendee : m.organiser;
+    const name = (Array.isArray(other) ? other[0] : other)?.full_name ?? "a colleague";
+    ensure(meetingDay(m.starts_at)).meetings.push({ id: m.id, startsAt: m.starts_at, minutes: m.minutes, withName: name, agenda: m.agenda });
+  }
+
   return byDay;
 }
 
@@ -258,6 +301,8 @@ export type PendingSummary = {
   toPay: number;
   /** HR only: leave, WFH and fix requests still with someone else (a manager), which HR can step in on. */
   withOthers: number;
+  /** 1:1 invites waiting for my answer, my self-review if a cycle is open, and reports' reviews I owe. */
+  growth: GrowthCounts;
   /** This person's own requests and claims still waiting (null for the super-admin account). */
   mine: (PendingCounts & { awaitingPayment: number }) | null;
 };
@@ -304,5 +349,33 @@ export async function getPendingSummary(
   }
 
   const withOthers = Math.max(0, (allInbox.data ?? []).length - (inbox.data ?? []).length);
-  return { waiting, toPay: toPay.count ?? 0, withOthers, mine };
+  return { waiting, toPay: toPay.count ?? 0, withOthers, mine, growth: await getGrowthCounts(employeeId, opts.makesRequests) };
+}
+
+/** 1:1 invites to answer and appraisal reviews due in an open cycle (decision-log #27, #28). */
+async function getGrowthCounts(employeeId: string, participant: boolean): Promise<GrowthCounts> {
+  const supabase = await createClient();
+  const today = istDate();
+  const [{ count: invites }, { data: open }] = await Promise.all([
+    supabase
+      .from("one_on_ones")
+      .select("id", { count: "exact", head: true })
+      .eq("attendee_id", employeeId)
+      .eq("status", "proposed")
+      .gt("starts_at", new Date().toISOString()),
+    supabase.from("appraisal_cycles").select("id").eq("status", "scheduled").lte("review_from", today).gte("review_to", today),
+  ]);
+  let selfReview = 0;
+  let teamReviews = 0;
+  for (const c of (open ?? []) as { id: string }[]) {
+    const [{ data: mine }, { data: team }] = await Promise.all([
+      participant ? supabase.rpc("appraisal_for", { p_cycle: c.id, p_employee: employeeId }) : Promise.resolve({ data: null }),
+      supabase.rpc("appraisal_team", { p_cycle: c.id }),
+    ]);
+    if (participant && !((mine ?? []) as { self_submitted_at: string | null }[])[0]?.self_submitted_at) selfReview += 1;
+    teamReviews += ((team ?? []) as { is_direct: boolean; self_submitted: boolean; manager_submitted: boolean }[]).filter(
+      (t) => t.is_direct && t.self_submitted && !t.manager_submitted,
+    ).length;
+  }
+  return { invites: invites ?? 0, selfReview, teamReviews };
 }

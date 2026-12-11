@@ -70,7 +70,8 @@ export default async function HomePage() {
       pending: r.status === "pending",
     }));
 
-  const banner = bannerItems(pending.waiting, pending.toPay, pending.mine, pending.withOthers);
+  const banner = bannerItems(pending.waiting, pending.toPay, pending.mine, pending.withOthers, pending.growth);
+  const growthDue = pending.growth.invites + pending.growth.selfReview + pending.growth.teamReviews;
 
   return (
     <div className="flex flex-col gap-4 lg:gap-6 animate-fade-up">
@@ -98,7 +99,7 @@ export default async function HomePage() {
 
           <PendingBanner
             audience={audience}
-            waiting={pending.waiting || pending.toPay || pending.withOthers ? banner.waiting : null}
+            waiting={pending.waiting || pending.toPay || pending.withOthers || growthDue ? banner.waiting : null}
             mine={pending.mine ? banner.mine : null}
           />
 

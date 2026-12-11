@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
-import { Cake, CalendarClock, ChevronRight, Clock, Laptop, Receipt, Wrench, X } from "lucide-react";
+import { Cake, CalendarClock, CalendarRange, ChevronRight, Clock, Laptop, Receipt, Users, Wrench, X } from "lucide-react";
 import { PresenceDot } from "@/components/presence";
 import { Chip } from "@/components/ui";
 import { formatDuration } from "@/lib/attendance";
@@ -17,7 +17,7 @@ export type UpcomingLeave = { id: string; start: string; end: string; half: Half
 
 const WEEKDAYS = ["M", "T", "W", "T", "F", "S", "S"];
 
-/** Interactive month-at-a-glance calendar: tap any date to see everything on it (status, hours, leave/WFH, attendance fixes, expenses, birthdays); the day panel scrolls into view and takes focus. */
+/** Interactive month-at-a-glance calendar: tap any date to see everything on it (status, hours, leave/WFH, 1:1s, appraisal window, attendance fixes, expenses, birthdays); the day panel scrolls into view and takes focus. */
 export function MonthCalendar({
   year,
   month,
@@ -66,6 +66,12 @@ export function MonthCalendar({
           </span>
           <span className="inline-flex items-center gap-1">
             <span className="size-2 rounded-full bg-navy" aria-hidden /> Expense
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="size-2 rounded-full bg-sky" aria-hidden /> 1:1
+          </span>
+          <span className="inline-flex items-center gap-1">
+            <span className="size-2 rounded-sm bg-sky/40 ring-1 ring-sky" aria-hidden /> Appraisal
           </span>
         </div>
       </div>
@@ -210,6 +216,47 @@ export function MonthCalendar({
             </div>
           )}
 
+          {/* 1:1s and the appraisal window */}
+          {detail && detail.meetings.length > 0 && (
+            <div className="rounded-xl bg-white p-3 ring-1 ring-lavender/75">
+              <p className="mb-1.5 inline-flex items-center gap-1.5 font-bold text-navy">
+                <Users className="size-3.5 text-sky" strokeWidth={2.2} /> 1:1 meetings
+              </p>
+              <ul className="space-y-1.5">
+                {detail.meetings.map((m) => (
+                  <li key={m.id}>
+                    <Link href={`/meetings#m-${m.id}`} className="flex items-center justify-between gap-2 text-[11px] hover:underline">
+                      <span className="min-w-0 truncate">
+                        <strong className="text-navy">With {m.withName}</strong>
+                        {m.agenda ? <span className="text-graphite/70"> · {m.agenda}</span> : null}
+                      </span>
+                      <span className="shrink-0 font-semibold text-navy">{formatTime(m.startsAt)} · {m.minutes} min</span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {detail && detail.appraisals.length > 0 && (
+            <div className="rounded-xl bg-white p-3 ring-1 ring-lavender/75">
+              <p className="mb-1.5 inline-flex items-center gap-1.5 font-bold text-navy">
+                <CalendarRange className="size-3.5 text-sky" strokeWidth={2.2} /> Appraisal
+              </p>
+              <ul className="space-y-1">
+                {detail.appraisals.map((a) => (
+                  <li key={a.id}>
+                    <Link href={`/appraisal?cycle=${a.id}`} className="flex items-center justify-between gap-2 text-[11px] hover:underline">
+                      <span className="font-semibold text-navy">{a.label}</span>
+                      <span className="text-graphite/70">
+                        {a.from === selected ? "Reviews start" : a.to === selected ? "Last day for reviews" : "Review window"}
+                      </span>
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
           {/* 3. Expenses on this day */}
           <div className="rounded-xl bg-white p-3 ring-1 ring-lavender/75">
             <div className="flex items-center justify-between gap-2">
@@ -334,6 +381,8 @@ function DayCell({
   const worked = (detail?.totalMinutes ?? 0) > 0;
   const hasExpense = (detail?.expenses.length ?? 0) > 0;
   const hasBirthday = (detail?.birthdays?.length ?? 0) > 0;
+  const hasMeeting = (detail?.meetings?.length ?? 0) > 0;
+  const inAppraisal = (detail?.appraisals?.length ?? 0) > 0;
 
   const pillStyle = isToday
     ? "bg-navy font-bold text-white"
@@ -343,9 +392,11 @@ function DayCell({
         ? "bg-lilac/35 font-bold text-navy"
         : hasPending
           ? "bg-amber/25 font-bold text-navy"
-          : weekend
-            ? "text-graphite/40"
-            : "font-medium text-graphite hover:bg-arctic";
+          : inAppraisal
+            ? "bg-sky/25 font-semibold text-navy"
+            : weekend
+              ? "text-graphite/40"
+              : "font-medium text-graphite hover:bg-arctic";
 
   const selectedRing = isSelected && !isToday ? "ring-2 ring-navy" : isSelected && isToday ? "ring-2 ring-sky ring-offset-1" : "";
 
@@ -364,6 +415,7 @@ function DayCell({
         {worked && <span className="size-1 rounded-full bg-emerald" />}
         {hasExpense && <span className="size-1 rounded-full bg-navy" />}
         {hasBirthday && <span className="size-1 rounded-full bg-coral" />}
+        {hasMeeting && <span className="size-1 rounded-full bg-sky" />}
         {hasApprovedWfh && hasApprovedLeave && <span className="size-1 rounded-full bg-lilac" />}
       </span>
     </button>

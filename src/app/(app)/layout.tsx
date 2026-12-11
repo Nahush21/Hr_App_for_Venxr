@@ -3,6 +3,7 @@ import { BottomNav } from "@/components/bottom-nav";
 import { GeofenceWatcher } from "@/components/geofence-watcher";
 import { HideOnHome } from "@/components/hide-on-home";
 import { Logo } from "@/components/logo";
+import { ServiceWorkerBridge } from "@/components/push-setup";
 import { SetupNotice } from "@/components/setup-notice";
 import { DesktopRail, Sidebar } from "@/components/sidebar";
 import { TopBarActions } from "@/components/top-bar-actions";
@@ -59,6 +60,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <main className="mx-auto max-w-lg px-4 py-5 sm:max-w-2xl lg:max-w-4xl lg:px-8 lg:py-8">{children}</main>
       <BottomNav hidden={hidden} />
       {watch && <GeofenceWatcher sessionId={watch.sessionId} offices={watch.offices} />}
+      <ServiceWorkerBridge />
     </div>
   );
 }

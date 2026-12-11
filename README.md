@@ -84,6 +84,13 @@ The import runs again safely after HR edits the sheet, because it updates people
 ### 4. Deploy
 Import **`hnimje14/venxr_pune`** in Vercel (Add New → Project) and add the same three environment variables. Every push to `main` then deploys to production, and every other branch gets a preview link.
 
+### 5. Pop-up notifications (Web Push)
+Pop-ups are optional; the in-app list works without them.
+1. Generate keys once: `npx web-push generate-vapid-keys`.
+2. Add three environment variables in Vercel (and `.env.local` for local testing): `NEXT_PUBLIC_VAPID_PUBLIC_KEY` (public key), `VAPID_PRIVATE_KEY` (private key, server only) and `VAPID_SUBJECT` (e.g. `mailto:hr@venxr.com`). Redeploy.
+3. Tell the database where the app lives (Supabase → SQL editor): `select public.set_push_app_url('https://venxr-people-liart.vercel.app');`. Migration 0026 enables `pg_net`, which the database uses to call `/api/push` for each new notification.
+4. Each person turns pop-ups on under **Notifications → Pop-up notifications**. On an iPhone the app has to be added to the Home Screen first (iOS 16.4+).
+
 If the Vercel project was created from the archived `Nahush21/Hr_App_for_Venxr`, reconnect it under Vercel → Project → Settings → Git → **Connected Git Repository**; otherwise new pushes won't deploy.
 
 **CI secrets** live in the repository on GitHub: in `hnimje14/venxr_pune` → Settings → Secrets and variables → Actions, add `SUPABASE_DB_URL`, `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`.

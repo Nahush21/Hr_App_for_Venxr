@@ -2,6 +2,7 @@
 
 export type PendingCounts = { leave: number; wfh: number; regularisation: number; expenses: number };
 export type BannerItem = { label: string; count: number; href: string };
+export type GrowthCounts = { invites: number; selfReview: number; teamReviews: number };
 export type BannerAudience = "employee" | "manager" | "hr" | "account";
 
 export function pendingTotal(c: PendingCounts | null): number {
@@ -14,6 +15,7 @@ export function bannerItems(
   toPay: number,
   mine: (PendingCounts & { awaitingPayment: number }) | null,
   withOthers = 0,
+  growth: GrowthCounts = { invites: 0, selfReview: 0, teamReviews: 0 },
 ): { waiting: BannerItem[]; mine: BannerItem[] } {
   const w: BannerItem[] = [];
   if (waiting) {
@@ -24,6 +26,10 @@ export function bannerItems(
   if (toPay) w.push({ label: "Claims to pay", count: toPay, href: "/expenses/all?status=approved" });
   // HR: requests still with a manager, which HR can decide as the fallback (Approvals → All).
   if (withOthers) w.push({ label: "Waiting on managers", count: withOthers, href: "/approvals?scope=all" });
+  // Anyone: 1:1 invites to answer and appraisal reviews due (decision-log #27, #28).
+  if (growth.invites) w.push({ label: "1:1 invites", count: growth.invites, href: "/meetings" });
+  if (growth.selfReview) w.push({ label: "Your self-review", count: growth.selfReview, href: "/appraisal" });
+  if (growth.teamReviews) w.push({ label: "Team reviews to write", count: growth.teamReviews, href: "/appraisal" });
 
   const m: BannerItem[] = [];
   if (mine) {

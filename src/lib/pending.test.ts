@@ -33,4 +33,13 @@ describe("pending banner", () => {
       ["Waiting on managers", 3, "/approvals?scope=all"],
     ]);
   });
+
+  it("anyone sees 1:1 invites and appraisal reviews they owe", () => {
+    const items = bannerItems(null, 0, null, 0, { invites: 2, selfReview: 1, teamReviews: 3 });
+    expect(items.waiting.map((i) => [i.label, i.count, i.href])).toEqual([
+      ["1:1 invites", 2, "/meetings"],
+      ["Your self-review", 1, "/appraisal"],
+      ["Team reviews to write", 3, "/appraisal"],
+    ]);
+  });
 });

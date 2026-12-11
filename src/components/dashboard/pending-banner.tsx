@@ -29,12 +29,12 @@ export function PendingBanner({ audience, waiting, mine }: { audience: BannerAud
                 ? "Nothing is waiting for you, and none of your requests are open."
                 : "None of your requests are waiting for a decision."
               : urgent
-                ? `${waitingTotal} waiting for your decision`
+                ? `${waitingTotal} waiting for you`
                 : `${mineTotal} of your requests ${mineTotal === 1 ? "is" : "are"} waiting for a decision`}
           </p>
         </div>
         {urgent && (
-          <Link href="/approvals" className="hidden shrink-0 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-navy/92 sm:inline-flex">
+          <Link href={waiting?.find((i) => i.count > 0)?.href ?? "/approvals"} className="hidden shrink-0 rounded-full bg-navy px-4 py-2 text-xs font-bold text-white hover:bg-navy/92 sm:inline-flex">
             Review
           </Link>
         )}

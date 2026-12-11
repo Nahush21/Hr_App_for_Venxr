@@ -2,7 +2,7 @@
 
 import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Camera, ChevronDown, ImagePlus, ReceiptText, X } from "lucide-react";
+import { Camera, ChevronDown, FileText, ImagePlus, ReceiptText, X } from "lucide-react";
 import { Button } from "@/components/ui";
 import { CATEGORY_LABEL, formatInr, MAX_AGE_DAYS, parseAmount, type ExpenseCategory } from "@/lib/expenses";
 import { uploadReceipt } from "@/lib/receipt-upload";
@@ -21,6 +21,7 @@ export function ExpenseForm({ employeeId }: { employeeId: string }) {
   const router = useRouter();
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
+  const pdfInput = useRef<HTMLInputElement>(null);
   const [category, setCategory] = useState<ExpenseCategory>("travel");
   const [amount, setAmount] = useState("");
   const [date, setDate] = useState(todayIst());
@@ -121,11 +122,19 @@ export function ExpenseForm({ employeeId }: { employeeId: string }) {
         <input
           ref={galleryInput}
           type="file"
-          accept="image/*,application/pdf"
+          accept="image/*"
           className="hidden"
           onChange={(e) => setFile(e.target.files?.[0] ?? null)}
         />
-        <div className="grid grid-cols-2 gap-3">
+        {/* A separate picker for PDFs: on phones the gallery picker shows photos only. */}
+        <input
+          ref={pdfInput}
+          type="file"
+          accept="application/pdf,.pdf"
+          className="hidden"
+          onChange={(e) => setFile(e.target.files?.[0] ?? null)}
+        />
+        <div className="grid grid-cols-3 gap-3">
           <button
             type="button"
             onClick={() => cameraInput.current?.click()}
@@ -144,9 +153,20 @@ export function ExpenseForm({ employeeId }: { employeeId: string }) {
             <span className="flex size-10 items-center justify-center rounded-full bg-navy text-white">
               <ImagePlus className="size-4" strokeWidth={2} />
             </span>
-            Upload from gallery
+            From gallery
+          </button>
+          <button
+            type="button"
+            onClick={() => pdfInput.current?.click()}
+            className="flex flex-col items-center justify-center gap-2 rounded-2xl bg-lavender/65 px-3 py-4 text-xs font-bold text-navy ring-1 ring-periwinkle/60 transition-colors hover:bg-lavender"
+          >
+            <span className="flex size-10 items-center justify-center rounded-full bg-navy text-white">
+              <FileText className="size-4" strokeWidth={2} />
+            </span>
+            Upload PDF
           </button>
         </div>
+        <p className="text-[11px] text-graphite/55">A photo (JPG, PNG) or a PDF such as an e-invoice or e-ticket, up to 5 MB.</p>
 
         {file && (
           <div className="mt-1 flex items-center gap-3 rounded-2xl bg-arctic px-3.5 py-2.5 ring-1 ring-lavender">
@@ -163,6 +183,7 @@ export function ExpenseForm({ employeeId }: { employeeId: string }) {
                 setFile(null);
                 if (cameraInput.current) cameraInput.current.value = "";
                 if (galleryInput.current) galleryInput.current.value = "";
+                if (pdfInput.current) pdfInput.current.value = "";
               }}
               aria-label="Remove receipt"
               className="flex size-7 items-center justify-center rounded-full bg-navy text-white transition-colors hover:bg-navy/85"

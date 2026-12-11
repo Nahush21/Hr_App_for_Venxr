@@ -1,126 +1,267 @@
 import Link from "next/link";
-import { Award, ChevronRight, Star } from "lucide-react";
+import { Award, CalendarRange, CheckCircle2, ChevronRight, Circle, Star } from "lucide-react";
 import { BadgeMark } from "@/components/badge-chip";
 import { NotBuilt } from "@/components/not-built";
 import { PresenceLegend } from "@/components/presence";
 import { Avatar, Card, Chip, EmptyState, PageHeader, SectionLabel } from "@/components/ui";
-import { appraisalPeriod, summariseBadges } from "@/lib/appraisal";
+import {
+  CYCLE_STATE,
+  cycleLabel,
+  cycleState,
+  halfPeriod,
+  RATING_LABEL,
+  schedulableHalves,
+  summariseBadges,
+  type AppraisalCycle,
+} from "@/lib/appraisal";
 import { awardLine, type FeedAward } from "@/lib/badges";
 import { getFeatureFlags, isVisible } from "@/lib/features";
 import { formatDate, istDate } from "@/lib/format";
-import { reportsBelow } from "@/lib/presence";
 import { getPresence } from "@/lib/presence-server";
+import { can } from "@/lib/roles";
 import { requireEmployee } from "@/lib/session";
 import { createClient } from "@/lib/supabase/server";
+import { CycleAdminActions, ReviewForm, ScheduleCycleForm } from "./appraisal-forms";
 
-type Person = { id: string; full_name: string; photo_url: string | null; designation: string | null; manager_id: string | null };
+export const dynamic = "force-dynamic";
 
-export default async function AppraisalPage({ searchParams }: { searchParams: Promise<{ year?: string; person?: string }> }) {
+type Review = {
+  employee_id: string;
+  self_rating: number | null;
+  self_comment: string | null;
+  self_submitted_at: string | null;
+  manager_rating: number | null;
+  manager_comment: string | null;
+  manager_submitted_at: string | null;
+  reviewer_name: string | null;
+};
+type TeamRow = { employee_id: string; full_name: string; photo_url: string | null; designation: string | null; is_direct: boolean; self_submitted: boolean; manager_submitted: boolean };
+type ProgressRow = { employee_id: string; full_name: string; manager_name: string | null; self_submitted: boolean; manager_submitted: boolean };
+
+const day = (d: string) => formatDate(`${d}T00:00:00+05:30`, { day: "numeric", month: "short", year: "numeric" });
+
+// M8 appraisal cycles (decision-log #27): half-yearly on India's financial year. HR schedules
+// the review window; each person sees only their own appraisal, managers see their reports'.
+// HR sees who has submitted, not what they wrote.
+export default async function AppraisalPage({ searchParams }: { searchParams: Promise<{ cycle?: string; person?: string }> }) {
   const [me, flags, params] = await Promise.all([requireEmployee(), getFeatureFlags(), searchParams]);
   const today = istDate();
-  const period = appraisalPeriod(params.year, today);
+  const supabase = await createClient();
+  const hr = can(me.role, "runAppraisalCycle");
+  const participant = me.role !== "super_admin";
   const badgesOn = isVisible(flags, "badges", me.role);
+
+  const { data: cycleData } = await supabase
+    .from("appraisal_cycles")
+    .select("id,fy_start,half,review_from,review_to,note,status")
+    .order("fy_start", { ascending: false })
+    .order("half", { ascending: false });
+  const cycles = (cycleData ?? []) as AppraisalCycle[];
+  const cycle = cycles.find((c) => c.id === params.cycle) ?? cycles[0] ?? null;
+  const halves = schedulableHalves(today).map((h) => ({ ...h, taken: cycles.some((c) => c.fy_start === h.fy && c.half === h.half) }));
 
   const roadmap = (
     <NotBuilt
       icon={Star}
-      title="Review cycles, KPIs and ratings"
-      module="M8 + M9"
-      points={[
-        "Employee and manager align on weighted KPIs and update progress over the cycle",
-        "HR opens a cycle: self-review → manager review & rating → HR finalises",
-        "Badges received in the period are attached to each review as evidence",
-      ]}
-      note="Badge evidence is live now; review cycles are Phase 2."
+      title="Goals and KPIs"
+      module="M9"
+      points={["Employee and manager agree weighted KPIs each half", "Progress updates during the half feed the appraisal"]}
+      note="Appraisal cycles and reviews are live; goals are Phase 2."
     />
   );
 
-  if (!badgesOn) {
+  if (!cycle) {
     return (
       <div className="flex flex-col gap-5 animate-fade-up">
-        <PageHeader eyebrow="Growth" title="Appraisal" subtitle="Goals, KPIs, and performance review cycles." />
+        <PageHeader eyebrow="Growth" title="Appraisal" subtitle="Half-yearly reviews on the financial year: H1 Apr–Sep, H2 Oct–Mar." />
+        {hr && (
+          <section className="flex flex-col gap-2">
+            <SectionLabel>Schedule a cycle</SectionLabel>
+            <Card>
+              <ScheduleCycleForm halves={halves} />
+            </Card>
+          </section>
+        )}
+        <Card>
+          <EmptyState icon={CalendarRange} title="No appraisal cycle yet" subtitle="HR schedules a review week or month each half. You'll be notified and the dates will appear on your calendar." />
+        </Card>
         {roadmap}
       </div>
     );
   }
 
-  const supabase = await createClient();
-  const [{ data: peopleData }, { data: countData }, presence] = await Promise.all([
-    supabase.from("employees").select("id,full_name,photo_url,designation,manager_id").eq("active", true).neq("role", "super_admin").order("full_name"),
-    supabase.rpc("badge_counts", { p_from: period.from, p_to: period.to }),
+  const state = cycleState(cycle, today);
+  const period = halfPeriod(cycle.fy_start, cycle.half);
+  const label = cycleLabel(cycle.fy_start, cycle.half);
+  const [{ data: teamData }, { data: progressData }, { data: mineData }, presence] = await Promise.all([
+    supabase.rpc("appraisal_team", { p_cycle: cycle.id }),
+    hr ? supabase.rpc("appraisal_progress", { p_cycle: cycle.id }) : Promise.resolve({ data: null }),
+    participant ? supabase.rpc("appraisal_for", { p_cycle: cycle.id, p_employee: me.id }) : Promise.resolve({ data: null }),
     getPresence(),
   ]);
-  const people = (peopleData ?? []) as Person[];
-  const counts = new Map(((countData ?? []) as { recipient_id: string; awards: number }[]).map((c) => [c.recipient_id, c.awards]));
-  const countOf = (id: string) => counts.get(id) ?? 0;
+  const team = (teamData ?? []) as TeamRow[];
+  const progress = progressData as ProgressRow[] | null;
+  const mine = ((mineData ?? []) as Review[])[0] ?? null;
+  const member = params.person ? team.find((t) => t.employee_id === params.person) ?? null : null;
+  const { data: memberData } = member ? await supabase.rpc("appraisal_for", { p_cycle: cycle.id, p_employee: member.employee_id }) : { data: null };
+  const memberReview = ((memberData ?? []) as Review[])[0] ?? null;
 
-  // Whose evidence I may open: HR, HR exec and the super-admin → everyone; a manager → everyone below them.
-  const hr = me.role === "admin" || me.role === "hr_exec" || me.role === "super_admin";
-  const reviewees = hr ? new Set(people.filter((p) => p.id !== me.id).map((p) => p.id)) : reportsBelow(me.id, people);
-  const self = me.role === "super_admin" ? null : (people.find((p) => p.id === me.id) ?? null);
-  const target = params.person && reviewees.has(params.person) ? (people.find((p) => p.id === params.person) ?? self) : self;
-
-  const { data: awardData } = target
-    ? await supabase.rpc("badges_for", { p_employee: target.id, p_from: period.from, p_to: period.to })
-    : { data: [] };
+  // Badge evidence for whoever is on screen, from the half under review (decision-log #22).
+  const evidenceFor = member ? { id: member.employee_id, name: member.full_name } : participant ? { id: me.id, name: me.full_name } : null;
+  const { data: awardData } = badgesOn && evidenceFor ? await supabase.rpc("badges_for", { p_employee: evidenceFor.id, p_from: period.from, p_to: period.to }) : { data: [] };
   const awards = (awardData ?? []) as FeedAward[];
   const summary = summariseBadges(awards);
-  const team = people.filter((p) => reviewees.has(p.id)).sort((a, b) => countOf(b.id) - countOf(a.id) || a.full_name.localeCompare(b.full_name));
-  const thisYear = Number(today.slice(0, 4));
-  const yearHref = (y: number) => `/appraisal?year=${y}${target && target.id !== me.id ? `&person=${target.id}` : ""}`;
+  const href = (c: string, person?: string) => `/appraisal?cycle=${c}${person ? `&person=${person}` : ""}`;
 
   return (
     <div className="flex flex-col gap-5 animate-fade-up">
       <PageHeader
         eyebrow="Growth"
         title="Appraisal"
-        subtitle="Badges received in the review period count as appraisal evidence."
+        subtitle="Half-yearly reviews on the financial year. You see your own; managers also see their team's."
         action={
-          <nav aria-label="Review period" className="flex gap-1.5">
-            {[thisYear - 1, thisYear].map((y) => (
-              <Link
-                key={y}
-                href={yearHref(y)}
-                aria-current={y === period.year ? "page" : undefined}
-                className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${y === period.year ? "bg-navy text-white" : "bg-white text-navy ring-1 ring-lavender hover:ring-periwinkle"}`}
-              >
-                {y}
-              </Link>
-            ))}
-          </nav>
+          cycles.length > 1 ? (
+            <nav aria-label="Appraisal cycle" className="flex flex-wrap gap-1.5">
+              {cycles.slice(0, 4).map((c) => (
+                <Link
+                  key={c.id}
+                  href={href(c.id)}
+                  aria-current={c.id === cycle.id ? "page" : undefined}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold ${c.id === cycle.id ? "bg-navy text-white" : "bg-white text-navy ring-1 ring-lavender hover:ring-periwinkle"}`}
+                >
+                  {c.half} {String(c.fy_start).slice(2)}-{String((c.fy_start + 1) % 100).padStart(2, "0")}
+                </Link>
+              ))}
+            </nav>
+          ) : undefined
         }
       />
 
-      {target && (
+      <Card className="flex flex-wrap items-center gap-3 py-4">
+        <span className="flex size-10 shrink-0 items-center justify-center rounded-2xl bg-sky/25 text-navy">
+          <CalendarRange className="size-5" strokeWidth={2} />
+        </span>
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-bold text-navy">{label}</p>
+          <p className="text-xs text-graphite/65">
+            Reviews {day(cycle.review_from)} – {day(cycle.review_to)}
+            {cycle.note ? ` · ${cycle.note}` : ""}
+          </p>
+        </div>
+        <Chip tone={CYCLE_STATE[state].tone} dot>
+          {CYCLE_STATE[state].label}
+        </Chip>
+      </Card>
+
+      {participant && (
         <section className="flex flex-col gap-2">
-          <SectionLabel
-            right={
-              self && target.id !== me.id ? (
-                <Link href={`/appraisal?year=${period.year}`} className="text-xs font-bold text-navy/70 hover:text-navy">
-                  My evidence
-                </Link>
-              ) : undefined
-            }
-          >
-            {target.id === me.id ? "My evidence" : `Evidence · ${target.full_name}`} · {period.year}
+          <SectionLabel>My appraisal</SectionLabel>
+          <Card>
+            <Steps self={Boolean(mine?.self_submitted_at)} manager={Boolean(mine?.manager_submitted_at)} closed={state === "closed"} />
+            <div className="mt-4 border-t border-lavender/70 pt-4">
+              {mine?.self_submitted_at ? (
+                <ReviewBlock title="My self-review" rating={mine.self_rating} comment={mine.self_comment} when={mine.self_submitted_at} />
+              ) : state === "open" ? (
+                <ReviewForm cycleId={cycle.id} mode="self" />
+              ) : (
+                <p className="text-sm text-graphite/70">
+                  {state === "upcoming"
+                    ? `Your self-review opens on ${day(cycle.review_from)}.`
+                    : state === "ended"
+                      ? "The review window has ended. Ask HR to extend it if you still need to submit."
+                      : "This cycle closed without a self-review from you."}
+                </p>
+              )}
+            </div>
+            <div className="mt-4 border-t border-lavender/70 pt-4">
+              {state === "closed" && mine?.manager_submitted_at ? (
+                <ReviewBlock title={`Manager's review${mine.reviewer_name ? ` · ${mine.reviewer_name}` : ""}`} rating={mine.manager_rating} comment={mine.manager_comment} when={mine.manager_submitted_at} />
+              ) : (
+                <p className="text-sm text-graphite/70">
+                  {me.manager_id === null
+                    ? "You have no manager on record, so there's no manager review."
+                    : mine?.manager_submitted_at
+                      ? "Your manager has reviewed you. You'll see the rating when HR closes the cycle."
+                      : state === "closed"
+                        ? "Your manager didn't submit a review in this cycle."
+                        : "Your manager reviews you after your self-review."}
+                </p>
+              )}
+            </div>
+          </Card>
+        </section>
+      )}
+
+      {team.length > 0 && (
+        <section className="flex flex-col gap-2">
+          <SectionLabel>My team · {team.filter((t) => t.manager_submitted).length}/{team.length} reviewed</SectionLabel>
+          <Card className="p-2 sm:p-3">
+            <ul className="divide-y divide-lavender/70">
+              {team.map((t) => (
+                <li key={t.employee_id}>
+                  <Link
+                    href={href(cycle.id, t.employee_id)}
+                    aria-current={member?.employee_id === t.employee_id ? "page" : undefined}
+                    className={`group flex items-center gap-3 rounded-2xl px-2.5 py-2.5 transition-colors hover:bg-arctic ${member?.employee_id === t.employee_id ? "bg-arctic" : ""}`}
+                  >
+                    <Avatar name={t.full_name} src={t.photo_url} size={36} presence={presence[t.employee_id]} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate text-sm font-semibold text-navy">{t.full_name}</span>
+                      <span className="block truncate text-xs text-graphite/60">{t.is_direct ? "Reports to you" : "In your team"}</span>
+                    </span>
+                    <Chip tone={t.manager_submitted ? "success" : t.self_submitted ? "warning" : "neutral"}>
+                      {t.manager_submitted ? "Reviewed" : t.self_submitted ? (t.is_direct ? "Your review next" : "Manager review next") : "Self-review pending"}
+                    </Chip>
+                    <ChevronRight className="size-4 shrink-0 text-navy/45 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+            <PresenceLegend className="mt-2 border-t border-lavender/70 px-2.5 pt-3" />
+          </Card>
+        </section>
+      )}
+
+      {member && (
+        <section className="flex flex-col gap-2">
+          <SectionLabel right={<Link href={href(cycle.id)} className="text-xs font-bold text-navy/70 hover:text-navy">Back to mine</Link>}>
+            {member.full_name}
           </SectionLabel>
           <Card>
-            <div className="flex items-center gap-3">
-              <Avatar name={target.full_name} src={target.photo_url} size={44} presence={presence[target.id]} />
-              <div className="min-w-0 flex-1">
-                <Link href={`/people/${target.id}`} className="block truncate font-heading text-sm font-bold text-navy hover:underline">
-                  {target.full_name}
-                </Link>
-                <p className="truncate text-xs text-graphite/65">{target.designation ?? "Team member"}</p>
-              </div>
-              <span className="text-right">
-                <span className="block font-heading text-2xl font-bold tabular-nums text-navy">{awards.length}</span>
-                <span className="block text-[11px] font-semibold text-graphite/60">{awards.length === 1 ? "badge" : "badges"}</span>
-              </span>
+            {memberReview?.self_submitted_at ? (
+              <ReviewBlock title="Self-review" rating={memberReview.self_rating} comment={memberReview.self_comment} when={memberReview.self_submitted_at} />
+            ) : (
+              <p className="text-sm text-graphite/70">No self-review yet.</p>
+            )}
+            <div className="mt-4 border-t border-lavender/70 pt-4">
+              {memberReview?.manager_submitted_at ? (
+                <ReviewBlock title={`Manager's review${memberReview.reviewer_name ? ` · ${memberReview.reviewer_name}` : ""}`} rating={memberReview.manager_rating} comment={memberReview.manager_comment} when={memberReview.manager_submitted_at} />
+              ) : member.is_direct && memberReview?.self_submitted_at && state === "open" ? (
+                <ReviewForm cycleId={cycle.id} employeeId={member.employee_id} mode="manager" firstName={member.full_name.split(" ")[0]} />
+              ) : (
+                <p className="text-sm text-graphite/70">
+                  {!member.is_direct
+                    ? "Their direct manager writes this review."
+                    : !memberReview?.self_submitted_at
+                      ? "You can review them once they've sent their self-review."
+                      : state === "upcoming"
+                        ? `Reviews open on ${day(cycle.review_from)}.`
+                        : "The review window is over. Ask HR to extend it."}
+                </p>
+              )}
             </div>
+          </Card>
+        </section>
+      )}
 
+      {badgesOn && evidenceFor && (
+        <section className="flex flex-col gap-2">
+          <SectionLabel>
+            Badge evidence · {evidenceFor.id === me.id ? "mine" : evidenceFor.name.split(" ")[0]} · {cycle.half} ({day(period.from)} – {day(period.to)})
+          </SectionLabel>
+          <Card>
             {summary.length > 0 && (
-              <ul className="mt-4 flex flex-wrap gap-1.5">
+              <ul className="flex flex-wrap gap-1.5">
                 {summary.map((b) => (
                   <li key={b.name} className="flex items-center gap-1.5 rounded-full bg-arctic py-1 pl-1 pr-2.5 ring-1 ring-lavender">
                     <BadgeMark icon={b.icon} size={22} />
@@ -131,7 +272,6 @@ export default async function AppraisalPage({ searchParams }: { searchParams: Pr
                 ))}
               </ul>
             )}
-
             {awards.length > 0 ? (
               <ul className="mt-4 flex flex-col gap-3 border-t border-lavender/70 pt-4">
                 {awards.map((a) => (
@@ -148,45 +288,94 @@ export default async function AppraisalPage({ searchParams }: { searchParams: Pr
                 ))}
               </ul>
             ) : (
-              <EmptyState icon={Award} title={`No badges in ${period.year}`} subtitle="Badges given during the year appear here as evidence for the review." />
+              <EmptyState icon={Award} title="No badges in this half" subtitle="Badges given during the half appear here as evidence for the review." />
             )}
           </Card>
         </section>
       )}
 
-      {team.length > 0 && (
+      {hr && progress && (
         <section className="flex flex-col gap-2">
           <SectionLabel>
-            {hr ? "Everyone" : "My team"} · badges in {period.year}
+            Progress · self-reviews {progress.filter((p) => p.self_submitted).length}/{progress.length} · manager reviews{" "}
+            {progress.filter((p) => p.manager_submitted).length}/{progress.length}
           </SectionLabel>
           <Card className="p-2 sm:p-3">
+            <p className="px-2.5 pb-2 pt-1 text-xs text-graphite/60">HR sees who has submitted. What people wrote stays between them and their managers.</p>
             <ul className="divide-y divide-lavender/70">
-              {team.map((p) => (
-                <li key={p.id}>
-                  <Link
-                    href={`/appraisal?year=${period.year}&person=${p.id}`}
-                    aria-current={target?.id === p.id ? "page" : undefined}
-                    className={`group flex items-center gap-3 rounded-2xl px-2.5 py-2.5 transition-colors hover:bg-arctic ${target?.id === p.id ? "bg-arctic" : ""}`}
-                  >
-                    <Avatar name={p.full_name} src={p.photo_url} size={36} presence={presence[p.id]} />
-                    <span className="min-w-0 flex-1">
-                      <span className="block truncate text-sm font-semibold text-navy">{p.full_name}</span>
-                      <span className="block truncate text-xs text-graphite/60">{p.designation ?? "Team member"}</span>
-                    </span>
-                    <Chip tone={countOf(p.id) > 0 ? "badge" : "neutral"}>
-                      {countOf(p.id)} {countOf(p.id) === 1 ? "badge" : "badges"}
-                    </Chip>
-                    <ChevronRight className="size-4 shrink-0 text-navy/45 transition-transform group-hover:translate-x-0.5" strokeWidth={2} />
-                  </Link>
+              {progress.map((p) => (
+                <li key={p.employee_id} className="flex flex-wrap items-center gap-2 px-2.5 py-2.5">
+                  <span className="min-w-0 flex-1">
+                    <span className="block truncate text-sm font-semibold text-navy">{p.full_name}</span>
+                    <span className="block truncate text-xs text-graphite/60">{p.manager_name ? `Manager: ${p.manager_name}` : "No manager"}</span>
+                  </span>
+                  <Chip tone={p.self_submitted ? "success" : "neutral"}>Self {p.self_submitted ? "done" : "pending"}</Chip>
+                  <Chip tone={p.manager_submitted ? "success" : "neutral"}>Manager {p.manager_submitted ? "done" : "pending"}</Chip>
                 </li>
               ))}
             </ul>
-            <PresenceLegend className="mt-2 border-t border-lavender/70 px-2.5 pt-3" />
           </Card>
         </section>
       )}
 
+      {hr && (
+        <section className="flex flex-col gap-2">
+          <SectionLabel>Run cycles</SectionLabel>
+          {state !== "closed" && (
+            <Card className="flex flex-col gap-4">
+              <p className="text-sm font-bold text-navy">{label}: change dates or close</p>
+              <ScheduleCycleForm halves={halves} initial={{ fy: cycle.fy_start, half: cycle.half, from: cycle.review_from, to: cycle.review_to, note: cycle.note }} />
+              <div className="border-t border-lavender/70 pt-4">
+                <CycleAdminActions cycleId={cycle.id} label={label} canCancel={(progress ?? []).every((p) => !p.self_submitted)} />
+              </div>
+            </Card>
+          )}
+          {halves.some((h) => !h.taken) && (
+            <Card className="flex flex-col gap-3">
+              <p className="text-sm font-bold text-navy">Schedule another cycle</p>
+              <ScheduleCycleForm halves={halves} />
+            </Card>
+          )}
+        </section>
+      )}
+
       {roadmap}
+    </div>
+  );
+}
+
+function Steps({ self, manager, closed }: { self: boolean; manager: boolean; closed: boolean }) {
+  const steps = [
+    ["Self-review", self],
+    ["Manager review", manager],
+    ["Result", closed],
+  ] as const;
+  return (
+    <ol className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs font-semibold">
+      {steps.map(([name, done], i) => (
+        <li key={name} className="flex items-center gap-1.5">
+          {done ? <CheckCircle2 className="size-4 text-emerald" strokeWidth={2.2} /> : <Circle className="size-4 text-navy/30" strokeWidth={2.2} />}
+          <span className={done ? "text-navy" : "text-graphite/55"}>{name}</span>
+          {i < steps.length - 1 && <ChevronRight className="size-3.5 text-navy/30" />}
+        </li>
+      ))}
+    </ol>
+  );
+}
+
+function ReviewBlock({ title, rating, comment, when }: { title: string; rating: number | null; comment: string | null; when: string }) {
+  return (
+    <div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <p className="text-sm font-bold text-navy">{title}</p>
+        {rating && (
+          <Chip tone="badge">
+            {rating}/5 · {RATING_LABEL[rating]}
+          </Chip>
+        )}
+      </div>
+      {comment && <p className="mt-1.5 whitespace-pre-line text-sm text-graphite/80">{comment}</p>}
+      <p className="mt-1 text-xs text-graphite/55">Submitted {formatDate(when)}</p>
     </div>
   );
 }

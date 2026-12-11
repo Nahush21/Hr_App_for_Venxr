@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import {
   Award,
   Bell,
+  CalendarClock,
   ClipboardCheck,
   ClipboardList,
   Clock,
@@ -14,7 +15,6 @@ import {
   Home,
   LogOut,
   Menu,
-  MessagesSquare,
   Network,
   Search,
   Settings,
@@ -45,7 +45,7 @@ const WORKSPACE_BASE: NavItem[] = [
   { href: "/documents", label: "Documents", icon: FileText },
   { href: "/org", label: "Org chart", icon: Network },
   { href: "/appraisal", label: "Appraisal", icon: Star },
-  { href: "/chats", label: "Chats", icon: MessagesSquare },
+  { href: "/meetings", label: "1:1 meetings", icon: CalendarClock },
 ];
 
 function isActivePath(pathname: string, item: NavItem) {
